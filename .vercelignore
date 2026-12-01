@@ -1,0 +1,11 @@
+# Allowlist (L8 review): `vercel` uploads the working folder, not a commit, so upload only what the production build
+# needs. Everything else stays on this machine: refdocs, scripts, tests, local ledgers and recordings, and any
+# untracked file that happens to be in the folder.
+/*
+!/src
+!/data
+!/package.json
+!/package-lock.json
+!/next.config.ts
+!/tsconfig.json
+!/eslint.config.mjs

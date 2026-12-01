@@ -1,0 +1,57 @@
+[
+  {
+    "key": "NOTE",
+    "purpose": "note",
+    "value": "Scripted stand-in written by src/llm/replay-fixture.ts for the replay wiring test. NOT model output. Regenerate with npm run replay:fixture.",
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  },
+  {
+    "key": "3f1b4b152828775ae2782ffb0fc0379ddc083ff246634cb022c023d683494f7b",
+    "purpose": "question",
+    "value": {
+      "volumeM3": {
+        "value": 800,
+        "evidence": "800 cubes"
+      },
+      "week": {
+        "kind": "weeks-from-now",
+        "weekNumber": null,
+        "date": null,
+        "weeksFromNow": 2,
+        "evidence": "the week after next"
+      },
+      "place": {
+        "value": "Johor"
+      }
+    },
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  },
+  {
+    "key": "5f5dc0cfe9d077b8fe2c77b87e0c28da613746445fb6f2f07ac3301d3db3f17a",
+    "purpose": "writer",
+    "value": {
+      "text": "Plant S (fictional): huddle brief for Week 43\nWeek 43 is 2,000 m³ short. 1,800 m³ free after confirmed orders; 3,800 m³ wanted.\nRecommended: serve Project A (fictional) (1,500 m³): RM435,616, extra late-handover cost of one more week's wait (RM145,205 a day × 3 days of slip).\nMove: Contractor B (fictional) (600 m³) to Week 44: RM18,073, margin at risk; Project D (fictional) (650 m³) to Week 44: RM0, no extra cost: the project has float to absorb a week; Project C (fictional) (1,050 m³) to Week 44: RM0, no extra cost: the project has float to absorb a week.\nYour call: approve the recommendation, or change which request is served first. The ringgit shown is the value at stake if a request waits one more week.\nDraft only. Nothing has been sent; a person approves and sends it."
+    },
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  },
+  {
+    "key": "be0dd106dc8fb837984daeb00448d67ceceafb5b0224a7149051b2c36aa5a6bd",
+    "purpose": "writer",
+    "value": {
+      "text": "Hello Contractor B (fictional), thanks for your request for 600 m³ in Week 43. Week 43 is fully booked. We can deliver from Mon 26 Oct (Week 44). Shall I lock that in?\nDraft only. Nothing has been sent; a person approves and sends it."
+    },
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  }
+]

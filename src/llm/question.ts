@@ -110,6 +110,9 @@ export type QuestionRead = { ok: true; parsed: ParsedQuestion; usage: Usage } | 
 /** Neutralises a closing tag inside the asker's text so it cannot end the data block early. */
 export const fenced = (text: string): string => text.replace(/<\/question>/gi, "</ question>");
 
+/** The exact text sent to the model for a question (exported so the replay fixture keys match, L8). */
+export const questionInput = (question: string, asOf: string): string => `As-of date: ${asOf}\n\n<question>\n${fenced(question.slice(0, MAX_QUESTION_CHARS))}\n</question>`;
+
 /**
  * What the page does, in one place so the eval measures the same thing: the rules reader first; the model reader
  * only when the rules reader cannot read the words and a model is configured. Returns the shape buildAsk takes.
@@ -123,6 +126,6 @@ export async function readQuestion(text: string, asOf: string, provider: LlmProv
 
 export async function readQuestionWithModel(provider: LlmProvider, question: string, asOf: string): Promise<QuestionRead> {
   const q = question.slice(0, MAX_QUESTION_CHARS);
-  const r = await provider.structured({ purpose: "question", system: QUESTION_SYSTEM, text: `As-of date: ${asOf}\n\n<question>\n${fenced(q)}\n</question>`, schema: QuestionOutputSchema, maxTokens: MAX_TOKENS });
+  const r = await provider.structured({ purpose: "question", system: QUESTION_SYSTEM, text: questionInput(q, asOf), schema: QuestionOutputSchema, maxTokens: MAX_TOKENS });
   return r.ok ? { ok: true, parsed: questionFromModel(r.value, q, asOf), usage: r.usage } : { ok: false, reason: r.message };
 }

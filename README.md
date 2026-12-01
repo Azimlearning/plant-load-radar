@@ -62,11 +62,13 @@ Your decisions, call-offs, outbox and huddle flags are your own: a file under `.
 | `npm run typecheck` | `next typegen` then `tsc --noEmit` |
 | `npm run check:literals` | Fails if a figure is hard-coded in `src/core` or `src/app` |
 | `npm run build` | Production build |
-| `npm run e2e` | Builds, then runs the Playwright tests in a real browser at desktop and phone width (money path, keyboard use, accessibility checks on every page) |
+| `npm run e2e` | Builds, then runs the Playwright tests in a real browser at desktop and phone width (money path, keyboard use, accessibility checks on every page), plus the model wiring in replay mode against a scripted stand-in fixture (not model output) |
 | `BASE_URL=http://localhost:3111 npm run smoke` | Quick check of a running `next start` |
 | `npm run generate:synthetic`, `npm run generate:deck-story` | Regenerate the demo scenarios (a test fails if the committed files are stale) |
 | `npm run fetch:public` | Re-download the DOSM series |
 | `npm run eval:rules`, `npm run eval:model` | Score the order reader against 22 invented messages. The model run needs a key and spends a few cents; it has not been run yet |
+| `npm run eval:ask:rules`, `npm run eval:ask:model` | Score the "Ask the board" question readers against 12 invented questions (the model reader only reads what the rules reader cannot; the calculator always answers) |
+| `npm run deploy` | Deploy to production from a clean, committed tree, then smoke the live site |
 
 The model layer is **off by default** (`PLR_LLM_MODE`). Leave it off on any link you give to strangers: each model call spends your key.
 

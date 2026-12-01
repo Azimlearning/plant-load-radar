@@ -19,6 +19,8 @@
     "eval:ask:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-rules",
     "eval:ask:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-model",
     "smoke": "node scripts/smoke.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "replay:fixture": "tsx scripts/make-replay-fixture.ts",
     "e2e": "npm run build && playwright test",
     "e2e:run": "playwright test"
   },

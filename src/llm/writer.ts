@@ -49,6 +49,9 @@ export function disguisedAdditions(template: string, candidate: string): string[
 /** A closing tag inside the draft is neutralised so it cannot end the data block early. */
 export const fencedDraft = (text: string): string => text.replace(/<\/draft>/gi, "</ draft>");
 
+/** The exact text sent to the model for a draft (exported so the replay fixture keys match, L8). */
+export const writerInput = (template: string, kind: "brief" | "reply"): string => `Kind: ${kind}\n\n<draft>\n${fencedDraft(template)}\n</draft>`;
+
 export const WRITER_SYSTEM = [
   "You tidy a short operational message for a building-materials plant: a weekly huddle brief for the plant manager, or a reply to a customer.",
   "Keep every fact and every number exactly as given. Do not add, remove, round or recompute any number, date or name.",
@@ -64,7 +67,7 @@ const MAX_TOKENS = 700;
 export type Refined = { text: string; by: "model" | "template"; why: string; usage?: Usage };
 
 export async function refineWithModel(provider: LlmProvider, template: string, kind: "brief" | "reply"): Promise<Refined> {
-  const r = await provider.structured({ purpose: "writer", system: WRITER_SYSTEM, text: `Kind: ${kind}\n\n<draft>\n${fencedDraft(template)}\n</draft>`, schema: Out, maxTokens: MAX_TOKENS });
+  const r = await provider.structured({ purpose: "writer", system: WRITER_SYSTEM, text: writerInput(template, kind), schema: Out, maxTokens: MAX_TOKENS });
   if (!r.ok) return { text: template, by: "template", why: r.message };
   const text = r.value.text.trim();
   const disguised = disguisedAdditions(template, text);

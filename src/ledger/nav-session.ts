@@ -5,7 +5,7 @@ import { Figures } from "@/data/board";
 import { loadCapture } from "@/data/inbox";
 import { recommend } from "@/core/planner";
 import { toPlannedWeekCapacities, toPricedRequests } from "@/data/scenario";
-import type { NavCounts } from "@/app/shell";
+import type { NavCounts } from "@/data/routes";
 import { loadScenario } from "./scenario-session";
 import { loadRows } from "./session";
 import { outboxStore } from "./visitor";

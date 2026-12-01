@@ -20,8 +20,9 @@ Single app, single surface. The module map:
 |---|---|---|
 | Rule calculator, cost formulas, planner logic | `src/core/` | P0–P1 |
 | Schemas, loaders, synthetic generator, manifest | `src/data/`, `data/` | P0 |
-| Agents (Intake → Matching → Planner → Writer) | `src/agents/` | P2–P3 |
-| LLM interface (server-side only) | `src/llm/` | P2 |
+| Agents (Intake → Matching → Planner → Writer), as plain functions | Intake `src/capture/` (rules) + `src/llm/intake.ts` (model); Matching `src/capture/matching.ts`; Planner `src/core/`; Writer `src/writer/` + `src/llm/writer.ts` | P2–P3 |
+| LLM interface and model readers (server-side only, off by default) | `src/llm/` (provider, cache, record/replay, intake, writer, question reader, evals) | P2, L7 |
+| Visitor state (ledger, call-offs, outbox, huddle flags) | `src/ledger/` (file locally, cookie when hosted) | P3+ |
 | Dashboard and server routes | `src/app/` | P1+ |
 | Optional offline data-model tool | `pipeline/` | only if D-06 gate passes |
 | Pitch pack and research (read-only history / reference) | `refdocs/context/`, `refdocs/research/` | — |

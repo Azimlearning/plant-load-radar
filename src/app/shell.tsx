@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import type { NavCounts, PageHref } from "@/data/routes";
+
+export type { NavCounts, PageHref };
 
 interface NavItem {
-  href: string;
+  href: PageHref;
   label: string;
 }
 interface NavGroup {
@@ -44,10 +47,6 @@ const GROUPS = [
   },
 ] as const satisfies readonly NavGroup[];
 
-export type PageHref = (typeof GROUPS)[number]["items"][number]["href"];
-
-/** Counts shown beside a nav item, as slide 9 shows "Orders inbox (3)". Strings come from the view-model, never computed here. */
-export type NavCounts = Partial<Record<PageHref, string>>;
 
 /**
  * The frame every screen shares: the synthetic-data notice first (it must be the first thing a reader meets),
