@@ -14,7 +14,7 @@ import { loadJsonDataset } from "../src/data/loaders";
 import { InboxFileSchema } from "../src/data/schema";
 import { getProvider } from "../src/llm";
 import { llmConfig } from "../src/llm/config";
-import { evaluate, reportMarkdown } from "../src/llm/eval";
+import { costUsd, evaluate, reportMarkdown } from "../src/llm/eval";
 import { readMessageWithModel } from "../src/llm/intake";
 
 async function main(): Promise<void> {
@@ -51,7 +51,9 @@ async function main(): Promise<void> {
       file.messages,
       known,
     );
-    report = reportMarkdown(r, ["", `- Model: ${config.model}. Calls that failed and were scored as no lines: ${failures}.`, `- Tokens: ${inputTokens} in, ${outputTokens} out.`]);
+    const usd = costUsd(config.model, inputTokens, outputTokens);
+    const cost = usd === null ? "no price on file for this model; work it out from the tokens" : `about US$${usd.toFixed(4)} at the published price (see PRICES_USD_PER_MTOK in src/llm/eval.ts for the source and date)`;
+    report = reportMarkdown(r, ["", `- Model: ${config.model}. Run on ${new Date().toISOString().slice(0, 10)}. Calls that failed and were scored as no lines: ${failures}.`, `- Tokens: ${inputTokens} in, ${outputTokens} out. Cost: ${cost}.`]);
   } else {
     console.error("Usage: tsx scripts/eval-llm.ts rules|model [--write path]");
     process.exit(1);

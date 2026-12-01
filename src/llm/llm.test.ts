@@ -12,7 +12,10 @@ import { getProvider } from "./index";
 import { IntakeOutputSchema, linesFromModel, locate, readMessageWithModel, readPhotoWithModel, type IntakeOutput } from "./intake";
 import type { LlmProvider, LlmResult, StructuredRequest } from "./provider";
 import { ReplayProvider, RecordingProvider, requestKey } from "./recording";
-import { newNumbers, numbersIn, refineWithModel } from "./writer";
+import { droppedNumbers, newNumbers, numbersIn, refineWithModel } from "./writer";
+import { CachingProvider } from "./cache";
+import { refineDrafts } from "./drafts";
+import { NOT_SENT } from "@/writer/drafter";
 
 const MSG: InboxMessage = { id: "m1", channel: "whatsapp", receivedAt: "2026-10-12T01:42:00Z", sender: "Project A site", text: "Boss, Project A site need 1,500 m3 AAC 100mm by Tue 20 Oct. Can confirm ya" };
 const known = [{ id: "project-a", name: "Project A (fictional)" }];
@@ -147,6 +150,78 @@ describe("the model writer: numbers come only from the calculator", () => {
     expect((await refineWithModel(scripted({ text: "" }), template, "reply")).by).toBe("template");
     expect((await refineWithModel(scripted({ text: `Week 43 ${"very ".repeat(200)}` }), template, "reply")).by).toBe("template");
     expect((await refineWithModel(scripted({ wrong: 1 }), template, "reply")).by).toBe("template");
+  });
+  it("falls back when the model drops a figure the calculator gave", async () => {
+    // Every number it keeps is allowed, but the ringgit at stake is gone: as bad as inventing one.
+    const r = await refineWithModel(scripted({ text: "Week 43 is 2,000 m³ short. Serve Project A (1,500 m³).\nDraft only. Nothing has been sent." }), template, "brief");
+    expect(r.by).toBe("template");
+    expect(r.why).toMatch(/left out a figure.*435,616/);
+    expect(droppedNumbers(template, "Week 43, 2,000, 1,500, 435,616")).toEqual([]);
+  });
+  it("puts the not-sent line back if the model drops it, keeping the rewording", async () => {
+    const real = `Week 43 is 2,000 m³ short. Serve Project A (1,500 m³): RM435,616.\n${NOT_SENT}`;
+    const r = await refineWithModel(scripted({ text: "Week 43 is short by 2,000 m³. We should serve Project A (1,500 m³), worth RM435,616." }), real, "brief");
+    expect(r.by).toBe("model");
+    expect(r.text.endsWith(`\n${NOT_SENT}`)).toBe(true);
+    expect(r.text).toMatch(/^Week 43 is short by/);
+  });
+});
+
+describe("remembering answers so a reload does not pay twice", () => {
+  const req = { purpose: "writer" as const, system: "s", text: "t", schema: z.object({ text: z.string() }), maxTokens: 10 };
+  it("a repeated request reaches the service once and reports nothing spent the second time", async () => {
+    const calls: StructuredRequest<unknown>[] = [];
+    const p = new CachingProvider(scripted({ text: "hello" }, calls));
+    expect(await p.structured(req)).toMatchObject({ ok: true, usage: { inputTokens: 10 } });
+    expect(await p.structured(req)).toMatchObject({ ok: true, value: { text: "hello" }, usage: { inputTokens: 0, outputTokens: 0 } });
+    expect(calls).toHaveLength(1);
+    await p.structured({ ...req, text: "other" });
+    expect(calls).toHaveLength(2);
+  });
+  it("two identical requests in flight share one call", async () => {
+    const calls: StructuredRequest<unknown>[] = [];
+    const p = new CachingProvider(scripted({ text: "hello" }, calls));
+    await Promise.all([p.structured(req), p.structured(req)]);
+    expect(calls).toHaveLength(1);
+  });
+  it("never remembers a failure", async () => {
+    const calls: StructuredRequest<unknown>[] = [];
+    const p = new CachingProvider(scripted({ nope: 1 }, calls));
+    await p.structured(req);
+    await p.structured(req);
+    expect(calls).toHaveLength(2);
+    expect(p.size).toBe(0);
+  });
+  it("is bounded: the oldest answer is forgotten first", async () => {
+    const p = new CachingProvider(scripted({ text: "x" }), 2);
+    for (const text of ["a", "b", "c"]) await p.structured({ ...req, text });
+    expect(p.size).toBe(2);
+  });
+  it("is in front of the live provider, so the call cap is not spent on a repeat", async () => {
+    let n = 0;
+    const stub = { messages: { parse: async () => (n++, { stop_reason: "end_turn", parsed_output: { text: "x" }, usage: { input_tokens: 1, output_tokens: 1 } }) } } as unknown as Anthropic;
+    const p = new CachingProvider(new AnthropicProvider("m", 1, stub));
+    await p.structured(req);
+    expect(await p.structured(req)).toMatchObject({ ok: true });
+    expect(n).toBe(1);
+  });
+});
+
+describe("polishing a decision's drafts", () => {
+  it("sends the texts together and keeps each reply with its customer, in order", async () => {
+    const calls: StructuredRequest<unknown>[] = [];
+    const echo: LlmProvider = {
+      name: "echo",
+      async structured<T>(r: StructuredRequest<T>): Promise<LlmResult<T>> {
+        calls.push(r as StructuredRequest<unknown>);
+        const draft = /<draft>\n([\s\S]*)\n<\/draft>/.exec(r.text)![1]!;
+        return { ok: true, value: r.schema.parse({ text: draft }), usage: { inputTokens: 1, outputTokens: 1 } };
+      },
+    };
+    const r = await refineDrafts(echo, { brief: "Brief 1", replies: [{ to: "A", text: "Reply to A, 2" }, { to: "B", text: "Reply to B, 3" }] });
+    expect(calls).toHaveLength(3);
+    expect(r.drafts.replies).toEqual([{ to: "A", text: "Reply to A, 2" }, { to: "B", text: "Reply to B, 3" }]);
+    expect(r).toMatchObject({ byModel: 3, total: 3 });
   });
 });
 

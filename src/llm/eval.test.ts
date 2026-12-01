@@ -3,7 +3,7 @@ import { extractWithRules } from "@/capture/rules";
 import { loadCaptureInputs } from "@/data/inbox";
 import { loadJsonDataset } from "@/data/loaders";
 import { InboxFileSchema } from "@/data/schema";
-import { evaluate, reportMarkdown } from "./eval";
+import { costUsd, evaluate, reportMarkdown } from "./eval";
 import { IntakeOutputSchema, linesFromModel } from "./intake";
 
 const file = loadJsonDataset("synthetic/inbox-samples.json", InboxFileSchema).data;
@@ -43,6 +43,19 @@ describe("the reader evaluation", () => {
     const r = await evaluate("Liar", liar, file.messages, known);
     expect(r.groundingDemotions).toBeGreaterThan(0);
     expect(r.fields.find((f) => f.field === "volumeM3")!.inventedConfirmed).toBe(0);
+  });
+
+  it("pairs lines by content, so a reader that lists the right lines in another order scores the same", async () => {
+    expect(file.messages.some((m) => m.gold.lines.length > 1)).toBe(true); // the case below means something only with multi-line samples
+    const forward = await evaluate("Rules reader", extractWithRules, file.messages, known);
+    const reversed = await evaluate("Rules reader, reversed", (m) => [...extractWithRules(m)].reverse(), file.messages, known);
+    expect(reversed.fields).toEqual(forward.fields);
+  });
+
+  it("works out the cost from the published price, and says nothing for an unknown model", () => {
+    expect(costUsd("claude-haiku-5-5", 1_000_000, 1_000_000)).toBeCloseTo(0.6);
+    expect(costUsd("claude-haiku-5-5", 20_000, 4_000)).toBeCloseTo(0.004);
+    expect(costUsd("some-other-model", 10, 10)).toBeNull();
   });
 
   it("the report names the number to watch and states its limits", async () => {

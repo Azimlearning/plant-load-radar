@@ -37,6 +37,53 @@ export interface EvalReport {
 
 export type Reader = (message: InboxMessage) => Promise<ExtractedLine[]> | ExtractedLine[];
 
+type GoldLine = InboxMessageRecord["gold"]["lines"][number];
+
+/** How many fields of a reader's line carry the gold value. */
+const agreement = (g: GoldLine, l: ExtractedLine): number =>
+  FIELDS.filter((name) => {
+    const [goldValue] = g[name] as [unknown, string];
+    return goldValue !== null && l[name].value === goldValue;
+  }).length;
+
+/**
+ * Pairs each gold line with the reader's unused line that agrees on the most fields (ties go to the earliest), so a
+ * reader that lists the right lines in another order is not scored wrong for every field. Unpaired gold lines get
+ * undefined and score as wrong, exactly as a missing line did before.
+ */
+export function pairLines<L>(gold: readonly GoldLine[], got: readonly L[], lineOf: (l: L) => ExtractedLine): (L | undefined)[] {
+  const used = new Set<number>();
+  return gold.map((g) => {
+    let best = -1;
+    let bestScore = -1;
+    got.forEach((l, i) => {
+      if (used.has(i)) return;
+      const score = agreement(g, lineOf(l));
+      if (score > bestScore) [best, bestScore] = [i, score];
+    });
+    if (best < 0) return undefined;
+    used.add(best);
+    return got[best];
+  });
+}
+
+/**
+ * Published per-million-token prices in US dollars (Anthropic first-party API, prompts up to 100K tokens), as listed by
+ * the claude-api skill on 2026-12-01. Source: platform.claude.com pricing. Re-check before quoting a cost.
+ */
+export const PRICES_USD_PER_MTOK: Readonly<Record<string, { input: number; output: number }>> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-opus-5-5": { input: 4, output: 20 },
+};
+const TOKENS_PER_MTOK = 1_000_000;
+
+/** What a run cost in US dollars, or null when the model's price is not in the table. */
+export function costUsd(model: string, inputTokens: number, outputTokens: number): number | null {
+  const p = PRICES_USD_PER_MTOK[model];
+  return p ? (inputTokens * p.input + outputTokens * p.output) / TOKENS_PER_MTOK : null;
+}
+
 export async function evaluate(name: string, reader: Reader, samples: readonly InboxMessageRecord[], known: KnownParty[]): Promise<EvalReport> {
   const messages: InboxMessage[] = samples.map(({ id, channel, receivedAt, sender, text }) => ({ id, channel, receivedAt, sender, text }));
   const lines = new Map<string, ExtractedLine[]>();
@@ -56,8 +103,9 @@ export async function evaluate(name: string, reader: Reader, samples: readonly I
     groundingDemotions += got.lines.reduce((t, l) => t + l.grounding.length, 0);
     needsPersonTotal += 1;
     if (got.needsPerson === sample.gold.needsPerson) needsPersonAgrees += 1;
+    const paired = pairLines(gold, got.lines, (x) => x.line);
     gold.forEach((g, k) => {
-      const l = got.lines[k]?.line;
+      const l = paired[k]?.line;
       FIELDS.forEach((name, fi) => {
         const [goldValue, goldConf] = g[name] as [unknown, string];
         const score = fields[fi]!;

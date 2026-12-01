@@ -18,7 +18,8 @@ export interface Drafts {
 
 export type Drafter = (plant: string, rec: RecommendationView) => Drafts;
 
-const NOT_SENT = "Draft only. Nothing has been sent; a person approves and sends it.";
+/** The last line of every draft. The model writer must keep it; if a model drops it, it is put back (src/llm/writer.ts). */
+export const NOT_SENT = "Draft only. Nothing has been sent; a person approves and sends it.";
 
 const describe = (l: Line): string => `${l.who} (${l.volume})`;
 

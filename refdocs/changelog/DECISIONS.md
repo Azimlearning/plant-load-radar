@@ -257,6 +257,21 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-24 — Model writer guard works both ways; good model answers are remembered per server run (2026-12-01)
+
+**Decision:**
+1. **The writer may neither add nor drop a figure.** A model text that leaves out any number the template held falls back to the template, as an added number already did. The not-sent line is not the model's to drop: if it is missing, it is appended to the model's text rather than discarding the rewording.
+2. **An in-process memory of good answers** (`CachingProvider`, keyed like recordings, bounded at 200 entries, failures never kept, a hit re-checked against the schema and reported as zero tokens) sits in front of the live provider. Drafts and pending decisions are polished in parallel.
+3. **The eval pairs lines by content**, and the live report prints its date and cost from a dated price table.
+
+**Why:** a reply or brief that silently loses the ringgit at stake, or the line saying nothing was sent, breaks hard constraints 1 and 2 as surely as an invented figure. `/decisions` re-bought every draft on every render, one call after another (rule 8: cost; and a slow page in the demo). A positional eval would have scored a correctly-read but reordered message as all wrong and could have pushed the model choice up a tier for the wrong reason.
+
+**Rejected:** parsing each figure's owner to catch two figures swapped between parties (fragile; the brief names each party beside its figure and a person approves every text); a shared cache (Redis, KV) across serverless instances (a demo with the model off on the hosted link; per-process is enough and free); a cross-request cache of failures (would pin a transient outage).
+
+**Trade-off:** the writer falls back to the template more often (a reworded "two thousand" for "2,000" now fails); the template is always a correct, if plainer, text. The memory lives only as long as the server process.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

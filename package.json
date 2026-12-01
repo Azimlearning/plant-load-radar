@@ -14,8 +14,8 @@
     "fetch:public": "node scripts/fetch-public-data.mjs",
     "generate:synthetic": "tsx scripts/generate-synthetic.ts",
     "generate:deck-story": "tsx scripts/generate-deck-story.ts",
-    "eval:rules": "tsx scripts/eval-llm.ts rules",
-    "eval:model": "tsx scripts/eval-llm.ts model",
+    "eval:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts rules",
+    "eval:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts model",
     "smoke": "node scripts/smoke.mjs",
     "e2e": "npm run build && playwright test",
     "e2e:run": "playwright test"

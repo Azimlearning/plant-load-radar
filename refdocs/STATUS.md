@@ -31,6 +31,7 @@ Programme state (from the user, 2026-10-08): pre-interview passed, team of 5 for
 | L4 Honesty audit | Prompts scanned, manifest row checks, 3 of 12 references spot-checked | 🔶 Done except the 9 references not re-read and the margin-sensitivity decision |
 | L5 Deploy and rehearse | Redeploy, hosted smoke, backup script | ⛔ Blocked: redeploy follows a push to `main`, which the user has not approved. Backup script written |
 | L6 Hygiene | README, audit triage, docs reconciled | ✅ Done 2026-10-20 |
+| L7 Model-layer review | Fix `.env` loading for evals, two-way writer guard, answer memory, parallel drafts, content-paired eval with cost; propose N1 (model reader for "ask the board") | ✅ Fixes done 2026-12-01 (565 tests; ADR D-24). N1 proposed, not built. **Found:** critical Next.js 16.4.0 advisories, upgrade awaiting the user |
 | P11 Close-out | Smoke script, docs, demo notes, commit and push | ✅ Done 2026-10-16 (smoke run against the production build) |
 
 Status vocabulary — use these exactly, and never round up:
