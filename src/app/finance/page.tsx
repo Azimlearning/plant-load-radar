@@ -6,6 +6,8 @@ import { loadScenario } from "@/ledger/scenario-session";
 import { loadRows } from "@/ledger/session";
 import { Finance } from "./finance";
 
+export const metadata = { title: "Finance" };
+
 // Rendered per request: the table includes this visitor's own decisions.
 export default async function FinancePage({ searchParams }: PageProps<"/finance">) {
   await connection();

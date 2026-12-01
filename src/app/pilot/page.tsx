@@ -6,6 +6,8 @@ import { loadScenario } from "@/ledger/scenario-session";
 import { loadRows } from "@/ledger/session";
 import { Pilot } from "./pilot";
 
+export const metadata = { title: "Pilot scorecard" };
+
 // Rendered per request: the demo column includes this visitor's own decisions.
 export default async function PilotPage() {
   await connection();

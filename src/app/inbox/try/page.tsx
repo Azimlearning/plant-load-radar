@@ -12,6 +12,8 @@ import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
 import { TryIt } from "./tryit";
 
+export const metadata = { title: "Try it" };
+
 const CSV_FILE = "synthetic/kingdee-export.csv";
 const CHAT_FILE = "synthetic/whatsapp-export-sample.txt";
 /** How many messages one request may send to the model: a cost brake on top of the per-run call cap. */

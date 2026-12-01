@@ -28,6 +28,14 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-01 — L9: UI polish, same theme
+- **Reported:** the user ran the redesign skill "with same theme". Audit from screenshots at 1440 and 390 px: the 404 was Next's unstyled default (no navigation, no way back); no themed error page; single form fields stretched to about 1,100 px; buttons changed state instantly; headings unbalanced and the lede about 150 characters a line; every tab titled the same; loose sidebar.
+- **Changed:** `src/app/not-found.tsx`, `src/app/error.tsx`, `Shell.current` optional, `globals.css` (see the execution doc), page titles (`layout.tsx` template, `metadata` in 13 pages), `e2e/notfound.spec.ts`. Plan and execution: `2026-12-01-l9-ui-polish.md`.
+- **Decided:** keep Segoe UI and the deck palette (ADR D-19, D-21); no new fonts, icons or imagery; no loading skeletons (each page renders its own shell).
+- **Diagnosed:** an underline rule for `.refs a` never reached the built CSS: the minifier dropped it because `.photo figcaption a` had identical declarations. Seen in the built chunk and in the computed style; fixed by one shared rule.
+- **Verified:** `npx vitest run` → 594 passed; lint clean; typecheck exit 0; `check:literals` → 49 files, none; `npm run build` exit 0; local smoke passed; `npm run e2e:run` → **49 passed** (adds the themed 404 with axe, and page titles). Before/after screenshots viewed at 1440 px (home, board, decisions, ask, inbox, try, 404) and 390 px (home, board, decisions).
+- **Known issues / next steps:** none new.
+
 ### 2026-12-01 — L8: fixes from the full review (CI, safe deploys, headers, dev advisories, replay wiring test, docs)
 - **Reported:** a full multi-dimensional review (quality, architecture, security, performance, tests, docs, delivery) found no open critical issue but: no CI; deploys upload the working folder (no `.vercelignore`, so untracked files such as course notes were probably uploaded with today's deploys); 8 dev-only advisories (one critical: `cross-spawn`); no security headers; the pages' model wiring untested with the model on; stale docs; `src/ledger` importing a type from `src/app`. The user chose to fix all of them.
 - **Changed:** `npm audit fix` (dev only); security headers in `next.config.ts`; allowlist `.vercelignore`; `scripts/deploy.mjs` (`npm run deploy`); `.github/workflows/ci.yml`; replay wiring test (`src/llm/replay-fixture.ts`, `scripts/make-replay-fixture.ts`, `e2e/fixtures/replay-recordings.json`, `e2e/replay.spec.ts`, `src/llm/replay-fixture.test.ts`, a second Playwright server); `questionInput`/`writerInput` exported; `src/data/routes.ts`; docs (`CLAUDE.md`, `preflight.md`, `STATUS.md`, `README.md`). Plan and execution docs: `2026-12-01-l8-review-fixes.md`.

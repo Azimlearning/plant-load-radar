@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Plant Load Radar",
+  // Each page sets a short title from its nav label, so browser tabs can be told apart during a demo (L9).
+  title: { default: "Plant Load Radar", template: "%s · Plant Load Radar" },
   description:
     "Demo: who gets the plant's capacity when there isn't enough, decided by the ringgit at stake.",
 };

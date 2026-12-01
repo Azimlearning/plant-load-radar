@@ -9,6 +9,8 @@ import { huddleFlagStore } from "@/ledger/visitor";
 import { decide, sendToHuddle, startAgain } from "./actions";
 import { Decisions } from "./decisions";
 
+export const metadata = { title: "Decisions" };
+
 // Rendered per request: it reads the ledger, which changes when a person decides.
 export default async function DecisionsPage({ searchParams }: PageProps<"/decisions">) {
   await connection();

@@ -8,6 +8,8 @@ import { loadRows } from "@/ledger/session";
 import { callOffStore } from "@/ledger/visitor";
 import { Board } from "../board";
 
+export const metadata = { title: "Board" };
+
 const PREVIEW_ROWS = 4; // how many lines to check the board shows before pointing to the inbox
 
 // A server component. It reads the committed scenario through the manifest-enforcing loader (no manifest row, no

@@ -52,7 +52,7 @@ const GROUPS = [
  * The frame every screen shares: the synthetic-data notice first (it must be the first thing a reader meets),
  * then a top bar, a left navigation rail and the page canvas. Layout only: it prints the strings it is given.
  */
-export function Shell({ current, banner, title, lede, kicker, counts, hero, children }: { current: PageHref; banner: string; title: string; lede?: ReactNode; kicker?: string; counts?: NavCounts; hero?: ReactNode; children: ReactNode }) {
+export function Shell({ current, banner, title, lede, kicker, counts, hero, children }: { current?: PageHref; banner: string; title: string; lede?: ReactNode; kicker?: string; counts?: NavCounts; hero?: ReactNode; children: ReactNode }) {
   return (
     <div className="app">
       <div className="banner" role="note">

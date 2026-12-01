@@ -6,6 +6,8 @@ import { callOffStore } from "@/ledger/visitor";
 import { confirmCallOff } from "./actions";
 import { CallOffs } from "./calloffs";
 
+export const metadata = { title: "Call-offs" };
+
 // Rendered per request: the slots include this visitor's own call-offs.
 export default async function CallOffsPage({ searchParams }: PageProps<"/calloffs">) {
   await connection();

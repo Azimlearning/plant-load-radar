@@ -6,6 +6,8 @@ import { getProvider } from "@/llm";
 import { readQuestion } from "@/llm/question";
 import { Ask } from "./ask";
 
+export const metadata = { title: "Ask the board" };
+
 // Rendered per request: the answer depends on the question in the address.
 // The rules reader reads the words first; only if it cannot, and the model layer is on, the model reader tries
 // (ADR D-25). Either way the calculator gives the answer.

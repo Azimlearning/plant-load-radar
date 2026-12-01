@@ -7,6 +7,8 @@ import { loadRows } from "@/ledger/session";
 import { callOffStore, huddleFlagStore } from "@/ledger/visitor";
 import { Huddle } from "./huddle";
 
+export const metadata = { title: "Weekly huddle" };
+
 // Rendered per request: what is open depends on this visitor's decisions and call-offs.
 export default async function HuddlePage() {
   await connection();
