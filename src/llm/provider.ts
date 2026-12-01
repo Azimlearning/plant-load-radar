@@ -4,7 +4,7 @@
 
 import type { ZodType } from "zod";
 
-export type Purpose = "intake" | "writer" | "photo";
+export type Purpose = "intake" | "writer" | "photo" | "question";
 
 export interface ImageInput {
   mediaType: "image/png" | "image/jpeg" | "image/webp" | "image/gif";

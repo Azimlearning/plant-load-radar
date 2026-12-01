@@ -16,6 +16,8 @@
     "generate:deck-story": "tsx scripts/generate-deck-story.ts",
     "eval:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts rules",
     "eval:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts model",
+    "eval:ask:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-rules",
+    "eval:ask:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-model",
     "smoke": "node scripts/smoke.mjs",
     "e2e": "npm run build && playwright test",
     "e2e:run": "playwright test"

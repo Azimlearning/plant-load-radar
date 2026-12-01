@@ -31,7 +31,7 @@ Programme state (from the user, 2026-10-08): pre-interview passed, team of 5 for
 | L4 Honesty audit | Prompts scanned, manifest row checks, 3 of 12 references spot-checked | 🔶 Done except the 9 references not re-read and the margin-sensitivity decision |
 | L5 Deploy and rehearse | Redeploy, hosted smoke, backup script | ⛔ Blocked: redeploy follows a push to `main`, which the user has not approved. Backup script written |
 | L6 Hygiene | README, audit triage, docs reconciled | ✅ Done 2026-10-20 |
-| L7 Model-layer review | Fix `.env` loading for evals, two-way writer guard, answer memory, parallel drafts, content-paired eval with cost; propose N1 (model reader for "ask the board") | ✅ Fixes done 2026-12-01 (565 tests; ADR D-24). N1 proposed, not built. **Found:** critical Next.js 16.4.0 advisories, upgrade awaiting the user |
+| L7 Model-layer review | Fix `.env` loading for evals, two-way writer guard, answer memory, parallel drafts, content-paired eval with cost; propose N1 (model reader for "ask the board") | ✅ Done 2026-12-01: fixes (ADR D-24); Next.js 16.4.6 + zod 4.6.7 security upgrade (0 production advisories, deployed); N1 model reader for "ask the board" built behind the rules reader with a 12-question gold set (ADR D-25); red-team fixes (586 tests). **The model readers are still unmeasured live (L1)** |
 | P11 Close-out | Smoke script, docs, demo notes, commit and push | ✅ Done 2026-10-16 (smoke run against the production build) |
 
 Status vocabulary — use these exactly, and never round up:

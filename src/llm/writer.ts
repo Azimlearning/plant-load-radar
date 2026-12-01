@@ -24,6 +24,31 @@ export function droppedNumbers(template: string, candidate: string): string[] {
   return [...new Set(numbersIn(template).filter((n) => !kept.has(n)))];
 }
 
+/**
+ * Ways to slip a figure or a destination past a digit check (L7 safety audit): digits from other scripts (full-width
+ * ５００), amounts in words (five hundred thousand, lima ratus ribu), and links or e-mail addresses. Any of these in the
+ * model's text that is not already in the template sends the template instead.
+ */
+// Arabic-Indic, Extended Arabic-Indic, Devanagari, Bengali, Thai, full-width, and mathematical (surrogate pair) digits.
+const OTHER_DIGITS = /[٠-٩۰-۹०-९০-৯๐-๙０-９]|\uD835[\uDFCE-\uDFFF]/;
+const AMOUNT_WORDS = /\b(?:hundreds?|thousands?|millions?|billions?|ratus|ribu|juta|bilion|puluh)\b/gi;
+const LINKS = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[\w.+-]+@[\w-]+\.[\w.-]+/gi;
+
+/** What in `candidate` could carry a figure or a destination the template does not have. Empty means none. */
+export function disguisedAdditions(template: string, candidate: string): string[] {
+  const found: string[] = [];
+  if (OTHER_DIGITS.test(candidate)) found.push("digits from another script");
+  const words = (t: string) => new Set((t.match(AMOUNT_WORDS) ?? []).map((w) => w.toLowerCase()));
+  const allowedWords = words(template);
+  for (const w of words(candidate)) if (!allowedWords.has(w)) found.push(`"${w}"`);
+  const allowedLinks = new Set((template.match(LINKS) ?? []).map((l) => l.toLowerCase()));
+  for (const l of candidate.match(LINKS) ?? []) if (!allowedLinks.has(l.toLowerCase())) found.push("a link or e-mail address");
+  return [...new Set(found)];
+}
+
+/** A closing tag inside the draft is neutralised so it cannot end the data block early. */
+export const fencedDraft = (text: string): string => text.replace(/<\/draft>/gi, "</ draft>");
+
 export const WRITER_SYSTEM = [
   "You tidy a short operational message for a building-materials plant: a weekly huddle brief for the plant manager, or a reply to a customer.",
   "Keep every fact and every number exactly as given. Do not add, remove, round or recompute any number, date or name.",
@@ -39,9 +64,11 @@ const MAX_TOKENS = 700;
 export type Refined = { text: string; by: "model" | "template"; why: string; usage?: Usage };
 
 export async function refineWithModel(provider: LlmProvider, template: string, kind: "brief" | "reply"): Promise<Refined> {
-  const r = await provider.structured({ purpose: "writer", system: WRITER_SYSTEM, text: `Kind: ${kind}\n\n<draft>\n${template}\n</draft>`, schema: Out, maxTokens: MAX_TOKENS });
+  const r = await provider.structured({ purpose: "writer", system: WRITER_SYSTEM, text: `Kind: ${kind}\n\n<draft>\n${fencedDraft(template)}\n</draft>`, schema: Out, maxTokens: MAX_TOKENS });
   if (!r.ok) return { text: template, by: "template", why: r.message };
   const text = r.value.text.trim();
+  const disguised = disguisedAdditions(template, text);
+  if (disguised.length > 0) return { text: template, by: "template", why: `The model's text carried something the draft did not (${disguised.join(", ")}), so the template was kept.` };
   const extra = newNumbers(template, text);
   if (extra.length > 0) return { text: template, by: "template", why: `The model added a number the calculator did not give (${extra.join(", ")}), so the template was kept.` };
   const dropped = droppedNumbers(template, text);

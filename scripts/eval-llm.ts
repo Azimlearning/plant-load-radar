@@ -16,6 +16,10 @@ import { getProvider } from "../src/llm";
 import { llmConfig } from "../src/llm/config";
 import { costUsd, evaluate, reportMarkdown } from "../src/llm/eval";
 import { readMessageWithModel } from "../src/llm/intake";
+import { parseQuestion } from "../src/capture/question";
+import { AskQuestionsFileSchema } from "../src/data/schema";
+import { readQuestion, readQuestionWithModel } from "../src/llm/question";
+import { evaluateQuestions, questionReportMarkdown } from "../src/llm/question-eval";
 
 async function main(): Promise<void> {
   const which = process.argv[2] ?? "rules";
@@ -54,8 +58,38 @@ async function main(): Promise<void> {
     const usd = costUsd(config.model, inputTokens, outputTokens);
     const cost = usd === null ? "no price on file for this model; work it out from the tokens" : `about US$${usd.toFixed(4)} at the published price (see PRICES_USD_PER_MTOK in src/llm/eval.ts for the source and date)`;
     report = reportMarkdown(r, ["", `- Model: ${config.model}. Run on ${new Date().toISOString().slice(0, 10)}. Calls that failed and were scored as no lines: ${failures}.`, `- Tokens: ${inputTokens} in, ${outputTokens} out. Cost: ${cost}.`]);
+  } else if (which === "ask-rules" || which === "ask-model") {
+    const questions = loadJsonDataset("synthetic/ask-questions.json", AskQuestionsFileSchema).data;
+    if (which === "ask-rules") {
+      report = questionReportMarkdown(await evaluateQuestions("Rules reader", parseQuestion, questions));
+    } else {
+      const config = llmConfig();
+      const provider = getProvider(config);
+      if (!provider) {
+        console.error("The model reader is not available: set ANTHROPIC_API_KEY and PLR_LLM_MODE=live (or record). Nothing was run.");
+        process.exit(1);
+      }
+      let inputTokens = 0;
+      let outputTokens = 0;
+      let failures = 0;
+      // The model alone on every question, then what the page does: rules first, the model only when the rules cannot read it.
+      const alone = await evaluateQuestions(`${provider.name}, alone`, async (text, asOf) => {
+        const r = await readQuestionWithModel(provider, text, asOf);
+        if (!r.ok) {
+          failures += 1;
+          return parseQuestion("", asOf);
+        }
+        inputTokens += r.usage.inputTokens;
+        outputTokens += r.usage.outputTokens;
+        return r.parsed;
+      }, questions);
+      const combined = await evaluateQuestions(`Rules reader, then ${provider.name} when the rules cannot read it (what the page does)`, async (text, asOf) => (await readQuestion(text, asOf, provider)).parsed, questions);
+      const usd = costUsd(config.model, inputTokens, outputTokens);
+      const footer = [`- Model: ${config.model}. Run on ${new Date().toISOString().slice(0, 10)}. Failed calls (scored as nothing read): ${failures}.`, `- Tokens for the model-alone run: ${inputTokens} in, ${outputTokens} out. Cost: ${usd === null ? "no price on file" : `about US$${usd.toFixed(4)}`}. The combined run repeats some of the same requests, served from memory at no cost.`];
+      report = [questionReportMarkdown(alone, ["", ...footer]), questionReportMarkdown(combined)].join("\n");
+    }
   } else {
-    console.error("Usage: tsx scripts/eval-llm.ts rules|model [--write path]");
+    console.error("Usage: tsx scripts/eval-llm.ts rules|model|ask-rules|ask-model [--write path]");
     process.exit(1);
   }
 

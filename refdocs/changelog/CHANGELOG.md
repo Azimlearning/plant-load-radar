@@ -28,6 +28,16 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-01 — Ask the board gets a model reader (N1); red-team fixes from the AI engineering toolkit
+- **Reported:** the user approved building N1 and ran the AI engineering toolkit over the model layer.
+- **Changed:** new `src/llm/question.ts` (model reader for questions, guards, `readQuestion`: rules first, model only when the rules cannot read it) and `src/llm/question-eval.ts`; `src/data/ask.ts` takes an optional reading and names the reader; `src/app/ask/page.tsx` wires it; new gold set `data/synthetic/ask-questions.json` with a manifest row; `npm run eval:ask:rules` / `eval:ask:model`; rules baseline `refdocs/evals/ask-rules-reader.md`. Red-team fixes: `src/capture/pipeline.ts` (a flagged message with no order line needs a person), `modelOrRules` in `src/llm/intake.ts` and `/inbox/try`, `disguisedAdditions` in `src/llm/writer.ts`, closing tags neutralised in all three wrappers. Plan updated with the audit table and prompt scores; execution doc updated.
+- **Decided:** ADR D-25.
+- **Diagnosed:** (red team, offline with scripted hijacked outputs) an injected "this is not an order" message whose reader returned no lines was filed as chatter with no person asked; the writer guard let through `RM５００,０００` (full-width digits are not `\d`), "five hundred thousand", "lima ratus ribu", and links; `</message>` and `</draft>` in the data closed the wrapper early. Each now has a test.
+- **Deviations:** the question reader refuses volumes written in words (stricter than the plan; see the execution doc).
+- **Verified:** `npx vitest run` → 40 files, **586 passed**; `npm run lint` clean; `npm run typecheck` exit 0; `npm run check:literals` clean; `npm run eval:rules` identical to the committed intake baseline (the pipeline change moved none of the 22 samples); `npm run eval:ask:rules` → 0 invented on every field, 9 of 12 answerable calls agree (written to `refdocs/evals/ask-rules-reader.md`). Build, smoke and e2e: see the deploy entry for this change. **Not run:** the model readers live (no key).
+- **Noted, not changed:** prompt rewrites from the toolkit's prompt evaluator are listed in the plan as candidates for the L1 live A/B, not applied.
+- **Known issues / next steps:** L1 with the user's key: `npm run eval:model` and `npm run eval:ask:model`.
+
 ### 2026-12-01 — Security upgrade: Next.js 16.4.0 → 16.4.6, zod → 4.6.7, redeploy
 - **Reported:** `npm audit --omit=dev` listed critical advisories on `next` 16.4.0 (among them unauthenticated RCE in the image optimiser with SVG, a Server Actions DoS, `use cache` disclosure) and a high one on `zod` < 4.6.6 (memory exhaustion on oversized collections). The site is public, so the user approved upgrading first.
 - **Changed:** `next` and `eslint-config-next` pinned to 16.4.6 (exact, as before), `zod` ^4.6.7; lockfile re-synced. No code change was needed.

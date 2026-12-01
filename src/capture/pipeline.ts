@@ -64,7 +64,10 @@ export function processInbox(messages: InboxMessage[], known: KnownParty[], extr
       if (flags.length > 0) reasons.push("message contains instructions aimed at the reader; ignored");
       return { line, grounding: changes, party, relatesTo, reasons, needsPerson: reasons.length > 0 };
     });
-    processed.set(message.id, { message, flags, lines, ignored: lines.length === 0, needsPerson: lines.some((l) => l.needsPerson) });
+    // A message with no order line but with instructions aimed at the reader is not quiet chatter: a reader talked out of
+    // seeing an order must not make it vanish, so a person looks (L7 safety audit).
+    const injectedButEmpty = lines.length === 0 && flags.length > 0;
+    processed.set(message.id, { message, flags, lines, ignored: lines.length === 0, needsPerson: injectedButEmpty || lines.some((l) => l.needsPerson) });
   }
 
   const result = messages.map((m) => processed.get(m.id)!);

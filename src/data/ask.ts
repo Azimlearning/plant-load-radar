@@ -5,7 +5,7 @@ import { AskError, canTake } from "@/core/ask";
 import { formatDayShort } from "@/core/dates";
 import { weekBalances } from "@/core/planner";
 import { weekStart } from "@/core/weeks";
-import { MAX_QUESTION_CHARS, parseQuestion } from "@/capture/question";
+import { MAX_QUESTION_CHARS, parseQuestion, type ParsedQuestion } from "@/capture/question";
 import { Figures } from "./board";
 import { toPricedRequests, toWeekCapacities } from "./scenario";
 import type { SyntheticScenario } from "./schema";
@@ -32,7 +32,18 @@ export interface AskModel {
 
 const MAX_VOLUME_M3 = 1_000_000; // a sanity bound on typed input, not a business figure
 
-export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string }): AskModel {
+/**
+ * A reading done before this pure builder runs (the model reader is async and server-only, ADR D-25). Absent, the
+ * rules reader reads the words here, as before. `note` explains a model failure in plain words.
+ */
+export interface QuestionReading {
+  parsed?: ParsedQuestion;
+  /** Which reader did it, for the "Read by" line. */
+  readBy?: string;
+  note?: string;
+}
+
+export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string }, reading: QuestionReading = {}): AskModel {
   const fig = new Figures();
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
@@ -51,9 +62,10 @@ export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?:
   const q = (params.q ?? "").trim();
   if (q !== "") {
     if (!s.asOf) return { ...base, ...none, question: q, form: { week: "", volume: "" }, error: "This scenario has no as-of date, so \"next week\" cannot be read. Use the form.", answer: null, allowedFigures: fig.all() };
-    const parsed = parseQuestion(q, s.asOf);
+    const parsed = reading.parsed ?? parseQuestion(q, s.asOf);
     if (parsed.problems.length > 0 || parsed.volumeM3 === null || parsed.week === null) {
-      return { ...base, ...none, question: q, form: { week: "", volume: "" }, error: parsed.problems.join(" "), answer: null, allowedFigures: fig.all() };
+      const error = [...parsed.problems, ...(reading.note ? [fig.text(reading.note)] : [])].join(" ");
+      return { ...base, ...none, question: q, form: { week: "", volume: "" }, error, answer: null, allowedFigures: fig.all() };
     }
     if (!weeks.some((w) => w.week === parsed.week)) {
       return { ...base, ...none, question: q, form: { week: "", volume: "" }, error: "That week is outside the board's horizon. Choose one from the list.", answer: null, allowedFigures: fig.all() };
@@ -64,7 +76,9 @@ export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?:
     const shortBy = Math.max(0, a.volumeM3 - a.spareM3);
     const what = `${fig.m3(a.volumeM3)} in ${fig.week(a.week)}`;
     const place = parsed.place ? ` for ${fig.text(parsed.place)}` : "";
-    const read = `Read as: ${what}${place} (${parsed.weekHow}).`;
+    // The reader's words may quote the asker's digits ("week 44", "3 Nov"): registered, since they are the asker's.
+    const by = reading.readBy ? ` Read by ${fig.text(reading.readBy)}; the answer is the calculator's.` : "";
+    const read = `Read as: ${what}${place} (${fig.text(parsed.weekHow)}).${by}`;
     const facts = [`${fig.m3(a.freeM3)} free after confirmed orders`, `${fig.m3(a.requestedM3)} already requested for that week`];
     let answer: NonNullable<AskModel["answer"]>;
     let reply: string;

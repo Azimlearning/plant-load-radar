@@ -47,7 +47,18 @@ export const PHOTO_SYSTEM = [
   "If the image holds no order, return no lines.",
 ].join("\n");
 
-export const intakeInput = (message: InboxMessage): string => `Received: ${receivedLocalDate(message.receivedAt)} (Malaysia time)\nChannel: ${message.channel}\n\n<message>\n${message.text}\n</message>`;
+/** A closing tag inside the sender's text is neutralised so it cannot end the data block early. */
+export const fencedMessage = (text: string): string => text.replace(/<\/message>/gi, "</ message>");
+
+export const intakeInput = (message: InboxMessage): string => `Received: ${receivedLocalDate(message.receivedAt)} (Malaysia time)\nChannel: ${message.channel}\n\n<message>\n${fencedMessage(message.text)}\n</message>`;
+
+/**
+ * The model may not make an order disappear. If it finds no order line where the rules reader finds one (an injected
+ * "this is not an order", or a plain miss), the rules reader's cautious reading is used and `overridden` says so.
+ */
+export function modelOrRules(modelLines: ExtractedLine[], rulesLines: ExtractedLine[]): { lines: ExtractedLine[]; overridden: boolean } {
+  return modelLines.length === 0 && rulesLines.length > 0 ? { lines: rulesLines, overridden: true } : { lines: modelLines, overridden: false };
+}
 
 /** Where the model's quoted words sit in the message (ignoring case), or null if they are not there. */
 export function locate(text: string, evidence: string | null): Span | null {

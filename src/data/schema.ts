@@ -535,3 +535,22 @@ export const ValueInputsSchema = z.object({
 });
 
 export type ValueInputs = z.output<typeof ValueInputsSchema>;
+
+/** Hand-written capacity questions with their expected readings, for the "ask the board" readers' evaluation (ADR D-25). */
+export const AskQuestionsFileSchema = z.object({
+  meta: z.object({ kind: z.literal("synthetic"), note: z.string().min(1), asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  questions: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        text: z.string().min(1),
+        /** What a careful reader should take from the words. null = the words do not say it (a reader must not invent it). */
+        gold: z.object({ volumeM3: z.number().int().positive().nullable(), week: z.string().regex(/^\d{4}-W\d{2}$/).nullable(), place: z.string().nullable() }),
+        /** Why the case is in the set, in plain words. */
+        why: z.string().min(1),
+      }),
+    )
+    .min(1),
+});
+
+export type AskQuestionsFile = z.output<typeof AskQuestionsFileSchema>;

@@ -7,7 +7,7 @@ import { DO_IMAGE_IDS, doImageLabel, isDoImageId, loadDoImage } from "@/data/pho
 import { buildTry, demoReceivedAt, resolveMessages } from "@/data/try";
 import { getProvider } from "@/llm";
 import { describeConfig, llmConfig } from "@/llm/config";
-import { readMessageWithModel, readPhotoWithModel, type IntakeOutput } from "@/llm/intake";
+import { modelOrRules, readMessageWithModel, readPhotoWithModel, type IntakeOutput } from "@/llm/intake";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
 import { TryIt } from "./tryit";
@@ -43,11 +43,18 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   if (params.reader === "model" && provider) {
     const { messages } = resolveMessages(scenario, samples, params, csv, chat);
     const cap = params.chat === "sample" || params.csv === "sample" || params.sample ? MAX_MODEL_MESSAGES : MAX_TYPED_MODEL_MESSAGES;
+    let overridden = 0;
     for (const m of messages.slice(0, cap)) {
       const r = await readMessageWithModel(provider, m);
-      if (r.ok) read.set(m.id, r.lines);
-      else failures.push(r.reason);
+      if (!r.ok) {
+        failures.push(r.reason);
+        continue;
+      }
+      const chosen = modelOrRules(r.lines, extractWithRules(m));
+      if (chosen.overridden) overridden += 1;
+      read.set(m.id, chosen.lines);
     }
+    if (overridden > 0) ctx.modelNote = `${ctx.modelNote} For ${overridden} message(s) the model found no order where the rules reader found one, so the rules reader's reading is shown.`;
     ctx.readerName = provider.name;
     if (messages.length > cap) ctx.modelNote = `${ctx.modelNote} Only the first ${cap} messages were sent to the model; the rest were read by the rules reader.`;
     if (failures.length > 0) ctx.modelNote = `${ctx.modelNote} ${failures.length} message(s) could not be read by the model (${[...new Set(failures)].join("; ")}), so the rules reader read them instead.`;

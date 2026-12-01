@@ -272,6 +272,21 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-25 — A model reader for "Ask the board", behind the rules reader; red-team fixes to the intake and writer (2026-12-01)
+
+**Decision:**
+1. **The model may read an Ask-the-board question, never answer it.** The rules reader reads first; only when it cannot (unit synonyms such as "cubes" or "kubik", relative weeks such as "the week after next" or "minggu depan") and the model layer is on, the model reads. It returns a structured reading; this code applies the guards: the **volume's digits must be written by the asker** (a volume in words is not read), a quantity in another unit is refused, the week is a *reference* (week number, date, or weeks from now) that this code turns into an ISO week from the as-of date and bounds, a date must agree with its quoted words, and a place must be in the question. The calculator answers exactly as before, and the answer says which reader read the words.
+2. **A gold set of 12 invented questions** with a manifest row, an eval that counts *invented* values per field, and a committed rules baseline. The live comparison waits for L1.
+3. **Red-team fixes:** a message aimed at the reader that yields no order line goes to a person; a model that finds no order where the rules reader finds one does not win; the writer refuses digits from other scripts, amounts in words and links the draft did not have; closing tags in the data are neutralised.
+
+**Why:** "Ask the board" was the last plain-words surface that was rules-only, and it fits hard constraint 1 if the model only reads. The model is called only on what the rules cannot read (rule 8). The red-team findings were each a way for a hijacked or simply wrong model to hide an order or put a figure on screen.
+
+**Rejected:** reading volumes written in words (the number on screen would be the model's); letting the model compute the ISO week (date arithmetic belongs in code); a model that answers capacity questions in prose (the calculator answers); a model "matching" agent (matching stays deterministic and explainable); any allocation or forecast by a model (hard constraint 5).
+
+**Trade-off:** a question with a volume in words gets "write it in m3" rather than an answer. The model reader is still unmeasured live; its value is unknown until L1 runs `npm run eval:ask:model`.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.
