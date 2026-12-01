@@ -28,6 +28,13 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-01 — Security upgrade: Next.js 16.4.0 → 16.4.6, zod → 4.6.7, redeploy
+- **Reported:** `npm audit --omit=dev` listed critical advisories on `next` 16.4.0 (among them unauthenticated RCE in the image optimiser with SVG, a Server Actions DoS, `use cache` disclosure) and a high one on `zod` < 4.6.6 (memory exhaustion on oversized collections). The site is public, so the user approved upgrading first.
+- **Changed:** `next` and `eslint-config-next` pinned to 16.4.6 (exact, as before), `zod` ^4.6.7; lockfile re-synced. No code change was needed.
+- **Verified:** `npm audit --omit=dev` → **0 vulnerabilities**; `npx vitest run` → 39 files, 565 passed; `npm run lint` clean; `npm run typecheck` exit 0; `npm run check:literals` clean; `npm run build` exit 0 (no security stop); `next start -p 3111` + `BASE_URL=http://localhost:3111 npm run smoke` → all checks passed; `npm run e2e:run` → **44 passed** (desktop and phone, axe, keyboard, money path).
+- **Diagnosed along the way:** (1) the C: drive was full (0 bytes of 238 GB) and the first install failed with ENOSPC; `npm cache clean --force` freed 1.9 GB (the user chose to clear caches; the project's `rm -rf` deny rule blocked deleting `.next`, so it stayed). **Free space is about 1 GB: the machine needs a clean-up.** (2) Every e2e test first failed to launch: Playwright 1.64.1 needs headless-shell build 1248, which was not on this machine; `npx playwright install chromium` fixed it. (3) `kill` on Git Bash does not stop a `next start` child on Windows; it was stopped with `taskkill` by the PID listening on the port.
+- **Known issues / next steps:** redeploy with `vercel --prod` and run the hosted smoke; free disk space.
+
 ### 2026-12-01 — L7: review of the model layer, five fixes, one feature proposed (nothing committed)
 - **Reported:** the user asked for the AI layer to be reviewed and evaluated, fixed, and a new or improved design proposed.
 - **Changed:** `npm run eval:rules`/`eval:model` now load `.env` (`tsx --env-file-if-exists=.env`); the model writer falls back to the template when it drops a figure and restores the not-sent line (`src/llm/writer.ts`, `NOT_SENT` exported from `src/writer/drafter.ts`); new `src/llm/cache.ts` remembers good answers per server run, wired in `src/llm/index.ts`; drafts and pending decisions are polished in parallel (`src/llm/drafts.ts`, `src/app/decisions/page.tsx`); the eval pairs lines by content (`pairLines`) and the live report prints date and cost (`costUsd`, `scripts/eval-llm.ts`). Plan and execution docs: `2026-12-01-l7-model-layer-review.md`.

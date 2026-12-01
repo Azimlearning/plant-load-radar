@@ -81,7 +81,7 @@ Work is rolling and flexible (user, 2026-10-08). Don't invent deadlines, target 
 
 **Model layer (2026-10-16):** `@anthropic-ai/sdk` is installed and used only in `src/llm/` (server code). Default model `claude-haiku-5-5`; the model only reads or rewords, behind grounding and a number-subset guard (ADR D-21).
 
-**Installed 2026-10-08 (P0 Task 1):** Next.js 16.4.0, React 19.3.0, TypeScript 5, Tailwind 4, ESLint 9, vitest 5. Next 16 differs from older versions — `AGENTS.md` says to read `node_modules/next/dist/docs/` before writing Next.js code, and to check current docs rather than recall APIs. zod 4.6.5 and tsx 4.23.15 (script runner) are installed. The LLM layer and the agents are not installed yet (P2).
+**Installed 2026-10-08 (P0 Task 1):** Next.js 16.4.0 (upgraded to 16.4.6 on 2026-12-01 for security advisories; zod to 4.6.7), React 19.3.0, TypeScript 5, Tailwind 4, ESLint 9, vitest 5. Next 16 differs from older versions — `AGENTS.md` says to read `node_modules/next/dist/docs/` before writing Next.js code, and to check current docs rather than recall APIs. zod 4.6.5 and tsx 4.23.15 (script runner) are installed. The LLM layer and the agents are not installed yet (P2).
 
 ## Surfaces
 
