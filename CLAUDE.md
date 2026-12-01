@@ -91,7 +91,7 @@ Single app. Everything lives in the repo root. `refdocs/context/` is documentati
 
 | What | Command | Notes |
 |---|---|---|
-| Install | `npm install` | Verified 2026-10-08 |
+| Install | `npm install` | Verified 2026-10-08. **Changing dependencies: use `npx npm@11 install ...`**, not the machine's npm 11.6.1, which drops optional WebAssembly packages (`@emnapi/core`, `@emnapi/runtime`) from `package-lock.json`; CI's newer npm then fails `npm ci` ("Missing ... from lock file"). Seen 2026-12-01 |
 | Tests | `npm test` | vitest, one run (`npm run test:watch` to watch). Verified 2026-10-08 (smoke tests only so far) |
 | Lint | `npm run lint` | ESLint. Verified 2026-10-08 |
 | Type check | `npm run typecheck` | Runs `next typegen` first (generates the global `LayoutProps` types), then `tsc --noEmit`. Plain `tsc` fails on a fresh clone. Verified 2026-10-08 |

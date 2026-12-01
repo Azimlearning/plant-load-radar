@@ -28,6 +28,13 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-01 — First CI run failed at `npm ci`; lockfile regenerated, actions updated
+- **Reported:** after pushing today's five commits, the first GitHub Actions run failed at `npm ci`: "Missing: @emnapi/runtime@1.11.3 / @emnapi/core@1.11.3 from lock file". No test step ran.
+- **Diagnosed:** CI uses Node 24.22.3 with a newer npm; this machine has npm 11.6.1, which leaves optional WebAssembly fallback packages (pulled in by `@img/sharp-wasm32` and `@napi-rs/wasm-runtime`) out of the lockfile. Every lockfile rewrite today (the Next.js upgrade, `npm audit fix`) dropped them. Reproduced locally: npm 11.6.1 drops them even from the old, complete lockfile and even with `node_modules` set aside; npm 11.21.3 keeps them. Vercel builds with `npm install`, so the live site was never affected.
+- **Changed:** `package-lock.json` regenerated from the last Linux-made lockfile (`32f00ae`) with `npx npm@11` (11.21.3) plus `audit fix`, so it has the `@emnapi` entries, Next.js 16.4.6, zod 4.6.7 and 0 advisories; `.github/workflows/ci.yml` actions v4 → v7 (the run warned that v4 targets a deprecated Node); `CLAUDE.md` says to change dependencies with `npx npm@11`.
+- **Verified:** `npx npm@11 install` left the lockfile byte-identical; `npm audit` 0; `npx vitest run` 594 passed; lint clean; typecheck exit 0; build exit 0. CI result: see the next push.
+- **Noted:** the disk fell to 261 MB free during this (npm cache refilled); the npm cache was cleared again.
+
 ### 2026-12-01 — L9: UI polish, same theme
 - **Reported:** the user ran the redesign skill "with same theme". Audit from screenshots at 1440 and 390 px: the 404 was Next's unstyled default (no navigation, no way back); no themed error page; single form fields stretched to about 1,100 px; buttons changed state instantly; headings unbalanced and the lede about 150 characters a line; every tab titled the same; loose sidebar.
 - **Changed:** `src/app/not-found.tsx`, `src/app/error.tsx`, `Shell.current` optional, `globals.css` (see the execution doc), page titles (`layout.tsx` template, `metadata` in 13 pages), `e2e/notfound.spec.ts`. Plan and execution: `2026-12-01-l9-ui-polish.md`.
