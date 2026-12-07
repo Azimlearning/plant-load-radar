@@ -1,0 +1,347 @@
+# Architectural Decisions — Plant Load Radar
+
+> Record decisions here so they aren't re-debated in future sessions.
+> Format: **Decision** → **Why** → **Trade-offs / what was rejected**.
+> Canonical one-line list lives in `refdocs/plant-load-radar-PRD.md` §7; this file expands the load-bearing ones under the same id.
+
+An ADR is worth writing when the decision (a) is expensive to reverse, (b) will look arbitrary to a future reader, or (c) had a real alternative someone will propose again. Everything else is just a commit message.
+
+Pitch-phase decisions (context D01–D24) are in `refdocs/context/05_DECISIONS.md` and are not duplicated here; the ones that bind the build are re-stated below under project ids.
+
+D-05, D-06, D-08 and D-09 were first written earlier on 2026-10-08 and **revised the same day** after the user corrected the stack, data and timing assumptions. The superseded wording is described in each entry's "Revision" line and in the changelog.
+
+---
+
+## D-01 — The solution is Plant Load Radar 2.0 (2026-10-08, from context D13/D18/D20)
+
+**Decision:** Build the rule + decision rights + board + 4-agent AI layer described in `context/03_PROJECT_PLANT_LOAD_RADAR.md`. Serve whichever request has more ringgit at stake; scheduler applies it weekly; 30-minute huddle for exceptions; one board of committed demand vs capacity.
+**Why:** The real brief is about allocation, decision rights, messy data and cash outcomes — not forecasting. Won council rounds 2–4.
+**Trade-offs / rejected:** Forecast dashboard (ignores the conflict; data too messy); knowledge-graph copilot (premature with paper/WhatsApp data); order-promising agent that decides (accountability); pricing/demand shaping (needs a transfer-price policy the brief rules out). See `context/06_COUNCIL_DEBATES.md`.
+
+## D-02 — Forecasting and AI-decides-allocation are out of scope (2026-10-08, from context D19/D20)
+
+**Decision:** No forecasting model and no automatic AI allocation in the MVP. The deck tells the panel both are "still premature"; the build must not contradict the deck.
+**Why:** Data is on paper, WhatsApp and spreadsheets; someone must stay accountable for allocation.
+**Trade-offs:** Less "wow" than a forecast chart. Mitigation: the agent layer and the "ask the board" Q&A carry the AI story. **Note:** D-06 allows a *trained model that generates realistic demo data*; that is data tooling, not a forecasting feature, and its output is never presented as a forecast.
+
+## D-03 — Only the deterministic calculator produces displayed numbers (2026-10-08, from context D20)
+
+**Decision:** Every ringgit / m³ / day figure shown to a user is computed by `src/core/`. LLMs write the words around numbers they are handed. A test (P3) asserts that numbers in agent output are a subset of calculator output.
+**Why:** The pitch's central promise: "agents do the legwork, a calculator does the maths, people make the call." A model-produced figure would break it.
+**Trade-offs:** Agents need tool-calling plumbing; free-text answers are constrained. Worth it.
+
+## D-04 — Human checkpoint on every send and every ledger entry (2026-10-08, from context D20)
+
+**Decision:** No auto-send, no auto-approve flag. The scheduler approves outgoing messages and ledger writes.
+**Why:** Accountability; it is the guardrail the pitch showed (slide 7).
+**Trade-offs:** One extra click per decision. Accepted.
+
+## D-05 — MVP stack: a web app — Next.js + TypeScript, pure-TS core, file-based data (2026-10-08, revised same day; CONFIRMED)
+
+**Decision:** Next.js (App Router) + TypeScript on Node, with npm. `src/core/` is pure TypeScript (no framework, no network, no LLM). Data are JSON/CSV files in `data/`, validated by zod at load time; the ledger is an append-only file. Tests with vitest; lint with ESLint and `tsc --noEmit`. Agent orchestration library (LangGraph.js vs the Vercel AI SDK) is chosen in P2 after reading current docs, with its own ADR. An optional Python + uv `pipeline/` exists only if a trained model is actually used (D-06). Power Apps / Excel / SharePoint / Power Automate remain the **production path** the deck describes, not part of the MVP.
+**Why:** The user said they are unsure of the stack, that nothing is tied to Power Apps, and that "maybe it is simpler to use webapp tech stack". A web app is the simplest thing that gives a scheduler-grade screen and can be shown from a link; one language for core, agents and UI is cheaper for a team of 5 with unknown skills than two. Node 24.11.0, npm 11.6.1 and pnpm 10.12.1 are present on the lead's machine (checked 2026-10-08). The core being pure TS keeps it trivially testable and unable to call a model.
+**Revision:** the first version of this ADR chose Python + uv + LangGraph + Streamlit. Replaced because the user prefers a web-app stack; Streamlit would also have pinned the team to Python for the UI.
+**Trade-offs / rejected:**
+- *Python + Streamlit:* fastest to a first screen for a data person, but a weaker "real product" feel and a Python-only team assumption. Rejected for the user's web-app preference.
+- *Follow the deck exactly (Power Apps + SharePoint + Power Automate):* most faithful to slides 3 and 9, but licence- and tenant-dependent and hard for five people to parallelise. **Tension:** the deck says "built in Excel and Power Apps" — see PRD OQ-04.
+- *Next.js front-end + Python (FastAPI) back-end:* clean split, but two deploys and two toolchains for a demo. Rejected (rule 8).
+- *Database:* not needed for a demo on file data. **Caveat:** serverless hosts (including Vercel) have ephemeral/read-only filesystems, so an append-only ledger *file* will not persist when hosted. For the demo, either keep the ledger in memory/browser storage, or pick storage in P4 alongside D-09.
+- *pnpm over npm:* pnpm is installed on the lead's machine, but npm ships with Node so teammates need nothing extra (rule 8).
+**Scaffold settings (P0 Task 1):** `cacheComponents` and `partialPrefetching` (opt-in flags the scaffolder enabled) are turned **off** because they make server code stricter about dynamic data and this demo reads local files (rule 8); fonts use the system stack so the demo builds offline; `@types/node` is `^24` to match the runtime and satisfy vitest 5's peer range; vitest uses Vite's native `resolve.tsconfigPaths` instead of a plugin.
+**Confirmed:** user, 2026-10-08: "for solution or tech stack just use most suitable." Claude's judgement is Next.js + TypeScript; no longer provisional. Reopen only with a new ADR (for example if it emerges that the team cannot work in TypeScript).
+
+## D-06 — Data policy: Chin Hin gives no data; public, model-generated or synthetic only; no hard-coded data; manifest enforced (2026-10-08, revised same day)
+
+**Decision:** Chin Hin has provided no data whatsoever and none is assumed. Every dataset in the project is one of:
+- **`public`** — public information found by deep research (government statistics, filings, published rates, press), with URL, licence and retrieved date;
+- **`model-generated`** — produced by a model *we* trained on public data, recorded with the model's training sources, code path, seed and limits;
+- **`synthetic`** — seeded, config-driven, realistic data, recorded with its seed, config file and what it was calibrated to.
+
+There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`; loaders refuse unmanifested files; no figure is hard-coded in code, prompts or UI. `data-steward` owns the manifest and does the research. The pitch must say plainly that the demo does not run on Chin Hin's data.
+**Revision:** the first version preferred "real" data, reserved a gitignored `data/private/` for Chin Hin files, and treated Chin Hin sharing data as a possibility (old OQ-06). All of that is removed.
+**Why:** User, 2026-10-08: "Chin Hin has given no data whatsoever; everything we will use will either be public information (you will deep research) or data from a model we trained or synthetic data." Honesty with the panel matters more than realism claims.
+**Trade-offs:** Order-level plant data does not exist publicly, so the order stream will be model-generated or synthetic and the demo proves the *logic*, not the numbers. Mitigation: calibrate to public aggregates and say so. A trained model adds a Python/data toolchain and a model card to maintain — only build it if the research shows a defensible training source (rule 8).
+
+## D-07 — One repo, one surface; pitch pack kept as read-only context (2026-10-08)
+
+**Decision:** Single repo, single app. The 16 pitch-pack files are unzipped to `refdocs/context/` and treated as read-only founding context. When it conflicts with the PRD, the PRD wins and the conflict is surfaced.
+**Why:** User asked to unzip the docs for the project; the PRD paraphrases them and paraphrase loses detail.
+**Trade-offs:** Context files can go stale (e.g. interview date). Accepted; they are history, not status.
+
+## D-08 — LLM behind one provider interface in `src/llm/`; cheapest workable model; provider ASSUMED Anthropic (2026-10-08, revised same day)
+
+**Decision:** A single TypeScript module `src/llm/` is the only place that talks to a provider; the model name comes from `PLR_LLM_MODEL`; default to the cheapest model that passes the P2 extraction tests. Provider `ASSUMED:` Anthropic (`ANTHROPIC_API_KEY`); swappable. The key is read server-side only — never in a `NEXT_PUBLIC_*` variable or a client component.
+**Revision:** was `llm.py` under the Python stack.
+**Why:** User chose "small pay-per-use budget"; no provider was stated. Anthropic is a placeholder pending the team's call.
+**Trade-offs:** The abstraction is more code than calling an SDK directly; it is small and keeps the budget lever and a provider switch open.
+
+## D-09 — Deploy target deferred (2026-10-08, revised same day)
+
+**Decision:** Build first; keep the app runnable locally with `npm run dev`; choose the deploy target in P4. A web app makes a hosted demo link straightforward (Vercel is the obvious candidate), but nothing is committed to it now.
+**Why:** User: "decide later, build first."
+**Trade-offs:** A hosted demo may take a day to set up late, and the ledger persistence caveat in D-05 must be solved then. Mitigation: keep the app stateless apart from files, and record a backup demo in P4.
+
+## D-10 — Seven subagents (2026-10-08)
+
+**Decision:** doc-keeper, feature-planner, test-runner, ui-reviewer (standard), plus **data-steward** (deep research on public data, the trained-model/synthetic pipeline, no hard-coding, owns `MANIFEST.md`), **ceo-pitch-advisor** (business side, best pitcher and advisor to win) and **idea-catalyst** (sharp ideas and honest feedback), as the user requested.
+**Why:** Matches the work: a 5-person team, a data-honesty rule, and a pitch that decides the outcome.
+**Trade-offs:** The catalog advises 2–4 because each definition costs context every session. Seven exceeds that; if the cost bites, drop `ui-reviewer` and `test-runner` first (tests run via plain `npm test`).
+
+## D-11 — This is a demo/MVP for the pitch, and planning is by order, not by date (2026-10-08)
+
+**Decision:** The product exists to make a convincing, honest pitch. Scope is the week-43 walk-through end to end on public / model-generated / synthetic data. Production concerns (auth, multi-tenancy, real WhatsApp or Power Automate integration, multi-plant, hardening) are out. Planning uses phase order and exit criteria only — no target dates, no deadline arguments.
+**Why:** User, 2026-10-08: "its also just a demo/MVP for the pitching itself" and "its all rolling and flexible basis so don't focus on timing."
+**Trade-offs:** Nothing forces a stop; scope creep is guarded instead by the hard constraints, PRD §5 Non-Goals and the "never build the second thing before the first is green" rule. If the team ever needs a date, the user supplies it.
+
+## D-12 — Pitch framing defaults from the secondary research (2026-10-08)
+
+**Decision:** Because the team could not answer OQ-13/14/16/17 (user: "not sure how to answer any of them"), these defaults apply until someone with better information overrides them:
+
+1. **Capacity story (OQ-13):** never claim Chin Hin has a shortage today. Say: *"when capacity binds — in a specific plant, product or week — here is how the decision is made, and the same comparison tells you what to do with slack."* This combines framings 1 (scarcity is local) and 3 (the rule also directs spare capacity) from `research/01` §2. Framing 2 (ramp-up) is mentioned only if the third plant is confirmed as ramping.
+2. **ERP (OQ-14):** present Plant Load Radar as the capture-and-decision layer *beside* the ERP: it handles WhatsApp/paper orders the ERP never sees, decides, and hands clean order lines and a decision ledger to whatever system of record Chin Hin uses. Never imply the ERP is Microsoft; never claim to replace or compete with Kingdee's AI Quotation Agent.
+3. **Third plant (OQ-15):** do not state that 2.2M m³ is running. Say "once the third line is at full rate" and use the 1.2M m³ figure for anything described as today.
+4. **LAD (OQ-16):** present RM82k/day only as a labelled upper-bound illustration. Do not state that a materials delay *causes* LAD; say it *can* contribute where a unit's handover would pass its deadline. Add a schedule-sensitivity factor to the delay-cost card in P0.
+5. **Autonomy ladder (OQ-17):** adopt it. Stage 1 (the demo): agents prepare, a person approves. Stage 2 (shown as roadmap only): auto-approve inside a ringgit threshold once the ledger shows the rule matches human choices. Stage 3: autonomous within guardrails. The demo builds Stage 1 only (consistent with D-02/D-04); Stages 2–3 are a slide, not code.
+
+**Why:** the research (`refdocs/research/`) shows each default is the safest honest reading of public evidence: capacity is being added into a soft market (so a shortage claim is attackable); Chin Hin is deploying a Kingdee ERP with AI agents; the third plant's status is unconfirmed; LAD mechanics are per buyer and post-deadline; and Chin Hin's own AI ladder ends in agentic workflows, so "premature" reads better as a stage gate.
+**Trade-offs:** (1) is less dramatic than "plants are overloaded"; (4) weakens the biggest number on slide 4 — a judge who attacks it finds it already caveated; (5) promises a roadmap the team won't build. All are cheaper than being caught overclaiming.
+**Still open (facts, not choices):** whether the third plant is commissioned (OQ-15) and whether materials shortages extend LAD (OQ-16) — find out via `data-steward` (company releases, Bursa filings) and, for LAD, a short legal read or a Chin Hin question at the pitch.
+
+## D-13 — How the allocation rule is implemented (2026-10-08, P0 Tasks 6–7)
+
+**Decision:** `src/core` implements the rule from context `03` §2 with these precise meanings:
+1. **Value at stake = RM lost by deferring a request one more week.** Internal: `slipCostRM(card, 7)` — days of handover slip beyond *deadline + buffer*, times (price × 10% ÷ 365 + idle site cost). External: contribution margin + loss risk. The context example compared "RM82k per day" with "RM18k total"; pricing both as the cost of one more week makes them comparable (the example still holds: ≈RM575k vs RM18k).
+2. **Schedule sensitivity (0–1)** is the days of handover slip caused by one day of material delay; delay cost applies only to the part of the slip that crosses deadline + buffer. This implements the "labelled upper bound" decision in D-12: RM82k/day is what you get at sensitivity 1 with the whole block past its deadline.
+3. **Close call:** `abs(a − b) ≤ 10% × max(a, b)`. The group of requests within the band *of the current highest value* is ranked by earliest confirmation date, then id. A pairwise banded comparison is not transitive (A≈B, B≈C, A≉C) and would make results depend on sort internals.
+4. **Weekly, whole-request, work-conserving:** weeks are processed earliest first; committed capacity (firm orders + active reservations) is never taken back; a request that does not fit carries into the next week and competes again (move before refuse; "unplaced" only if no week in the horizon has room); if the top-ranked request does not fit, a smaller lower-ranked one may still be served so capacity is not left idle. Requests are never split.
+5. **Reservations** lapse after their release date unless the call-off is confirmed; a confirmed call-off is a firm order, so it is not also counted as a reservation.
+6. **Pre-build** (AAC only, caller decides) fills short weeks from the nearest earlier spare without ever holding more than a stock cap at the end of any week.
+7. **Weeks are ISO labels** (`"2026-W43"`), compared as strings; dates are ISO `YYYY-MM-DD`, computed in UTC.
+
+**Why:** each choice removes an ambiguity that would otherwise be decided silently in code; all are covered by tests, and five deliberately planted bugs were each caught by the suite (boundary off-by-one, close-call band, delay-cost start day, reservation lapse, committed capacity ignored).
+**Trade-offs / rejected:**
+- *External value = full margin* is pessimistic: if the customer merely waits a week, the margin is not lost. It biases the rule slightly toward outside orders, i.e. toward the plant's commercial side, and the deck's example is unaffected. Alternative (probability-weighted loss) needs data we do not have. **ASSUMED** until a better basis exists.
+- *Splitting requests* across weeks: more realistic for divisible product, but ranks and prices get ambiguous; rejected for the demo (rule 8).
+- *Strict priority (never serve a lower-ranked request first)*: can strand capacity; rejected in favour of work-conserving.
+- *Weekly granularity*: ready-mix is dispatched daily and precast by mould slot; the same code can run on days or slots by changing the label, but only weekly AAC is shown.
+
+## D-14 — No trained model for demo data; seeded synthetic generator calibrated to public series (2026-10-08, P0 Task 4)
+
+**Decision:** The demo's order stream and cards are produced by a plain, seeded, config-driven generator (`synthetic`), calibrated to the public series in `data/public/`. No model is trained and `pipeline/` is not created. The `model-generated` data kind stays legal in the manifest for a future case.
+**Why:** The OQ-11 gate (D-06) required a defensible public training source. Task 4 found none: no public plant-, order- or utilisation-level data exists (see the manifest's "Searched and not found" table), and the public series that do exist are aggregates — 46 quarterly points of construction GDP and about 390 monthly points of one price index. A model trained on 46 points would add a Python toolchain and a model card while adding no information a seeded generator with documented parameters does not already carry, and it would be harder to explain to a panel. Rule 8: prefer the cheaper option.
+**Trade-offs:** The generator's demand dynamics are assumptions anchored to public aggregates (scale, regional split, seasonality, price trend), not learned from data; the pitch says so. Revisit only if a genuine order-level public dataset appears.
+**OQ-10 verdict:** order-level data is not findable. **OQ-11 verdict:** a trained model is not justified.
+
+## D-15 — How the board is built and what it will and will not show (2026-10-08, P1)
+
+**Decision:**
+1. **View-model + dumb component.** `src/data/board.ts` computes and formats everything; `src/app/board.tsx` only lays out strings from it and does no arithmetic. Every number is produced through a `Figures` registry that records it, and a test renders the page to HTML and fails if any figure a reader can see or hear (text, tooltips, aria labels) is missing from the registry. This is hard constraint #1 made mechanical in the UI. It was checked by planting a typed-in `RM246,000` and a computed number in the component; both were caught.
+2. **Only KPIs with a real source today.** Weeks short, decisions waiting and largest shortage are shown. The deck's "protected this month" and "orders to check" tiles are **left out**, not stubbed with zeros: they need the ledger (P3) and intake (P2) and would otherwise be invented numbers.
+3. **Approve and Change are inert**, visibly disabled with the reason beside them. Writing the ledger is a later phase and must be human-gated (D-04); a live-looking button that does nothing would mislead.
+4. **Pre-build is a shown alternative, not hidden and not the default answer.** The card leads with the rule's decision given today's capacity and then shows what building ahead (within a stock limit) would change. The stock limit is an **assumed, visible parameter** (`planner.stockCapM3` = 1,000 m3). Measured on the committed scenario: below 500 m3 Contractor B is still pushed out; from 500 m3 B is served but two other requests are pushed instead (building ahead changes who loses, not only whether someone does); at 2,000 m3 or more the week-43 contest disappears. The cap is set where the contest remains, and this is stated on screen.
+5. **A hand-written SVG chart, no chart library.** A diverging bar (spare above the line, short below) per the dataviz skill: two poles validated with the skill's script in light and dark (CVD separation ΔE about 19 to 22), bars at most 24px with rounded data ends, hairline solid grid, direct labels only on short weeks and the largest spare week, a legend, and a table twin. Short versus spare differs by direction and label, not colour alone. Text never wears a series colour (a small red label failed contrast at 3.85:1 in light mode and was changed to a text token with a red dot).
+6. **Static page.** `/` is prerendered at build from the committed scenario through the manifest-enforcing loader; no runtime file reads.
+
+**Why:** the pitch's promises are "numbers come from the calculator" and "people make the call"; each choice above keeps the screen from quietly breaking one of them, and the plan's own risk table named the pre-build question as the thing most likely to make the demo dishonest.
+**Trade-offs / rejected:** a chart library (more weight, harder to verify); a client-side week selector (the page would stop being static and the honesty check would need a browser); showing pre-build's stock cost in ringgit (needs a placeholder price and a low-authority carrying rate, so it would overstate precision); stubbing the two missing KPIs (fabrication). The phone layout scrolls the chart sideways (with a hint) rather than shrinking text to unreadable size.
+
+## D-16 — How capture is built: rules first, model second, grounding always; no framework; photos deferred (2026-10-08, P2 plan)
+
+**Decision:**
+1. **Offline-first, rules before model.** A deterministic extractor handles clean messages and is the baseline and the fallback. A model extractor (behind a one-method client interface in `src/llm/`) handles what rules cannot. Both emit the same typed output.
+2. **Grounding is a separate, mandatory step after every extractor.** A field may be `confirmed` only if its value can be found in the message text; otherwise it is downgraded to `inferred` or `missing`. It never raises confidence. This is what makes "if the AI isn't sure, it asks; it never guesses" mechanical.
+3. **No orchestration framework in the MVP.** The pipeline is four plain, typed steps (extract, ground, match, decide-needs-a-person). The deck's "LangGraph or Microsoft Foundry" stays the production path (the same honest-framing rule as PRD OQ-04: say the demo is a hand-built pipeline and the production path is a graph or Foundry).
+4. **Photos of paper delivery orders are deferred.** There is no real photo corpus, no key to run a vision model, and synthetic images would prove nothing; the text path emits the schema a vision step would later feed. PRD §6 P2 exit criteria are amended accordingly.
+5. **No live-model claims without a live run.** There is no API key in this environment. The model path is tested against a scripted fake (plumbing, validation, grounding, caps, cache); `npm run eval:llm` is a separate command that refuses to run without a key and reports differences, never a headline accuracy. Until it has run, STATUS says "live path not run".
+6. **Cheapest model first, hard spend caps, a cache** (rule 8, D-08). The model id and structured-output method are chosen in P2 Task 5 from the current docs, not from memory.
+
+**Why:** the project's own constraints (no hard-coded numbers, nothing sent or committed without a person, honest data) apply to the AI layer too, and a model that cannot be checked offline cannot be trusted on stage. A framework adds a dependency and a learning curve for four steps; a vision pipeline with no real images adds a claim with no evidence.
+**Trade-offs / rejected:** LangGraph.js or the Vercel AI SDK now (more weight than the problem needs; revisit in production); model-only extraction (cannot be run or tested without a key, and costs per message); trusting the model's own confidence labels (the point of grounding is to not rely on them); synthetic photos (look like evidence, are not). **Known weakness:** the rules and the gold labels share an author, so accuracy on the samples is optimistic; results are reported as behaviour checks, not accuracy.
+
+## D-17 — Prototype first, business side next: re-scope P2 and add a business-case phase (2026-10-08)
+
+**Decision:** The end goal is a **working prototype for the pitch**, and the business side is what needs refining (user, 2026-10-08). So:
+1. **P2 is cut to the demo-critical path:** rules-based intake, the grounding check, matching, the pipeline, the inbox screen and the board's "Orders to check" tile. All of it works offline.
+2. **Deferred until an API key exists:** the LLM client, spend caps, cache, the model extractor and the eval harness (P2 Tasks 5 and 6). They cannot be demonstrated without a key, and building more unverifiable machinery is gold-plating. The inbox labels its reader honestly as a rules reader; the model path is described as the next step, not shown.
+3. **New phase P2b, the business case:** a `/value` page that quantifies what today's arrangement costs (working capital in excess stock, margin lost on missed outside orders, project delay days), using the calculator, the public parameters in `data/public/`, and low/base/high bands — the brief's "quantify it and show your working" ask, which the prototype does not yet answer. Then a business-side refinement pass with the CEO/pitch advisor agent (business case, pilot plan, success measures, Q&A).
+4. **Engineering stops short of polish.** From here each task must serve either the demo walk-through or the business case.
+
+**Why:** the pitch is judged on the decision, the owner, the board and the business outcome, and on honesty about data. A live-looking model integration with no key adds risk and no pitch value; the missing quantification is a direct gap against the brief.
+**Trade-offs:** the demo's Intake is not an LLM, so the pitch must say so plainly ("a rules reader today; a model reader is the next step"), which slightly weakens the "agentic" slide; the cost is smaller than being caught implying a live model. If the team gets a key, Tasks 5 and 6 are still specified in the P2 execution doc and can be built then.
+
+## D-18 — Decide & write: a file ledger, a server-recomputed approval, templated drafts (2026-10-08)
+
+**Decision:**
+1. **Ledger = an append-only JSON Lines file** (`PLR_LEDGER_PATH`, default `.ledger/ledger.jsonl`, gitignored), written only by a server action. It is runtime state, not project data, so it needs no manifest row; every load validates each line with zod and fails loudly on a bad one. No update or delete path exists.
+2. **The server recomputes everything.** The approval form sends only the week, the mode (approve or change), the chosen request, a named approver and a note. The calculator produces the ringgit on both sides; any number in the request is ignored. One decision per week.
+3. **A named person is required** (typed name, no auth: D-11). There is no auto-approve flag and no approval without a name (D-04).
+4. **`LedgerRowSchema` is extended** to lists of served and deferred requests with their values, because the week-43 decision defers three requests and the P0 shape held one.
+5. **Drafts are templated** behind a `Drafter` interface (D-17: no key, no live model). They are marked "not sent": there is no WhatsApp or Power Automate integration (D-11).
+6. **"Ringgit at stake", not "protected".** The ledger page and board tile sum the value at stake in decisions taken, labelled as such; a "saved" or "protected" figure would be a benefit claim nothing has measured (business review, 2026-10-08).
+7. **Ask the board answers fixed-shape questions** (can we take N m³ for a party in week W?) with the calculator, through a plain GET form. No free-text understanding is claimed.
+
+**Why:** the pitch's central sentence is "people make the call". A button that visibly writes a validated, append-only record under a name is the cheapest honest proof of it, and recomputing on the server means the ledger cannot be made to say something the calculator did not.
+**Trade-offs / rejected:** a database (more weight than a demo needs, rule 8); trusting the client's numbers (breaks hard constraint 1); a model for drafts or questions (no key; unverifiable). **Known weakness:** a file ledger needs a writable filesystem, so it works locally and with `next start` but not on static hosting; the deploy choice (P4) must account for it. A typed name is not identity.
+
+## D-19 — Light app-shell UI, deck palette, and a per-browser ledger for the shareable deploy (2026-10-09)
+
+**Decision:**
+1. **Light theme only, app-shell layout** (top bar, left navigation, card canvas), in the pattern language of Microsoft 365 and Amazon seller tools, using the deck's own palette (brand green `1F6B45` for navigation and buttons, red `B03A2E` for the decision card). No logos or brand marks are copied.
+2. **Chart colours stay blue (spare) and red (short).** The deck's green and red fail the colour-blind check (ΔE 5.8 under protanopia); position, labels and legend still carry the meaning.
+3. **On Vercel the ledger is a per-browser cookie**, selected by `PLR_LEDGER_MODE=cookie` or the `VERCEL` variable. Every read re-derives each row from the scenario and drops any that does not match, so an edited cookie cannot display a figure the calculator did not produce. A "Start the demo again" button exists in cookie mode only. Locally the append-only file ledger (D-18) is unchanged.
+4. **Deploy from the GitHub repo.** The `data/` files are included in the server bundle explicitly because they are read at request time.
+
+**Why:** the demo has to be openable by judges without a shared writable file, and one judge's approval must not change what the next judge sees. A cookie is the cheapest per-visitor store (rule 8): no database, no secret to configure.
+**Trade-offs / rejected:** a hosted database (more setup, a secret, shared state); `/tmp` on the function (shared and ephemeral, so judges would see each other's decisions); a dark theme (the user asked for light); the deck's green for spare bars (fails the colour-blind check). **Known weakness:** a cookie ledger is not append-only at the server level, and a visitor can clear it; it is the visitor's own demo state, and nothing outside their browser is affected.
+
+---
+
+## D-20 — Align the demo to the revised deck's numbers; build-ahead-covered weeks are not decisions (2026-10-16)
+
+**Decision:**
+1. The app's scenario becomes a **deck-story** scenario (`data/synthetic/deck-story.json`), derived from the generated scenario plus `deck-story-params.json`: weeks 41 to 46 with the slide-9 spare figures; Project A from RM530m (an upper bound: Avantro's GDV, as slide 7 says) with a 3-day slip for a week's wait; Contractor B from an illustrative RM167k order; every outside customer at the 10.8% AAC and precast PBT margin (public, Q2 FY26). The 12-week generated scenario stays as the stress case the unit tests use.
+2. **Outside margin is the segment PBT margin**, as slide 15 states, replacing D-13's "PBT plus an assumed fixed-cost share". PBT is the lower number, so it tilts the rule slightly toward internal projects; the float what-if and the ledger show both sides, so the tilt is visible.
+3. **A short week that building ahead fully covers is shown as covered, not as a decision** (slide 9: "one is already covered by pre-build, the other needs a call"). It is a proposed production plan the huddle confirms; this screen changes nothing.
+4. The slide rounds (RM145k × 3 = RM435k); the app shows the exact figure and its working (RM145,205 a day × 3 days = RM435,616).
+
+**Why:** the user asked (2026-10-16) for the prototype to match the revised deck, and a judge who has read the slides must not see different numbers. **Rejected:** keeping the generated numbers and explaining the gap (the user chose alignment); editing the deck (read-only for us).
+**Trade-off:** two scenarios to maintain. Kept cheap by deriving one from the other and testing both.
+**Superseded in part:** D-13 assumption 11 and the fixed-cost share for the demo scenario only; the rule itself is unchanged.
+
+---
+
+## D-21 — The model layer: cheapest model, behind guards, off by default; no trained model for the MVP; chart colours (2026-10-16)
+
+**Decision:**
+1. **`src/llm/` is one provider interface** (`LlmProvider.structured`) with three implementations: the Anthropic SDK (server only), a record wrapper and a replay player. **Default mode is `off`**: the rules reader and the templates are used, so the app never needs a key and never breaks without one. Modes: `off`, `live`, `record`, `replay` (`PLR_LLM_MODE`).
+2. **Model:** `claude-haiku-5-5`, the cheapest current model (CLAUDE.md rule 8; the claude-api skill's default of the most capable model is overridden by the user's "small pay-per-use" and the project rule). Adaptive thinking left at its default (omitted), effort `low`, no sampling parameters, structured outputs via the SDK's `messages.parse`, `refusal` handled. A per-run call cap (`PLR_LLM_MAX_CALLS`, default 60) is the cost brake.
+3. **Guards, in order:** (a) the message is sent as data with fixed instructions; (b) the model returns each field with the exact words it came from; a field is `confirmed` only if those words are in the message; (c) the existing grounding step then demotes any value not found in the text; (d) the tier is set by rules code, not the model; (e) a photo's fields are capped at `inferred`; (f) the writer's text may contain no number that is not already in the template draft, else the template is used. Tests prove each guard with a scripted fake provider.
+4. **No model result is claimed.** No key exists in the build environment: the live path has never run. `scripts/eval-llm.ts model` is the first live check; `scripts/eval-llm.ts rules` ran offline and is committed as the baseline a model must beat (`refdocs/evals/rules-reader.md`).
+5. **Recordings are local files** (`.llm/`, gitignored): they are model output, not data we trained or generated, so committing one needs its own manifest decision.
+6. **A trained model is not needed for the MVP.** The cheap reader is a rules reader plus an API model with grounding; the data is synthetic, so a trained model would learn our own generator. A small model *could* make sense after the pilot's first month, when there are real messages: a token-classification tagger for the five fields (quantity, date, party, product, reference), fine-tuned on a few hundred labelled WhatsApp and paper-DO lines, to cut per-message cost and keep messages on the plant's own machine. **Forecasting stays out of scope** (D19, D20). Revisit when real messages exist and the eval shows the API reader's cost or privacy is a problem.
+7. **Chart colours (supersedes D-19 item 2):** spare is the deck's dark green, short is a coral with a diagonal hatch and a darker outline, so shape and position carry the meaning as well as colour. Measured colour distance under colour-blind simulation (Machado 2009, severity 1): protanopia 32.5, deuteranopia 49.0, tritanopia 90.6 (the deck's own green and red measured 5.8 under protanopia, which is why D-19 kept blue).
+
+**Why:** the deck promises four agents with a human checkpoint and numbers only from tools; this is the smallest layer that makes that true and testable without a key. **Rejected:** a model that outputs figures; LangGraph (a plain typed pipeline is cheaper and readable; the deck says "LangGraph or Foundry"); committing recordings; raw `fetch` (the SDK is the supported path).
+**Trade-off:** the live path is untested against the real API until someone with a key runs the eval.
+
+---
+
+## D-22 — Demo state beyond the ledger: as-of date, reserved slots, call-offs and the simulated outbox (2026-10-16)
+
+**Decision:**
+1. The scenario carries an **as-of date** (Monday of week 42, 9:42 AM, the day slide 10's message arrives). "Next week" in "ask the board" and which reservations are still active are read from it, never from the machine's clock, so the demo gives the same answer on any day.
+2. **Reserved slots** (slide 7, guardrail 2) are committed volume until their release date, using the core's existing `committedForWeek`: free capacity on the board is after reservations. Two are seeded; a visitor can add a call-off only for a week at least `aheadWeeks` (4) ahead, which is Week 46 in the six-week horizon, so a call-off can never change the Week 43 decision. An unconfirmed slot is released 14 days before its week (ASSUMED: the deck says only "unused slots are released").
+3. **Per-visitor stores** for call-offs and the outbox use the same two modes as the ledger (a file next to it locally, a cookie when hosted), are re-validated on every read, and are cleared by "Start the demo again". A cookie store is capped near 3.5 KB; a write that does not fit is refused.
+4. **The outbox is simulated.** Recipients are fixed by the server from its own drafts; a person can change only the words, and the page says nothing was sent (hard constraint 2). "Send to the huddle" is a link to the huddle page, not a stored state.
+5. **A short week that building ahead covers is not a decision** (D-20) and the **seeded history** (five invented decisions) feeds the board tile and the finance view; both are labelled illustrative.
+
+**Why:** each is a slide-6 or slide-7 promise that needed a working analogue for a TRL 3 demo, at the lowest cost (rule 8): no database, no clock, no new rule. **Rejected:** a database (a secret and shared state); letting call-offs touch any week (they could change a recorded decision); real sending.
+**Trade-off:** state is per browser; clearing cookies clears it. The 14-day release is an assumption a plant would replace.
+
+---
+
+## D-23 — Local development: a longer data horizon, huddle flags, number words, chat import, browser tests (2026-10-20)
+
+**Decision:**
+1. **Twelve weeks in the data, six on screen.** The deck story keeps weeks 41 to 46 exactly as slide 9 and adds six quiet scripted weeks (47 to 52: free capacity, no new requests). `displayWeeks` (6) in the scenario makes the board's chart and week table show the first six; `/board?weeks=all` shows twelve. The rule, decisions, KPIs and "ask the board" always use every week. Call-offs can now reserve weeks 46 to 52; they still cannot reach a decided week (a test reserves in three later weeks and asserts every recommendation is unchanged).
+2. **Reserved slots are listed on the board** (slide 7, guardrail 2), through a shared `slotViews` in `src/data/slots.ts`.
+3. **"Send to the huddle" is a stored marker**, not a link: a per-visitor flag (same store pattern as the outbox) set by a named person on a week that has a decision waiting. It changes no figure and decides nothing; the huddle lists flagged weeks first; recording the decision spends the flag.
+4. **Bahasa Malaysia number words** ("seribu lima ratus kubik") are read by the rules reader as **inferred**, never confirmed, with the words quoted; words that disagree with digits are **conflicting**; unparseable words stay **missing**. English number words remain unread (documented limit, covered by a unit test). Sample msg-21's gold changed from "missing, rules cannot read" to "inferred 1,500"; the committed rules baseline moved from 15 right / 1 wrong to 16 / 0 on volume. "Invented and confirmed" stays 0.
+5. **A pasted WhatsApp chat export** (iPhone and Android shapes, d/m/y Malaysian time) is split deterministically into messages and goes through the same pipeline; system and media lines are dropped; capped at 3,000 characters and 15 messages (`TRY_MAX_CHARS` rose from 1,500 so a short chat fits in a GET address). The sample chat is a new synthetic file with a manifest row.
+6. **Playwright and axe as dev dependencies** for end-to-end tests run against the production build in cookie mode (the hosted mode), at desktop and phone width.
+
+**Why:** each closes a gap the hand-off listed, at the lowest cost (rule 8): no database, no new rule, no model. The 22-message sample set stays fixed so the model evaluation is comparable. **Rejected:** adding messages to the 22-sample file (it feeds the inbox counts, the eval and the docs); a POST form for long pastes (a server action and a body parser for a demo box); recomputing the board from six weeks only (the rule must see the weeks a call-off can reserve).
+7. **Margin sensitivity on `/pilot`:** a break-even (the margin an outside order would need to match the project's value) instead of a second margin figure, so no new assumed number is introduced. For the story week it is 261% of sales, so D-20's public PBT margin does not decide the call.
+
+**Trade-off:** the rules reader's volume now beats the sample the model was meant to beat, so a live model run has less to prove on that row. A pasted export from another year is read faithfully and will mostly fall outside the board's weeks.
+
+---
+
+## D-24 — Model writer guard works both ways; good model answers are remembered per server run (2026-12-01)
+
+**Decision:**
+1. **The writer may neither add nor drop a figure.** A model text that leaves out any number the template held falls back to the template, as an added number already did. The not-sent line is not the model's to drop: if it is missing, it is appended to the model's text rather than discarding the rewording.
+2. **An in-process memory of good answers** (`CachingProvider`, keyed like recordings, bounded at 200 entries, failures never kept, a hit re-checked against the schema and reported as zero tokens) sits in front of the live provider. Drafts and pending decisions are polished in parallel.
+3. **The eval pairs lines by content**, and the live report prints its date and cost from a dated price table.
+
+**Why:** a reply or brief that silently loses the ringgit at stake, or the line saying nothing was sent, breaks hard constraints 1 and 2 as surely as an invented figure. `/decisions` re-bought every draft on every render, one call after another (rule 8: cost; and a slow page in the demo). A positional eval would have scored a correctly-read but reordered message as all wrong and could have pushed the model choice up a tier for the wrong reason.
+
+**Rejected:** parsing each figure's owner to catch two figures swapped between parties (fragile; the brief names each party beside its figure and a person approves every text); a shared cache (Redis, KV) across serverless instances (a demo with the model off on the hosted link; per-process is enough and free); a cross-request cache of failures (would pin a transient outage).
+
+**Trade-off:** the writer falls back to the template more often (a reworded "two thousand" for "2,000" now fails); the template is always a correct, if plainer, text. The memory lives only as long as the server process.
+
+---
+
+## D-25 — A model reader for "Ask the board", behind the rules reader; red-team fixes to the intake and writer (2026-12-01)
+
+**Decision:**
+1. **The model may read an Ask-the-board question, never answer it.** The rules reader reads first; only when it cannot (unit synonyms such as "cubes" or "kubik", relative weeks such as "the week after next" or "minggu depan") and the model layer is on, the model reads. It returns a structured reading; this code applies the guards: the **volume's digits must be written by the asker** (a volume in words is not read), a quantity in another unit is refused, the week is a *reference* (week number, date, or weeks from now) that this code turns into an ISO week from the as-of date and bounds, a date must agree with its quoted words, and a place must be in the question. The calculator answers exactly as before, and the answer says which reader read the words.
+2. **A gold set of 12 invented questions** with a manifest row, an eval that counts *invented* values per field, and a committed rules baseline. The live comparison waits for L1.
+3. **Red-team fixes:** a message aimed at the reader that yields no order line goes to a person; a model that finds no order where the rules reader finds one does not win; the writer refuses digits from other scripts, amounts in words and links the draft did not have; closing tags in the data are neutralised.
+
+**Why:** "Ask the board" was the last plain-words surface that was rules-only, and it fits hard constraint 1 if the model only reads. The model is called only on what the rules cannot read (rule 8). The red-team findings were each a way for a hijacked or simply wrong model to hide an order or put a figure on screen.
+
+**Rejected:** reading volumes written in words (the number on screen would be the model's); letting the model compute the ISO week (date arithmetic belongs in code); a model that answers capacity questions in prose (the calculator answers); a model "matching" agent (matching stays deterministic and explainable); any allocation or forecast by a model (hard constraint 5).
+
+**Trade-off:** a question with a volume in words gets "write it in m3" rather than an answer. The model reader is still unmeasured live; its value is unknown until L1 runs `npm run eval:ask:model`.
+
+---
+
+## D-26 — Option A visual system: quiet precision, five-item navigation, task-first Today screen (2026-12-07)
+
+**Decision:**
+1. **Theme (supersedes D-19 item 1's palette and font clause):** ground #F5F5F7, surface #FFFFFF, ink #1D1D1F, secondary #5E5E63, line #E5E5EA, accent #1A7F4B (hover #146B3E, tint #EAF4EE), short #B4440E with tint #FDF1EA, error #C4261D. System font stack led by `-apple-system` / SF Pro, then `Segoe UI`, Inter (only if installed), Roboto. No web font is downloaded, so the build stays offline (D-19's reason is kept). Light only.
+2. **Chart colours (supersedes D-21 item 7):** spare = #3A3A3C charcoal, short = hatched orange (#E8A07A fill stripes on white, #B4440E outline). Lightness carries the difference as well as hue, and shape (hatch, below the line) carries it a third way.
+3. **Navigation:** five top-level sections in a top bar: Today (/board), Inbox, Decisions, Ledger, Proof. Each section has a sub-navigation row for its other pages (huddle, ask, call-offs; try it; outbox; finance; cost of today, pilot, sources). The overview (/) is reached from the brand mark. Phones get a fixed bottom tab bar. No route changes, so every link and test keeps working.
+4. **Today screen:** a summary line, the chart and the decision card share the first screen; build-ahead and the what-if move into tabs inside the decision card; covered weeks become one line under the chart.
+5. **Overrides need a reason:** "Change" requires a reason code (customer commitment, programme changed, quality or spec, logistics, other); "other" requires a note. Stored on the ledger row as an optional `reason` so older rows stay valid.
+6. **Removed patterns:** gradient top bar and hero, uppercase eyebrows, coloured left borders, identical card grids on the overview, monospace drafts, the duplicate synthetic badge.
+
+**Why:** the impeccable-ux-audit scored the build 13/20: the decision was buried under seven sections, navigation was grouped by persona with 13 items, body text was 13 to 15 px, and the overview used template patterns. The user chose Option A from the style board ("cleaner and clearer", corporate standard, Apple-like).
+
+**Rejected:** Option B (dark control room: harder to read in a projected pitch, needs a second theme); Option C (deck match: closest to the slides, but keeps the cream-and-gradient look the user wanted to leave); a web font (breaks the offline build).
+
+**Trade-off:** the app no longer uses the deck's exact greens, so slides 18 and 19 need new screenshots. Measured colour-blind distance for the new chart pair: see the L10 execution doc (re-measured with the same method as D-21).
+
+---
+
+## D-27 — Backtest on invented weeks, on the pilot page; sensitivity on the decision card (2026-12-07)
+
+**Decision:** the pilot page shows a backtest: twelve invented weeks built from the deck's week-43 contest, each with seeded float for every group project (-7 to 21 days) and seeded volumes (x0.6 to x1.4), decided by the rule and by three habits (first confirmed first, group projects first, outside orders first) through the existing `comparePolicies`. Parameters live in `data/synthetic/backtest-params.json` with a manifest row and a provenance note per parameter. The margin sensitivity moves to `src/data/sensitivity.ts` and also appears as a "How sure" tab on the board's decision card.
+
+**Why:** the review found the demo proved the rule is faster, not that it is better. A same-weeks comparison answers that honestly without claiming a saving. Reusing the pilot page and `comparePolicies` is the cheaper option (rule 8): no new route, no new calculator.
+
+**Rejected:** a new /backtest route (one more nav item); carrying waits into the next week (more realistic, but a second planner); calling the difference a saving.
+
+**Trade-off:** each invented week is decided alone, so a request that waits does not crowd the next week. The note on the page says the weeks are invented and the pilot repeats this on real history in month 1.
+
+---
+
+## D-28 — L11 overhaul: Chin Hin-inspired admin shell, Overview landing, override audit, dataset moved 8 weeks to Dec 2026 (2026-12-07)
+
+**Decision:** (1) a persistent left sidebar (232 px, collapsible to icons on desktop, a drawer under 64rem) with six areas: Overview, Requests, Allocation, Decision history, Data & scenarios, Settings; existing pages sit under these areas, none removed. (2) `/` becomes an operational Overview (four KPI cards, capacity chart, needs-attention list, recommended priority, recent decisions, dataset facts, a dismissible seven-step guide); the former overview moves to `/about`. (3) New `/requests` (search, filters, sort, details drawer), `/scenarios` (dataset facts plus a client-side what-if that runs the same `recommend()`; saved only in localStorage, resettable, never written to the ledger) and `/settings` (browser resets, governance labelled proposed). (4) Palette tokens: navy #0F172A, red #DE2228 for primary action and critical only, ground #F3F5F7; muted text darkened to #4B5A6E because the proposed #64748B fails AA on the ground. Supersedes D-26's green accent and five-item top bar. (5) An override stores the rule's own recommendation on the ledger row (`recommended`, optional in `LedgerRowSchema`) and the ledger page shows it beside the change. (6) The deck-story inputs move 8 weeks later (`shiftWeeks: 8` in `deck-story-params.json`, applied by `shiftScenario` in `src/data/deck-story.ts`): history ends Sun 6 Dec 2026, planning date Mon 7 Dec 2026, the contested week is 2026-W51 (deck "week 43"), the build-ahead week W50.
+
+**Why:** the user's master prompt asked for a desktop-first admin dashboard in a Chin Hin-inspired palette, Overview as landing, a request table, transparent ranking, an auditable override and a dataset ending 6 Dec 2026 with today 7 Dec 2026. The user chose "Shift story to W50". 8 weeks, not 7: with 7 the contested week would be the current week, too late to allocate.
+
+**Rejected:** a 7-week shift (contest falls in the current week); rewriting every page (kept business logic and pages, restyled through tokens and class names); a component library (offline build, bundle size); storing what-if scenarios on the server (would mix them with the demo history).
+
+**Trade-off:** the deck and script say "week 43/44"; the app now says week 51/52 and dates in Dec 2026. Slide screenshots and the script need updating, and the demo notes must say so. The stress scenario (`scenario.json`) is unchanged. DO images (`/do-image/*`) still show October dates. Inbox sample messages carry receivedAt dates up to 14 Dec, after the planning date.
+
+---
+
+## Working assumptions (`ASSUMED:`)
+
+Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.
+
+1. **ASSUMED: team of 5 (Azim as lead); roles and skills unknown.** Module ownership waits on this (PRD OQ-02).
+2. **ASSUMED: LLM provider is Anthropic** (D-08); budget figure unknown (OQ-05).
+3. **ASSUMED: hosted LLM APIs may see any project data.** The user said so earlier; it is now low-stakes because the project holds only public, model-generated and synthetic data.
+4. **ASSUMED: the web-app MVP satisfies the panel** although the deck promises Power Apps (OQ-04).
+5. **ASSUMED: Node (current LTS or later) and npm are installable on all five machines** (OQ-09). Confirmed only on the lead's: Node 24.11.0, npm 11.6.1.
+6. **ASSUMED: no auth, multi-tenancy or database needed** — demo scope (D-11).
+7. **ASSUMED: the 6 Oct pre-interview was passed and the team is formed** (user: "passed, I have a team"); Kabel's next dates are unknown and deliberately not planned around.
+8. **ASSUMED: platform deliverables (proposal PDF + 3–5 min video, 16 Oct) are still not required** (context D14, pre-interview); unconfirmed now (OQ-03).
+9. **ASSUMED: ordinary laptops, no GPU.** If a trained model is built (D-06) it must be small enough to train on CPU or on a free notebook tier.
+10. ~~ASSUMED: a defensible public training source may not exist.~~ **Resolved by D-14:** none exists; plain synthetic data it is.
+11. **ASSUMED: external order value = contribution margin + loss risk (full margin treated as at risk when deferred).** Pessimistic; see D-13.
+12. **ASSUMED: a stock limit of 1,000 m3 for pre-build** (about a third of a day of nominal output). It decides whether the week-43 contest survives, and it is shown on screen. See D-15.

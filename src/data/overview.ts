@@ -1,0 +1,204 @@
+// The overview dashboard's view-model (ADR D-28). Everything is computed from the same scenario, ledger and seeded
+// history every other page uses, through the same calculator, and every figure is formatted by `Figures` so the
+// honesty test can account for it. The component only lays out these strings.
+
+import { formatDayShort, addDays } from "@/core/dates";
+import { coveredByPrebuild, recommend, weekBalances } from "@/core/planner";
+import { buildBoard, Figures, lineFormatter, type Chart, type Line } from "./board";
+import { financeRows } from "./finance";
+import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities } from "./scenario";
+import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
+
+export interface OverviewKpi {
+  id: string;
+  label: string;
+  value: string;
+  unit: string;
+  note: string;
+  tone: "alert" | "neutral";
+  help: string;
+}
+
+export interface AttentionItem {
+  tone: "critical" | "warning" | "ok";
+  title: string;
+  detail: string;
+  href: string;
+  cta: string;
+}
+
+export interface DecisionItem {
+  id: string;
+  when: string;
+  week: string;
+  served: string;
+  pushed: string;
+  value: string;
+  by: string;
+  yours: boolean;
+}
+
+export interface OverviewModel {
+  banner: string;
+  title: string;
+  subtitle: string;
+  planningDate: string;
+  historyTo: string;
+  range: string;
+  kpis: OverviewKpi[];
+  chart: Chart;
+  chartNote: string;
+  attention: AttentionItem[];
+  /** The first open decision: the ranked requests, or null when nothing is waiting. */
+  ranking: { weekName: string; headline: string; free: string; wanted: string; served: Line[]; moved: Line[] } | null;
+  recent: DecisionItem[];
+  dataset: { label: string; value: string }[];
+  allowedFigures: string[];
+}
+
+const RECENT_COUNT = 5;
+const year = (iso: string): string => iso.slice(0, 4);
+
+export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[], history: DemoHistory, capture?: { needsPerson: number }): OverviewModel {
+  const fig = new Figures();
+  const board = buildBoard(s, undefined, ledger);
+  const weeks = toWeekCapacities(s);
+  const reqs = toPricedRequests(s);
+  const all = weekBalances(weeks, reqs);
+  const shown = s.displayWeeks === undefined ? all : all.slice(0, s.displayWeeks);
+  const recs = recommend(toPlannedWeekCapacities(s), reqs);
+  const covered = coveredByPrebuild(weeks, reqs, s.plannerSettings.stockCapM3);
+  const decided = new Map(ledger.map((r) => [r.week, r] as const));
+  const waiting = recs.filter((r) => !decided.has(r.week));
+  const fmt = lineFormatter(s, fig);
+
+  const free = shown.reduce((t, b) => t + b.freeM3, 0);
+  const wanted = shown.reduce((t, b) => t + b.requestedM3, 0);
+  const shortWeeks = shown.filter((b) => b.spareM3 < 0);
+  const shortfall = shortWeeks.reduce((t, b) => t + -b.spareM3, 0);
+  const coveredShown = covered.filter((c) => shown.some((b) => b.week === c.week));
+  const openRequests = s.requests.filter((r) => shown.some((b) => b.week === r.week)).length;
+  // What the requests the rule serves first would cost if they waited one more week, over every open decision.
+  const atStake = waiting.reduce((t, r) => t + r.served.reduce((u, e) => u + e.valueRM, 0), 0);
+
+  const planningDate = s.asOf ? `${formatDayShort(s.asOf)} ${year(s.asOf)}` : "not set";
+  const lastDay = s.asOf ? addDays(s.asOf, -1) : null;
+  const historyTo = lastDay ? `${formatDayShort(lastDay)} ${year(lastDay)}` : "not set";
+  const weekYear = (w: string) => `${fig.week(w)}, ${w.slice(0, 4)}`;
+  const range = `${weekYear(shown[0]!.week)} to ${weekYear(shown.at(-1)!.week)}`;
+
+  const kpis: OverviewKpi[] = [
+    {
+      id: "available",
+      label: "Available capacity",
+      value: fig.n(free),
+      unit: "m³",
+      note: `free after confirmed orders, ${fig.n(shown.length)} weeks`,
+      tone: "neutral",
+      help: "Plant capacity minus volume already committed to confirmed orders and reserved slots, summed over the weeks shown.",
+    },
+    {
+      id: "requested",
+      label: "Requested capacity",
+      value: fig.n(wanted),
+      unit: "m³",
+      note: `${fig.n(openRequests)} new requests competing for those weeks`,
+      tone: "neutral",
+      help: "New, not yet allocated requests that ask for a week in this horizon.",
+    },
+    {
+      id: "shortfall",
+      label: "Capacity shortfall",
+      value: fig.n(shortfall),
+      unit: "m³",
+      note: `${fig.n(shortWeeks.length)} weeks short · ${fig.n(coveredShown.length)} covered by building ahead`,
+      tone: shortfall > 0 ? "alert" : "neutral",
+      help: "How far requests exceed free capacity, added up over the short weeks. A week that stock built earlier can cover is still counted here.",
+    },
+    {
+      id: "waiting-cost",
+      label: "Estimated waiting cost",
+      value: fig.rm(atStake),
+      unit: "",
+      note: waiting.length > 0 ? "if the requests ranked first waited one more week (estimate, not a loss)" : "no decision is waiting",
+      tone: atStake > 0 ? "alert" : "neutral",
+      help: "Calculator estimate: the late-handover cost or margin at risk if the requests the rule ranks first were pushed back one week. An exposure on illustrative inputs, not a realised loss.",
+    },
+  ];
+
+  const attention: AttentionItem[] = [
+    ...waiting.map((r) => ({
+      tone: "critical" as const,
+      title: `${fig.week(r.week)} is ${fig.m3(r.shortM3)} short`,
+      detail: `${fig.n(r.served.length + r.deferred.length)} requests compete for ${fig.m3(r.freeM3)}. Review the ranking and record who goes first.`,
+      href: "/decisions",
+      cta: "Review & decide",
+    })),
+    ...coveredShown.map((c) => ({
+      tone: "warning" as const,
+      title: `${fig.week(c.week)} is covered by building ahead`,
+      detail: "No allocation call needed, but the build-ahead plan should be confirmed at the weekly huddle.",
+      href: "/huddle",
+      cta: "Open huddle",
+    })),
+    ...(capture && capture.needsPerson > 0
+      ? [{ tone: "warning" as const, title: `${fig.n(capture.needsPerson)} order lines need a person`, detail: "Messages the reader could not fully confirm: missing volume, date or customer.", href: "/inbox", cta: "Check orders" }]
+      : []),
+    ...[...decided.values()].map((r) => ({ tone: "ok" as const, title: `${fig.week(r.week)} decided by ${r.approvedBy}`, detail: "Recorded in the decision log with its rationale.", href: "/ledger", cta: "View record" })),
+  ];
+
+  const first = waiting[0];
+  const ranking = first
+    ? {
+        weekName: fig.week(first.week),
+        headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} short`,
+        free: fig.m3(first.freeM3),
+        wanted: fig.m3(first.demandM3),
+        served: fmt.servedLines(first),
+        moved: fmt.movedLines(first),
+      }
+    : null;
+
+  const rows = financeRows(s, history, ledger);
+  const recent: DecisionItem[] = rows
+    .slice(-RECENT_COUNT)
+    .reverse()
+    .map((r) => ({
+      id: r.id,
+      when: fig.text(formatDayShort(r.decidedOn)),
+      week: fig.week(r.week),
+      served: r.served,
+      pushed: r.pushed,
+      value: fig.rm(r.servedRM),
+      by: r.approvedBy,
+      yours: r.source === "Your decision",
+    }));
+
+  const dataset = [
+    { label: "Data type", value: "Synthetic demo (seeded, fictional parties)" },
+    { label: "History through", value: historyTo },
+    { label: "Planning date", value: planningDate },
+    { label: "Plant", value: `${s.plant.name} · ${s.plant.product}` },
+    { label: "Horizon in data", value: `${fig.n(s.capacity.length)} weeks` },
+    { label: "Parties", value: `${fig.n(s.projects.length)} projects, ${fig.n(s.customers.length)} outside customers` },
+    { label: "Past decisions", value: `${fig.n(history.entries.length)} seeded${ledger.length > 0 ? `, ${fig.n(ledger.length)} yours` : ""}` },
+  ];
+  for (const d of dataset) fig.text(d.value);
+
+  return {
+    banner: board.banner,
+    title: "Plant overview",
+    subtitle: `${s.plant.name} · ${s.plant.product} · ${range}`,
+    planningDate: fig.text(planningDate),
+    historyTo: fig.text(historyTo),
+    range: fig.text(range),
+    kpis,
+    chart: board.chart,
+    chartNote: "Each bar is free capacity minus new requests for that week. Bars below the line are short: demand exceeds what the plant can still make.",
+    attention,
+    ranking,
+    recent,
+    dataset,
+    allowedFigures: [...new Set([...fig.all(), ...board.allowedFigures])].sort(),
+  };
+}

@@ -1,0 +1,16 @@
+{
+  "seed": 20261207,
+  "baseWeek": "2026-W51",
+  "pastWeeks": 12,
+  "floatDays": { "min": -7, "max": 21 },
+  "volumeScale": { "min": 0.6, "max": 1.4 },
+  "volumeStepM3": 50,
+  "notes": {
+    "seed": "Chosen once for this file (2026-12-07); changing it changes every invented week.",
+    "baseWeek": "The deck's contested week (slide 9): its parties, prices and free capacity are the template for every invented week.",
+    "pastWeeks": "Twelve, to match the pilot's twelve weeks. Invented, not history.",
+    "floatDays": "Each group project's float is drawn from a week late (-7) to three weeks spare (21): wide on purpose, so some weeks favour the project and some the outside order. Assumption, not data.",
+    "volumeScale": "Each request's volume is scaled by 0.6 to 1.4 so some weeks are not short at all. Assumption, not data.",
+    "volumeStepM3": "Volumes are rounded to 50 m3, as orders are placed in practice. Assumption."
+  }
+}

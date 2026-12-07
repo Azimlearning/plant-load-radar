@@ -1,0 +1,48 @@
+{
+  "name": "plant-load-radar",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "next typegen && tsc --noEmit",
+    "check:literals": "node scripts/check-literals.mjs",
+    "fetch:public": "node scripts/fetch-public-data.mjs",
+    "generate:synthetic": "tsx scripts/generate-synthetic.ts",
+    "generate:deck-story": "tsx scripts/generate-deck-story.ts",
+    "eval:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts rules",
+    "eval:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts model",
+    "eval:ask:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-rules",
+    "eval:ask:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-model",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "replay:fixture": "tsx scripts/make-replay-fixture.ts",
+    "e2e": "npm run build && playwright test",
+    "e2e:run": "playwright test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.135.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^24.19.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  }
+}
