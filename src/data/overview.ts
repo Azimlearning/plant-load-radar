@@ -6,6 +6,8 @@ import { formatDayShort, addDays } from "@/core/dates";
 import { coveredByPrebuild, recommend, weekBalances } from "@/core/planner";
 import { buildBoard, Figures, lineFormatter, type Chart, type Line } from "./board";
 import { financeRows } from "./finance";
+import { buildLoadRows, buildStrip, gaugeOf, type Gauge, type LoadRow, type LoadStatus, type Strip } from "./load";
+import { weekStart } from "@/core/weeks";
 import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities } from "./scenario";
 import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
 
@@ -50,7 +52,11 @@ export interface OverviewModel {
   chartNote: string;
   attention: AttentionItem[];
   /** The first open decision: the ranked requests, or null when nothing is waiting. */
-  ranking: { weekName: string; headline: string; free: string; wanted: string; served: Line[]; moved: Line[] } | null;
+  ranking: { weekName: string; headline: string; free: string; wanted: string; served: Line[]; moved: Line[]; strip: Strip; lead: string } | null;
+  /** The hero: what the plant's situation is this planning week, in words and one strip. */
+  hero: { status: string; tone: "critical" | "ok"; headline: string; line: string; context: string; gauge: Gauge | null };
+  /** Every week in the horizon as a load row, on one scale. */
+  load: LoadRow[];
   recent: DecisionItem[];
   dataset: { label: string; value: string }[];
   allowedFigures: string[];
@@ -149,15 +155,45 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
 
   const first = waiting[0];
   const ranking = first
-    ? {
-        weekName: fig.week(first.week),
-        headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} short`,
-        free: fig.m3(first.freeM3),
-        wanted: fig.m3(first.demandM3),
-        served: fmt.servedLines(first),
-        moved: fmt.movedLines(first),
-      }
+    ? (() => {
+        const served = fmt.servedLines(first);
+        const moved = fmt.movedLines(first);
+        const top = served[0];
+        return {
+          weekName: fig.week(first.week),
+          headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} short`,
+          free: fig.m3(first.freeM3),
+          wanted: fig.m3(first.demandM3),
+          served,
+          moved,
+          strip: buildStrip(first, served, moved, fig),
+          lead: top ? `The rule ranks ${top.who} first: ${top.value} at stake if it waits one more week.` : "",
+        };
+      })()
     : null;
+
+  const coveredWeeks = new Set(coveredShown.map((c) => c.week));
+  const waitingWeeks = new Set(waiting.map((r) => r.week));
+  const statusOf = (w: string): LoadStatus => (waitingWeeks.has(w) ? "decide" : decided.has(w) ? "decided" : coveredWeeks.has(w) ? "covered" : "fits");
+  const load = buildLoadRows(shown, statusOf, (w) => formatDayShort(weekStart(w)), fig);
+
+  const hero: OverviewModel["hero"] = first
+    ? {
+        status: waiting.length > 1 ? `${fig.n(waiting.length)} decisions needed` : "Decision needed",
+        tone: "critical",
+        headline: `${fig.week(first.week)} is ${fig.m3(first.shortM3)} short`,
+        line: `${fig.n(first.served.length + first.deferred.length)} requests compete for ${fig.m3(first.freeM3)} of free capacity, with ${fig.m3(first.demandM3)} requested.`,
+        context: `Planning date ${planningDate} · data through ${historyTo}`,
+        gauge: gaugeOf(first.freeM3, first.demandM3, fig),
+      }
+    : {
+        status: "No decision waiting",
+        tone: "ok",
+        headline: "Every short week is decided",
+        line: `${fig.n(shortWeeks.length)} short weeks in the horizon; each has a recorded decision or is covered by building ahead.`,
+        context: `Planning date ${planningDate} · data through ${historyTo}`,
+        gauge: null,
+      };
 
   const rows = financeRows(s, history, ledger);
   const recent: DecisionItem[] = rows
@@ -197,6 +233,8 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
     chartNote: "Each bar is free capacity minus new requests for that week. Bars below the line are short: demand exceeds what the plant can still make.",
     attention,
     ranking,
+    hero: { ...hero, context: fig.text(hero.context) },
+    load,
     recent,
     dataset,
     allowedFigures: [...new Set([...fig.all(), ...board.allowedFigures])].sort(),

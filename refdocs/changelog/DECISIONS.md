@@ -329,6 +329,30 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-29 — Art direction: navy instrument hero, the load strip as signature, editorial layout (2026-12-07)
+
+**Decision:** a second visual pass on top of D-28, with no business-logic change. Character: exact, weighty, accountable. World: a plant production office (navy instrument panels, engineering grid paper, a schedule board). (1) Overview opens with a navy hero: status tag, the shortage as an oversized headline, a mono readout (free / requested / short) and the **load strip**. (2) The load strip (`src/data/load.ts`, `src/app/load-strip.tsx`) is the signature visual: one contested week's free capacity sliced into the requests the rule serves, unallocated capacity, a capacity tick, and red-hatched requests that move past it; its key lights up the matching segment on hover/focus through CSS `:has()`, so read-only pages stay free of buttons. It also appears on the board and decisions pages. (3) "Load by week" rows put every week on one scale (fits / spare / overhang past the tick). (4) Asymmetric editorial grids (8/4, 7/5) replace the uniform card grid; KPI tiles become one readout band; the priority list becomes a ranked queue with the lead decision in red; recent decisions become a timeline; empty states get a grid-paper treatment. (5) Type: uppercase mono 11 px labels, mono tabular figures, display-size headline; system fonts only (offline build). (6) Motion: segment and bar growth plus a translate-only page rise, all inside `prefers-reduced-motion: no-preference`.
+
+**Why:** the user's prompt said the D-28 UI felt generic and flat. Five generic patterns identified first: identical bordered white cards; four equal KPI tiles; a bar chart that never showed capacity composition; flat type with no figure face; repeated icon-box rows.
+
+**Rejected:** a web font (offline build rule); a client-side chart library for the strip (CSS and percentages from the model suffice, and keep pages script-free); an opacity fade on page entry (axe measured contrast mid-fade and failed 20+ pages, so the rise is transform-only).
+
+**Trade-off:** the uppercase mono labels are a stylistic choice the unslop guidance warns against; kept short and only for section meta. Slide screenshots of the app predate this look.
+
+---
+
+## D-30 — "Control room" dark theme, chosen from three concepts; Arial, solid fills, no glow (2026-12-07)
+
+**Decision:** supersedes D-29's light look (its structure, load strip and honesty rules stay). The whole app goes dark: deep navy panels (#0d1526) on a near-black engineering grid, rounded 14–20 px panels, white figures, red only for the primary action, shortage and the request served first. Overview opens with two panels: an alarm panel (status pill, the shortage as an oversized headline, the rule's lead, actions) and a capacity gauge (requested as a share of free capacity, e.g. 211%, with fits/past-capacity arcs and a free/requested/short readout). The load strip gets its own panel with key cards; "Load by week" becomes a **load skyline** (one column per week, bar = requested, white line = free capacity). The priority queue numbers 01–04 with the lead in red. Every other page is restyled through the same class names. Font: Arial everywhere, tabular figures (no monospace). No diagonal hatching anywhere (strip, rows, board chart): demand past capacity is solid red. No glow: depth from hairlines and surface steps only.
+
+**Why:** the user wanted a "WOW" total overhaul. Three concepts were rendered from the app's real numbers (A control room, B broadsheet, C schedule board, in `design-concepts/`); the user chose A, "not too much glowy", no stripes ("garis2"), "standard corporate Arial".
+
+**Rejected:** concepts B and C; an icon-only rail (kept labelled navigation for usability); a monospace figure face (user asked for Arial).
+
+**Trade-off:** dark UI on a projector in a bright room is less legible than light; the deck screenshots predate the look. The skyline scrolls sideways on phones (a focusable region, per axe).
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

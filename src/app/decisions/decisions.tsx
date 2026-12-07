@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { LineItem } from "../board";
+import { FocusStrip } from "../load-strip";
 import type { DecisionsModel, PendingView } from "@/data/decisions";
 import { CHANGE_REASONS, MAX_NAME, MAX_NOTE } from "@/ledger/decide";
 import { MAX_DRAFT_CHARS } from "@/ledger/outbox";
@@ -28,6 +29,7 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
       <p className="muted">
         {p.freeText} · {p.wantedText}
       </p>
+      <FocusStrip strip={p.strip} caption="The recommendation on free capacity after confirmed orders" />
       <h3 className="section-title">Review the recommendation</h3>
       <div className="two-col">
         <div>

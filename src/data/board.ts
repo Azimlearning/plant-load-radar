@@ -13,6 +13,7 @@ import { weekStart } from "@/core/weeks";
 import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities, withProjectFloat } from "./scenario";
 import type { CallOff, SyntheticScenario } from "./schema";
 import { slotViews, type SlotView } from "./slots";
+import { buildStrip, type Strip } from "./load";
 
 const MINUS = "−"; // a real minus sign, so "-" is never read as a hyphen
 const TICK_TARGET = 4; // roughly how many gridlines per side
@@ -124,6 +125,8 @@ export interface RecommendationView {
   served: Line[];
   moved: Line[];
   prebuild: PrebuildView;
+  /** The signature load strip for this week (ADR D-29). Optional so hand-built views (tests, drafts) can leave it out. */
+  strip?: Strip;
 }
 
 export interface TableRow {
@@ -345,6 +348,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
       served: servedLines(r),
       moved: movedLines(r),
       prebuild,
+      strip: buildStrip(r, servedLines(r), movedLines(r), fig),
     };
   });
 

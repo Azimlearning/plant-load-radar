@@ -28,6 +28,19 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-07 — D-30 control-room dark theme (concept A), end-to-end restyle
+- **Changed:** `globals.css` rewritten dark (Arial, solid fills, no glow); `overview.tsx` hero → alarm panel + capacity gauge, load strip panel, load skyline; `load-strip.tsx` adds `LoadSkyline`; `load.ts` adds `askPct`/`freePct` and `gaugeOf`; `overview.ts` hero carries `gauge`. Three concept mockups in `design-concepts/` (HTML + PNG).
+- **Decided:** ADR D-30.
+- **Verified:** `tsc` clean; eslint clean; `check:literals` clean; vitest 601/601; `next build` ok; `npm run e2e:run` 58/58 (axe, desktop and phone; first run failed `scrollable-region-focusable` on the phone skyline, fixed with a focusable region); `npm run smoke` all passed. Screens inspected at 1440 (overview, board, decisions, requests, scenarios, huddle) and 375 (overview).
+- **Known issues / next steps:** deck screenshots predate the look. Not committed.
+
+### 2026-12-07 — D-29 art direction: navy hero, load strip, editorial layout
+- **Changed:** new `src/data/load.ts` (strip and load-row geometry) and `src/app/load-strip.tsx`; `src/data/overview.ts` (hero, strip, lead, load rows); `src/app/overview.tsx` rewritten (hero, readout band, load by week, needs attention, priority queue, audit timeline, dataset spec); strip added to `board.tsx` and `decisions/decisions.tsx` via `board.ts` / `decisions.ts`; ledger empty state; requests rank-1 highlight; `globals.css` rewritten on the same class names.
+- **Decided:** ADR D-29.
+- **Deviations:** page-entry animation is translate-only; the opacity fade made axe fail contrast mid-animation.
+- **Verified:** `tsc` clean; eslint clean; `check:literals` clean; vitest 601/601; `next build` ok; `npm run e2e:run` 58/58 (axe, desktop and phone); `npm run smoke` all passed. Screens inspected at 1440 (overview, requests, decisions, ledger, scenarios, huddle, ask) and 375 (overview, decisions).
+- **Known issues / next steps:** deck screenshots predate the new look. Not committed.
+
 ### 2026-12-07 — L11 UI/UX overhaul (admin shell, Overview, requests, what-if, override audit) and dataset moved to Dec 2026
 - **Changed:** `shell.tsx` rewritten (sidebar with six areas, collapse and drawer via new `nav-controls.tsx`, `client-store.ts`, `icons.tsx`); `globals.css` rewritten to ADR D-28 tokens (old class names kept); new `/` Overview (`src/data/overview.ts`, `src/app/overview.tsx`, `getting-started.tsx`), `/about` (former overview), `/requests` (`src/data/requests.ts`, `requests-table.tsx`), `/scenarios` (`what-if.tsx`), `/settings` (`browser-settings.tsx`); board gains a "How the ranking works" card and shared ranked `LineItem`; decisions and ledger copy reworked; ledger row stores `recommended` on an override and the ledger page shows it, plus seeded history. Data: deck-story inputs and samples shifted 8 weeks (`shiftWeeks`), `deck-story.json` and the replay fixture regenerated; unit tests, e2e specs and `scripts/smoke.mjs` updated to the new weeks and dates; e2e layout now covers `/requests`, `/scenarios`, `/settings`, `/about`.
 - **Decided:** ADR D-28.

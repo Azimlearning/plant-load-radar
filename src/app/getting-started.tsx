@@ -24,7 +24,7 @@ export function GettingStarted() {
   if (hidden) return null;
   const dismiss = () => writeStore(GUIDE_KEY, "dismissed");
   return (
-    <section className="card" aria-labelledby="guide-title">
+    <section className="card guide" aria-labelledby="guide-title">
       <div className="card-head">
         <div>
           <h2 id="guide-title" className="card-title">

@@ -1,52 +1,104 @@
-// The overview dashboard (ADR D-28): the landing page. It answers, in order: what is the capacity situation, is there a
-// shortage, which requests need attention, what is at stake, and what to review next. A synchronous component laying out
-// a finished OverviewModel; it formats no numbers.
+// The overview dashboard (ADR D-28, art direction D-29): the landing page. It answers, in order: what is the capacity
+// situation this planning week, is there a shortage, which request goes first, what is at stake, and what was decided
+// before. A synchronous component laying out a finished OverviewModel; it formats no numbers.
 
 import Link from "next/link";
 import type { OverviewModel } from "@/data/overview";
-import { ChartSvg, Legend, LineItem } from "./board";
 import { GettingStarted } from "./getting-started";
 import { Icon } from "./icons";
+import { FocusStrip, LoadSkyline } from "./load-strip";
 import { Shell, type NavCounts } from "./shell";
 
 const ICON = { critical: "alert", warning: "clock", ok: "check" } as const;
 
-export function Overview({ model, counts }: { model: OverviewModel; counts?: NavCounts }) {
+function Hero({ model }: { model: OverviewModel }) {
+  const h = model.hero;
+  const r = model.ranking;
+  const g = h.gauge;
   return (
-    <Shell
-      current="/"
-      counts={counts}
-      banner={model.banner}
-      title={model.title}
-      lede={
-        <p>
-          {model.subtitle}. Data through <strong>{model.historyTo}</strong> · planning date <strong>{model.planningDate}</strong>
-        </p>
-      }
-      actions={
-        <>
-          <Link className="button secondary" href="/requests">
+    <section className="hero" aria-labelledby="hero-title">
+      <div className={`hero-alarm ${h.tone === "ok" ? "is-ok" : ""}`}>
+        <div className="hero-top">
+          <p className={`status-tag status-tag-${h.tone}`}>{h.status}</p>
+          <p className="hero-kicker">
+            <span className="hero-page">{model.title}</span>
+            <span className="hero-context">{h.context}</span>
+          </p>
+        </div>
+        <div className="hero-text">
+          <h1 id="hero-title" className="hero-title">
+            {h.headline}
+          </h1>
+          <p className="hero-line">{h.line}</p>
+          {r ? <p className="hero-lead">{r.lead}</p> : null}
+        </div>
+        <div className="hero-actions">
+          <Link className="button" href={r ? "/decisions" : "/board"}>
+            {r ? "Review & decide" : "Open allocation"} <Icon name="arrow" size={16} />
+          </Link>
+          <Link className="button on-dark" href="/requests">
             View requests
           </Link>
-          <Link className="button" href={model.ranking ? "/decisions" : "/board"}>
-            {model.ranking ? "Review allocation" : "Open allocation"}
-          </Link>
-        </>
-      }
-    >
-      <GettingStarted />
+        </div>
+      </div>
+      {r && g ? (
+        <div className="hero-gauge">
+          <p className="gauge-head label">
+            <span>{r.weekName} load</span>
+            <span>Free capacity after confirmed orders</span>
+          </p>
+          <div className="gauge">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
+              <circle className="g-track" cx="30" cy="30" r="25" fill="none" strokeWidth="7" />
+              <circle className="g-fits" cx="30" cy="30" r="25" fill="none" strokeWidth="7" pathLength={1} strokeDasharray={`${g.fits} 1`} />
+              <circle className="g-short" cx="30" cy="30" r="25" fill="none" strokeWidth="7" pathLength={1} strokeDasharray={`${g.short} 1`} strokeDashoffset={-g.fits} />
+            </svg>
+            <div className="gauge-center">
+              <span className="gauge-pct">{g.pct}</span>
+              <span className="gauge-cap">of free capacity requested</span>
+              <span className="gauge-over">{g.over}</span>
+            </div>
+          </div>
+          <ul className="gauge-key">
+            <li>
+              <i style={{ background: "var(--steel)" }} /> Fits
+            </li>
+            <li>
+              <i style={{ background: "var(--red)" }} /> Past capacity
+            </li>
+          </ul>
+          <dl className="hero-readout">
+            <div>
+              <dt>Free</dt>
+              <dd>{r.strip.free}</dd>
+            </div>
+            <div>
+              <dt>Requested</dt>
+              <dd>{r.strip.wanted}</dd>
+            </div>
+            <div className="hero-readout-short">
+              <dt>Short by</dt>
+              <dd>{r.strip.short}</dd>
+            </div>
+          </dl>
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
-      <section aria-label="Headline figures" className="kpis">
+export function Overview({ model, counts }: { model: OverviewModel; counts?: NavCounts }) {
+  return (
+    <Shell current="/" counts={counts} banner={model.banner} title={model.title} hero={<Hero model={model} />}>
+      <section aria-label="Headline figures" className="readout">
         {model.kpis.map((k) => (
-          <div key={k.id} className={`kpi ${k.tone === "alert" ? "kpi-alert" : ""}`}>
-            <div className="kpi-label" title={k.help}>
-              {k.label}
-            </div>
-            <div className="kpi-value">
+          <div key={k.id} className={`readout-cell ${k.tone === "alert" ? "is-alert" : ""}`}>
+            <p className="label">{k.label}</p>
+            <p className="readout-value">
               {k.value}
-              {k.unit ? <span className="kpi-unit">{k.unit}</span> : null}
-            </div>
-            <div className="kpi-note">{k.note}</div>
+              {k.unit ? <span className="readout-unit">{k.unit}</span> : null}
+            </p>
+            <p className="readout-note">{k.note}</p>
             <details className="more">
               <summary>What is this?</summary>
               <p className="muted">{k.help}</p>
@@ -55,47 +107,67 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
         ))}
       </section>
 
-      <div className="split">
-        <section className="card" aria-labelledby="ov-chart">
-          <div className="card-head">
+      {model.ranking ? (
+        <section className="panel" aria-labelledby="ov-strip">
+          <div className="panel-head">
             <div>
-              <h2 id="ov-chart" className="card-title">
-                Capacity against demand, by week
+              <p className="label">The load strip · {model.ranking.weekName}</p>
+              <h2 id="ov-strip" className="panel-title">
+                How the rule fills {model.ranking.weekName}
               </h2>
-              <p className="card-sub">{model.chartNote}</p>
+            </div>
+            <p className="label">To scale · point at a request</p>
+          </div>
+          <FocusStrip strip={model.ranking.strip} caption="Free capacity after confirmed orders; the dashed line is capacity, red is what moves" />
+        </section>
+      ) : null}
+
+      <GettingStarted />
+
+      <div className="editorial">
+        <section className="panel panel-wide" aria-labelledby="ov-load">
+          <div className="panel-head">
+            <div>
+              <p className="label">Horizon · {model.range}</p>
+              <h2 id="ov-load" className="panel-title">
+                Load skyline
+              </h2>
+              <p className="panel-sub">Bars are requested volume; the white line is free capacity after confirmed orders. A bar above its line is a short week.</p>
             </div>
             <Link className="text-link" href="/board">
               Full allocation view <Icon name="arrow" size={16} />
             </Link>
           </div>
-          <div className="chart-scroll" tabIndex={0} role="group" aria-label="Scrollable chart">
-            <ChartSvg chart={model.chart} />
-          </div>
-          <Legend />
+          <LoadSkyline rows={model.load} label="Load by week" />
         </section>
 
-        <section className="card" aria-labelledby="ov-attention">
-          <h2 id="ov-attention" className="card-title">
+        <section className="panel panel-rail" aria-labelledby="ov-attention">
+          <p className="label">Queue</p>
+          <h2 id="ov-attention" className="panel-title">
             Needs attention
           </h2>
           {model.attention.length === 0 ? (
             <div className="empty">
-              <strong>Nothing needs a decision</strong>Every request fits the capacity left after confirmed orders.
+              <span className="empty-mark" aria-hidden="true">
+                <Icon name="check" size={18} />
+              </span>
+              <strong>Nothing needs a decision</strong>
+              <span>Every request fits the capacity left after confirmed orders.</span>
             </div>
           ) : (
             <ul className="attention">
               {model.attention.map((a) => (
-                <li key={a.title}>
-                  <span className={`a-icon ${a.tone === "critical" ? "" : a.tone === "ok" ? "ok" : "warn"}`}>
+                <li key={a.title} className={`att att-${a.tone}`}>
+                  <span className="a-icon" aria-hidden="true">
                     <Icon name={ICON[a.tone]} size={16} />
                   </span>
                   <div className="a-body">
                     <span className="a-title">{a.title}</span>
-                    <span className="muted">{a.detail}</span>
+                    <span className="a-detail">{a.detail}</span>
+                    <Link className="a-link" href={a.href}>
+                      {a.cta} <Icon name="arrow" size={14} />
+                    </Link>
                   </div>
-                  <Link className="button secondary small" href={a.href}>
-                    {a.cta}
-                  </Link>
                 </li>
               ))}
             </ul>
@@ -103,31 +175,34 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
         </section>
       </div>
 
-      <div className="split">
-        <section className="card" aria-labelledby="ov-ranking">
-          <div className="card-head">
-            <div>
-              <p className="eyebrow">{model.ranking ? "Decision needed" : "Up to date"}</p>
-              <h2 id="ov-ranking" className="card-title">
-                {model.ranking ? `Recommended priority for ${model.ranking.headline}` : "No week needs a decision"}
-              </h2>
-              {model.ranking ? (
-                <p className="card-sub">
-                  {model.ranking.free} free · {model.ranking.wanted} requested. Ranked by the ringgit lost if each request waited one more week.
-                </p>
-              ) : null}
-            </div>
-          </div>
+      <div className="editorial editorial-flip">
+        <section className="panel panel-wide" aria-labelledby="ov-ranking">
+          <p className="label">{model.ranking ? `Priority queue · ${model.ranking.weekName}` : "Priority queue"}</p>
+          <h2 id="ov-ranking" className="panel-title">
+            {model.ranking ? "Who the rule serves first" : "No week needs a decision"}
+          </h2>
           {model.ranking ? (
             <>
-              <ul className="lines">
-                {model.ranking.served.map((l, i) => (
-                  <LineItem key={l.who + l.volume} line={l} rank={i + 1} />
+              <p className="panel-sub">
+                {model.ranking.free} free · {model.ranking.wanted} requested. Ranked by the ringgit lost if each request waited one more week.
+              </p>
+              <ol className="queue">
+                {[...model.ranking.served.map((l) => ({ l, serve: true })), ...model.ranking.moved.map((l) => ({ l, serve: false }))].map(({ l, serve }, i) => (
+                  <li key={l.who + l.volume} className={`q ${i === 0 ? "q-lead" : ""} ${serve ? "q-serve" : "q-move"}`}>
+                    <span className="q-rank" data-rank={i + 1} aria-hidden="true" />
+                    <span className="q-main">
+                      <span className="q-who">{l.who}</span>
+                      <span className="q-meta">
+                        {l.side === "internal" ? "Internal project" : "Outside customer"} · {l.volume}
+                        {l.to ? <> · moves to {l.to}</> : null}
+                      </span>
+                      <span className="q-why">{l.valueMeaning}</span>
+                    </span>
+                    <span className="q-rm">{l.value}</span>
+                    <span className={`q-verdict ${serve ? "v-serve" : "v-move"}`}>{i === 0 ? "Serve first" : serve ? "Serve" : "Move"}</span>
+                  </li>
                 ))}
-                {model.ranking.moved.map((l, i) => (
-                  <LineItem key={l.who + l.volume} line={l} rank={model.ranking!.served.length + i + 1} />
-                ))}
-              </ul>
+              </ol>
               <div className="actions">
                 <Link className="button" href="/decisions">
                   Review & decide
@@ -136,58 +211,71 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
               </div>
             </>
           ) : (
-            <p className="muted">Every competing week has been decided. See the decision log for the record.</p>
+            <div className="empty">
+              <span className="empty-mark" aria-hidden="true">
+                <Icon name="check" size={18} />
+              </span>
+              <strong>Every competing week has been decided</strong>
+              <span>The decision log holds the record of who decided and why.</span>
+            </div>
           )}
         </section>
 
-        <section className="card" aria-labelledby="ov-recent">
-          <div className="card-head">
-            <h2 id="ov-recent" className="card-title">
-              Recent decisions
-            </h2>
+        <section className="panel panel-rail" aria-labelledby="ov-recent">
+          <div className="panel-head">
+            <div>
+              <p className="label">Audit trail</p>
+              <h2 id="ov-recent" className="panel-title">
+                Recent decisions
+              </h2>
+            </div>
             <Link className="text-link" href="/ledger">
               Decision log <Icon name="arrow" size={16} />
             </Link>
           </div>
           {model.recent.length === 0 ? (
             <div className="empty">
-              <strong>No decisions yet</strong>Decisions appear here once a person records one.
+              <span className="empty-mark" aria-hidden="true">
+                <Icon name="history" size={18} />
+              </span>
+              <strong>No decisions yet</strong>
+              <span>Decisions appear here once a person records one.</span>
             </div>
           ) : (
-            <ul className="timeline">
+            <ol className="timeline">
               {model.recent.map((d) => (
                 <li key={d.id} className={d.yours ? "t-you" : undefined}>
-                  <div className="t-head">
-                    <strong>
-                      {d.week}: {d.served} served
-                    </strong>
-                    <span className="muted">{d.when}</span>
+                  <span className="t-when">{d.when}</span>
+                  <div className="t-body">
+                    <p className="t-head">
+                      <strong>{d.week}</strong> · {d.served} served
+                    </p>
+                    <p className="t-sub">
+                      {d.value} at stake · moved {d.pushed} · {d.by}
+                    </p>
+                    <span className={`t-src ${d.yours ? "is-you" : ""}`}>{d.yours ? "Your decision" : "Seeded history"}</span>
                   </div>
-                  <p className="t-sub">
-                    {d.value} at stake · moved: {d.pushed} · by {d.by} {d.yours ? <span className="badge badge-info">Your decision</span> : <span className="badge badge-neutral">Seeded history</span>}
-                  </p>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </section>
       </div>
 
-      <section className="card" aria-labelledby="ov-data">
-        <div className="card-head">
-          <div>
-            <h2 id="ov-data" className="card-title">
-              About this data
-            </h2>
-            <p className="card-sub">Synthetic demonstration data. Every party is fictional; it is not Chin Hin operational data, and no ERP is connected.</p>
-          </div>
+      <section className="spec" aria-labelledby="ov-data">
+        <div className="spec-head">
+          <p className="label">Dataset</p>
+          <h2 id="ov-data" className="panel-title">
+            About this data
+          </h2>
+          <p className="panel-sub">Synthetic demonstration data. Every party is fictional; it is not Chin Hin operational data, and no ERP is connected.</p>
           <Link className="button secondary small" href="/scenarios">
             Dataset & what-if
           </Link>
         </div>
-        <dl className="facts">
+        <dl className="spec-grid">
           {model.dataset.map((d) => (
-            <div key={d.label} style={{ display: "contents" }}>
+            <div key={d.label}>
               <dt>{d.label}</dt>
               <dd>{d.value}</dd>
             </div>

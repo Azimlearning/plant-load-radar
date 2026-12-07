@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { SlotTable } from "./calloffs/calloffs";
 import { Shell, type NavCounts } from "./shell";
+import { FocusStrip } from "./load-strip";
 import { Tabs } from "./tabs";
 import type { Bar, BoardModel, Chart, Line, RecommendationView } from "@/data/board";
 
@@ -124,6 +125,7 @@ export function LineItem({ line, rank }: { line: Line; rank?: number }) {
 function RecommendationPanel({ rec, actionsNote }: { rec: RecommendationView; actionsNote: string }) {
   return (
     <>
+      {rec.strip ? <FocusStrip strip={rec.strip} caption="The recommendation on free capacity after confirmed orders" /> : null}
       <div className="two-col">
         <div>
           <h3 className="col-title">Recommended: serve this week</h3>

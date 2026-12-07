@@ -167,7 +167,7 @@ export function RequestsTable({ model }: { model: RequestsModel }) {
                       {r.week}
                       <span className="cell-sub muted">from {r.weekStarts}</span>
                     </td>
-                    <td>{r.priority ? <span className="rank">{r.priority}</span> : <span className="muted">—</span>}</td>
+                    <td>{r.priority ? <span className={`rank ${r.priority === "1" ? "rank-lead" : ""}`}>{r.priority}</span> : <span className="muted">—</span>}</td>
                     <th scope="row">
                       <button type="button" className="row-button" onClick={(e) => show(r.id, e.currentTarget)}>
                         {r.party}

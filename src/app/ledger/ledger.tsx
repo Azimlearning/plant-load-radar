@@ -1,6 +1,7 @@
 // The ledger page. A synchronous, hook-free component that lays out a finished LedgerModel. Read-only: there is no
 // form, button or action here, so nothing on this page can change a row.
 
+import { Icon } from "../icons";
 import type { Line } from "@/data/board";
 import type { LedgerModel } from "@/data/decisions";
 import { Shell, type NavCounts } from "../shell";
@@ -42,8 +43,12 @@ export function Ledger({ model, resetAction, counts }: { model: LedgerModel; res
           </div>
         </section>
       ) : (
-        <section className="card">
-          <p className="muted">{model.emptyNote}</p>
+        <section className="empty" aria-label="No decisions yet">
+          <span className="empty-mark" aria-hidden="true">
+            <Icon name="history" size={18} />
+          </span>
+          <strong>No decision recorded in this browser</strong>
+          <span>{model.emptyNote}</span>
         </section>
       )}
 
@@ -93,7 +98,7 @@ export function Ledger({ model, resetAction, counts }: { model: LedgerModel; res
             <tbody>
               {model.earlier.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.when}</td>
+                  <td className="mono">{e.when}</td>
                   <td>{e.weekName}</td>
                   <th scope="row">{e.served}</th>
                   <td className="num">{e.servedValue}</td>
