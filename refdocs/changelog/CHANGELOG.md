@@ -28,6 +28,34 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-07 — Audit, corrected rule, final pitch deck and script
+- **Changed:** added `refdocs/audit/2026-12-07/` (scenario suite on the repo's own `decide()`, results, README) and `refdocs/pitch/final/` (final deck pptx and pdf, five-presenter script md and docx, change report pdf). No app code changed in this session.
+- **Decided:** the pitch now proposes a corrected rule ("v2"): non-negotiables first, both sides priced with one formula (project penalty past its schedule buffer; order margin at risk = chance it walks × margin), ranked by value per m³. Draft delegation of authority at RM50k and RM200k with no silent approval and no self-approval; project directors present evidence but do not vote on their own project. Figures are shown as ranges and maximum exposure is kept apart from actual loss. ASSUMED: 15–35% contribution margin and 5–50% chance an order walks, until plant finance and sales confirm.
+- **Deviations:** the app still prices with v1 (full margin as lost; RM435k vs RM18k on week 43). The deck says so on the demo slide. Implementing v2 pricing, approval levels and sign-in needs a plan and execution doc first (rule 2).
+- **Verified:** `npm test` 601 passed (43 files); `npm run lint` clean; `npm run typecheck` clean; `npm run check:literals` clean; `npx tsx refdocs/audit/2026-12-07/scenario-suite.ts` reproduces the deck's figures (new rule RM20.7k, old RM23.7k, booking order RM71.7k a week over 10,000 simulated weeks). Deck validated with the pptx validator and every slide rendered and checked.
+- **Known issues / next steps:** implement v2 in `src/core` behind an ADR; update deck-story params to the corrected ranges; re-verify the building materials segment figure, the 2Q FY2026 AAC and precast margin from the filing, and Avantro's GDV; legal review of related-party, competition and PDPA points before any pilot.
+
+### 2026-12-07 — L10 UI revamp (Option A), required change reason, backtest, deck v2
+- **Changed:** `globals.css` rewritten to ADR D-26 tokens (system font, 16 px body, one green accent, orange short weeks, pill buttons, no side stripes or gradients); `shell.tsx` five-section top bar with section sub-nav and a phone tab bar; `board.tsx` Today screen with a tabbed decision card (new client `tabs.tsx`: Recommendation, Build ahead, What if, How sure); `landing.tsx` laid out as the website; decisions form shows Change fields on demand and requires a reason (`CHANGE_REASONS` in `src/ledger/decide.ts`, optional `reason` on `LedgerRowSchema`, refusals `reason-required` and `note-required`, reason on the ledger page); backtest (`src/data/backtest.ts`, `data/synthetic/backtest-params.json` + manifest row) on the pilot page; margin sensitivity moved to `src/data/sensitivity.ts`. Deck v2 built outside the repo (three new slides: cost-of-today range, the working app, the backtest; fixes listed in the reply).
+- **Decided:** ADR D-26 (visual system, navigation, required reason) and D-27 (backtest, sensitivity).
+- **Deviations:** see the L10 execution doc.
+- **Verified:** `npx vitest run` 601 passed; `npm run lint` clean; `npm run typecheck` clean; `npm run check:literals` clean; `npm run build` ok; `npm run e2e` 50 passed (desktop, phone, axe, replay; new test for the change reason), run with the preinstalled Chromium build linked under a newer revision name because the Playwright CDN was unreachable; `npm run smoke` all checks passed; impeccable detector at 1440/768/390 on /, /board, /decisions, /pilot: no contrast, side-stripe, emoji, palette or page-overflow findings left (remaining: 13 to 14 px captions by design, overflow inside scroll boxes only). Audit re-score 17/20.
+- **Known issues / next steps:** re-measure the chart colours' colour-blind distance (D-21 method); live model run (L1, needs a key); commit, push and redeploy (user's call); slides 18 and 19 still show the old mock-up (hidden).
+
+### 2026-12-07 — UI revamp: Option A chosen and refined
+- **Changed:** style board gained five Option A boards (Today, Decide, website overview, phone, design system); L10 plan updated with the chosen tokens, type scale and rules. No code changed.
+- **Decided:** user picked Option A ("cleaner and clearer", corporate standard). ADR D-26 still to write; it supersedes D-19's theme clause and D-21's chart colours.
+- **Deviations:** none.
+- **Verified:** nothing run this session beyond publishing the board.
+- **Known issues / next steps:** ADR D-26 and the execution doc, then pass 1 (tokens and navigation).
+
+### 2026-12-07 — UI revamp: audit, style board and L10 plan
+- **Changed:** added `refdocs/plans/2026-12-07-l10-ui-revamp.md` (proposed). No code changed.
+- **Decided:** nothing yet; three directions (A quiet precision, B control room, C deck match) wait for the user. A or B would supersede ADR D-19's theme clause and D-21's chart colours.
+- **Deviations:** none.
+- **Verified:** impeccable-ux-audit detector run against `next start` at 1440 and 390 px on 6 pages (score 13/20); `npx vitest run` 594 passed. Style board published as a private design canvas.
+- **Known issues / next steps:** pick a direction, then write the ADR and the execution doc before building.
+
 ### 2026-12-01 — First CI run failed at `npm ci`; lockfile regenerated, actions updated
 - **Reported:** after pushing today's five commits, the first GitHub Actions run failed at `npm ci`: "Missing: @emnapi/runtime@1.11.3 / @emnapi/core@1.11.3 from lock file". No test step ran.
 - **Diagnosed:** CI uses Node 24.22.3 with a newer npm; this machine has npm 11.6.1, which leaves optional WebAssembly fallback packages (pulled in by `@img/sharp-wasm32` and `@napi-rs/wasm-runtime`) out of the lockfile. Every lockfile rewrite today (the Next.js upgrade, `npm audit fix`) dropped them. Reproduced locally: npm 11.6.1 drops them even from the old, complete lockfile and even with `node_modules` set aside; npm 11.21.3 keeps them. Vercel builds with `npm install`, so the live site was never affected.

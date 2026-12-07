@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { SlotTable } from "./calloffs/calloffs";
 import { Shell, type NavCounts } from "./shell";
+import { Tabs } from "./tabs";
 import type { Bar, BoardModel, Chart, Line, RecommendationView } from "@/data/board";
 
 // ---- chart geometry (pixels in the SVG's own coordinate system; not data) ----------------------------
@@ -119,17 +120,9 @@ function LineItem({ line }: { line: Line }) {
   );
 }
 
-function Recommendation({ rec, actionsNote, area }: { rec: RecommendationView; actionsNote: string; area?: string }) {
+function RecommendationPanel({ rec, actionsNote }: { rec: RecommendationView; actionsNote: string }) {
   return (
-    <section className={`card ${rec.decided ? "" : "card-alert"} ${area ?? ""}`} aria-labelledby={`rec-${rec.week}`}>
-      <p className={`eyebrow ${rec.decided ? "eyebrow-done" : ""}`}>{rec.decided ? "Decided" : "Decision needed"}</p>
-      <h2 id={`rec-${rec.week}`} className="card-title">
-        {rec.headline}
-      </h2>
-      <p className="muted">
-        {rec.freeText} · {rec.wantedText}
-      </p>
-
+    <>
       <div className="two-col">
         <div>
           <h3 className="col-title">Serve this week</h3>
@@ -140,12 +133,10 @@ function Recommendation({ rec, actionsNote, area }: { rec: RecommendationView; a
           <ul className="lines">{rec.moved.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
         </div>
       </div>
-
       <p className="rule-note">
         The rule serves whichever request has more ringgit at stake. Nothing confirmed is bumped, and a request that
         loses is offered the next week with room rather than refused.
       </p>
-
       {rec.decided ? (
         <p className="actions-note" role="status">
           Decided by {rec.decided.by} on {rec.decided.when}: {rec.decided.mode}. See the ledger.
@@ -158,76 +149,53 @@ function Recommendation({ rec, actionsNote, area }: { rec: RecommendationView; a
           <span className="actions-note">{actionsNote}</span>
         </div>
       )}
-    </section>
-  );
-}
-
-function Prebuild({ rec, area }: { rec: RecommendationView; area?: string }) {
-  const p = rec.prebuild;
-  return (
-    <section className={`card ${area ?? ""}`} aria-labelledby={`alt-${rec.week}`}>
-
-        <h2 id={`alt-${rec.week}`} className="card-title">Alternative: build ahead</h2>
-        {p.possible ? (
-          <>
-            <p className="muted">
-              AAC can be stocked. With a stock limit of {p.stockCap}, the quiet weeks before this one can cover {p.covers};{" "}
-              {p.dissolves ? "that removes the shortage." : `${p.stillShort} would still be short, so the rule still has to choose.`}
-            </p>
-            <ul className="moves">{p.moves.map((m) => <li key={m}>{m}</li>)}</ul>
-            {!p.dissolves && (
-              <div className="two-col">
-                <div>
-                  <h4 className="sub-title">Then served</h4>
-                  <ul className="lines">{p.served.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
-                </div>
-                <div>
-                  <h4 className="sub-title">Then moved</h4>
-                  <ul className="lines">{p.moved.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="muted">No earlier week has spare capacity to build ahead.</p>
-        )}
-        <p className="rule-note">
-          The stock limit is an assumption, set by the team: a larger limit can make the shortage disappear, and stock
-          ties up cash. It is shown here so the choice is visible. Yard space and the autoclave&apos;s curing cycle are not
-          modelled; a plant would replace this single limit with its real constraints.
-        </p>
-          </section>
-  );
-}
-
-function Covered({ model }: { model: BoardModel }) {
-  return (
-    <>
-      {model.covered.map((c) => (
-        <section key={c.weekName} className="card" aria-labelledby={`covered-${c.weekName}`}>
-          <p className="eyebrow eyebrow-done">Covered, no decision needed</p>
-          <h2 id={`covered-${c.weekName}`} className="card-title">
-            {c.headline}
-          </h2>
-          <ul className="moves">{c.moves.map((m) => <li key={m}>{m}</li>)}</ul>
-          <p className="rule-note">{c.note}</p>
-        </section>
-      ))}
     </>
   );
 }
 
-function WhatIf({ model }: { model: BoardModel }) {
+function PrebuildPanel({ rec }: { rec: RecommendationView }) {
+  const p = rec.prebuild;
+  return (
+    <>
+      {p.possible ? (
+        <>
+          <p className="muted">
+            AAC can be stocked. With a stock limit of {p.stockCap}, the quiet weeks before this one can cover {p.covers};{" "}
+            {p.dissolves ? "that removes the shortage." : `${p.stillShort} would still be short, so the rule still has to choose.`}
+          </p>
+          <ul className="moves">{p.moves.map((m) => <li key={m}>{m}</li>)}</ul>
+          {!p.dissolves && (
+            <div className="two-col">
+              <div>
+                <h4 className="sub-title">Then served</h4>
+                <ul className="lines">{p.served.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
+              </div>
+              <div>
+                <h4 className="sub-title">Then moved</h4>
+                <ul className="lines">{p.moved.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="muted">No earlier week has spare capacity to build ahead.</p>
+      )}
+      <p className="rule-note">
+        The stock limit is an assumption, set by the team: a larger limit can make the shortage disappear, and stock
+        ties up cash. Yard space and the autoclave&apos;s curing cycle are not modelled; a plant would replace this single
+        limit with its real constraints.
+      </p>
+    </>
+  );
+}
+
+function WhatIfPanel({ model }: { model: BoardModel }) {
   const w = model.whatIf;
   if (!w) return null;
   return (
-    <section className="card" aria-labelledby="whatif-title">
-      <p className="eyebrow eyebrow-done">What-if, not recorded</p>
-      <h2 id="whatif-title" className="card-title">
-        {w.title}
-      </h2>
+    <>
       <p className="muted">
-        {w.intro} {w.headline}.
+        <strong>{w.title}</strong> {w.intro} {w.headline}.
       </p>
       <div className="two-col">
         <div>
@@ -240,16 +208,55 @@ function WhatIf({ model }: { model: BoardModel }) {
         </div>
       </div>
       <p className="rule-note">{w.note}</p>
+    </>
+  );
+}
+
+/** The decision card: the recommendation first, the alternatives one tab away (ADR D-26). */
+function DecisionCard({ rec, model, withWhatIf }: { rec: RecommendationView; model: BoardModel; withWhatIf: boolean }) {
+  const labels = ["Recommendation"];
+  const panels = [<RecommendationPanel key="rec" rec={rec} actionsNote={model.actionsNote} />];
+  if (!rec.decided) {
+    labels.push("Build ahead");
+    panels.push(<PrebuildPanel key="pre" rec={rec} />);
+  }
+  if (withWhatIf && model.whatIf) {
+    labels.push("What if");
+    panels.push(<WhatIfPanel key="what" model={model} />);
+  }
+  if (withWhatIf && model.sensitivity && !rec.decided) {
+    labels.push("How sure");
+    panels.push(
+      <div key="sure" className="stack">
+        <p className="col-title">{model.sensitivity.title}</p>
+        {model.sensitivity.lines.map((l) => (
+          <p key={l} className="muted">
+            {l}
+          </p>
+        ))}
+      </div>,
+    );
+  }
+  return (
+    <section className="card" aria-labelledby={`rec-${rec.week}`}>
+      <p className={`eyebrow ${rec.decided ? "eyebrow-done" : ""}`}>{rec.decided ? "Decided" : "Decision needed"}</p>
+      <h2 id={`rec-${rec.week}`} className="card-title big">
+        {rec.headline}
+      </h2>
+      <p className="muted">
+        {rec.freeText} · {rec.wantedText}
+      </p>
+      {labels.length > 1 ? <Tabs label={`Options for ${rec.headline}`} labels={labels} panels={panels} /> : panels}
     </section>
   );
 }
 
-const TONE: Record<string, string> = { "weeks-short": "kpi-alert", "at-stake": "kpi-good", "delay-avoided": "kpi-good" };
+const TONE: Record<string, string> = { "weeks-short": "kpi-alert", "delay-avoided": "kpi-seeded" };
 
 export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts }) {
   const [first, ...others] = model.recommendations;
   return (
-    <Shell counts={counts} current="/board" banner={model.banner} title="Board" lede={`${model.plant} · ${model.product} · ${model.range}`}>
+    <Shell counts={counts} current="/board" banner={model.banner} title="Today" lede={`${model.plant} · ${model.product} · ${model.range}`}>
       <section aria-label="Headline figures" className="kpis">
         {model.kpis.map((k) => (
           <div key={k.id} className={`kpi ${TONE[k.id] ?? ""}`}>
@@ -261,16 +268,27 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
       </section>
 
       <div className="split">
-        <section className="card area-chart" aria-labelledby="chart-title">
+        <section className="card" aria-labelledby="chart-title">
           <h2 id="chart-title" className="card-title">
             Spare or short capacity, by week
           </h2>
           <p className="muted">Cubic metres left after confirmed orders and this week&apos;s new requests.</p>
-          <Legend />
           <p className="scroll-hint">Narrow screen: scroll the chart sideways to see every week, or open the table below.</p>
           <div className="chart-scroll" tabIndex={0} role="group" aria-label="Scrollable chart">
             <ChartSvg chart={model.chart} />
           </div>
+          <Legend />
+          {model.covered.map((c) => (
+            <div key={c.weekName} className="chart-note" aria-labelledby={`covered-${c.weekName}`} role="group">
+              <p>
+                <span className="eyebrow eyebrow-done" id={`covered-${c.weekName}`}>
+                  {c.headline}
+                </span>
+              </p>
+              <ul className="moves">{c.moves.map((m) => <li key={m}>{m}</li>)}</ul>
+              <p className="muted">{c.note}</p>
+            </div>
+          ))}
           <details className="twin">
             <summary>Show as a table</summary>
             <div className="table-scroll" tabIndex={0} role="group" aria-label="Scrollable table">
@@ -309,25 +327,17 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
           ) : null}
         </section>
         {first ? (
-          <Recommendation rec={first} actionsNote={model.actionsNote} area="area-decision" />
+          <DecisionCard rec={first} model={model} withWhatIf />
         ) : (
-          <section className="card area-decision">
+          <section className="card">
             <h2 className="card-title">No week needs a decision</h2>
             <p className="muted">Every request fits in the capacity left after confirmed orders.</p>
           </section>
         )}
-        {first && !first.decided ? <Prebuild rec={first} area="area-alt" /> : null}
       </div>
 
-      <Covered model={model} />
-      <WhatIf model={model} />
-
       {others.map((rec) => (
-        <Recommendation key={rec.week} rec={rec} actionsNote={model.actionsNote} />
-      ))}
-
-      {others.filter((r) => !r.decided).map((rec) => (
-        <Prebuild key={rec.week} rec={rec} />
+        <DecisionCard key={rec.week} rec={rec} model={model} withWhatIf={false} />
       ))}
 
       {model.slots ? (

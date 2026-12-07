@@ -77,8 +77,9 @@ describe("the synthetic-data notice", () => {
 });
 
 describe("the board cannot decide anything: approval happens on the decisions page, by a named person", () => {
-  it("has no button, form or input; the way to decide is a link to /decisions", () => {
-    expect(markup).not.toMatch(/<button|<form|<input|<textarea/);
+  it("has no form, input or action button (only the decision card's tab buttons); the way to decide is a link to /decisions", () => {
+    const withoutTabs = markup.replace(/<button[^>]*role="tab"[^>]*>/g, "");
+    expect(withoutTabs).not.toMatch(/<button|<form|<input|<textarea/);
     expect(markup).toContain('href="/decisions"');
     expect(visibleText(markup)).toMatch(/Review and decide/);
     expect(visibleText(markup)).toMatch(/Nothing is recorded until they do, and nothing is sent/);

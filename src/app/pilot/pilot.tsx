@@ -66,6 +66,40 @@ export function Pilot({ model, counts }: { model: PilotModel; counts?: NavCounts
           Why a rule: one week, four ways to choose
         </h2>
         <p className="muted">{model.policyIntro}</p>
+        {model.backtest ? (
+          <section className="card" aria-labelledby="backtest-title">
+            <h3 id="backtest-title" className="card-title">
+              {model.backtest.title}
+            </h3>
+            <p className="muted">{model.backtest.intro}</p>
+            <div className="table-scroll" tabIndex={0} role="group" aria-label="Scrollable table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">How the plant chooses</th>
+                    <th scope="col">What the waits cost</th>
+                    <th scope="col">Outside orders that wait</th>
+                    <th scope="col">Projects that wait with no float</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {model.backtest.rows.map((r) => (
+                    <tr key={r.policy}>
+                      <th scope="row">
+                        {r.policy}
+                        <div className="muted">{r.note}</div>
+                      </th>
+                      <td>{r.waiting}</td>
+                      <td>{r.outside}</td>
+                      <td>{r.late}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="rule-note">{model.backtest.note}</p>
+          </section>
+        ) : null}
         {model.sensitivity ? (
           <section className="card" aria-labelledby="sens-title">
             <h3 id="sens-title" className="card-title">

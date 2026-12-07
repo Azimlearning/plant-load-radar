@@ -8,7 +8,7 @@ import { toPlannedWeekCapacities, toPricedRequests } from "@/data/scenario";
 import type { LedgerLine, LedgerRow, SyntheticScenario } from "@/data/schema";
 import type { Store } from "./store";
 
-export type Refusal = "name-required" | "bad-mode" | "unknown-week" | "already-decided" | "bad-choice" | "does-not-fit" | "storage-full";
+export type Refusal = "name-required" | "bad-mode" | "unknown-week" | "already-decided" | "bad-choice" | "does-not-fit" | "reason-required" | "note-required" | "storage-full";
 
 export type Outcome = { ok: true; row: LedgerRow } | { ok: false; error: Refusal; message: string };
 
@@ -18,7 +18,19 @@ export interface DecisionInput {
   chosenRequestId?: unknown;
   approvedBy: unknown;
   note?: unknown;
+  reason?: unknown;
 }
+
+/** Why a scheduler may change the rule's call (ADR D-26). Finance reviews every change by reason. */
+export const CHANGE_REASONS = [
+  { id: "customer-commitment", label: "A commitment to a customer" },
+  { id: "programme-changed", label: "The project programme changed" },
+  { id: "quality-or-spec", label: "Quality or product specification" },
+  { id: "logistics", label: "Delivery or logistics constraint" },
+  { id: "other", label: "Other (explain in the note)" },
+] as const;
+export type ChangeReason = (typeof CHANGE_REASONS)[number]["id"];
+const isReason = (v: unknown): v is ChangeReason => CHANGE_REASONS.some((r) => r.id === v);
 
 export const MAX_NAME = 80;
 export const MAX_NOTE = 500;
@@ -76,6 +88,13 @@ export function recordDecision(s: SyntheticScenario, input: DecisionInput, store
     throw e;
   }
 
+  let reason: ChangeReason | undefined;
+  if (mode === "change") {
+    if (!isReason(input.reason)) return refuse("reason-required", "Choose a reason for the change.");
+    if (input.reason === "other" && note === "") return refuse("note-required", "Explain the change in the note.");
+    reason = input.reason;
+  }
+
   const { served, deferred } = linesOf(s, rec);
   const row: LedgerRow = {
     id: `dec-${week}`,
@@ -88,6 +107,7 @@ export function recordDecision(s: SyntheticScenario, input: DecisionInput, store
     approvedBy,
     mode: mode === "approve" ? "recommendation-approved" : "changed-by-scheduler",
     note,
+    ...(reason ? { reason } : {}),
   };
   store.append(row);
   return { ok: true, row };

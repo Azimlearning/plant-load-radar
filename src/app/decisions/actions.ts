@@ -28,6 +28,7 @@ export async function decide(formData: FormData): Promise<void> {
     chosenRequestId: formData.get("chosenRequestId"),
     approvedBy: formData.get("approvedBy"),
     note: formData.get("note"),
+    reason: formData.get("reason"),
   });
   if (!out.ok) redirect(`/decisions?error=${out.error}`);
 

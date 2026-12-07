@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { loadHistory } from "@/data/history";
+import { loadBacktestParams, runBacktest } from "@/data/backtest";
 import { buildPilot } from "@/data/pilot";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
@@ -12,5 +13,5 @@ export const metadata = { title: "Pilot scorecard" };
 export default async function PilotPage() {
   await connection();
   const scenario = await loadScenario();
-  return <Pilot counts={await loadNavCounts()} model={buildPilot(scenario, loadHistory(), await loadRows(scenario))} />;
+  return <Pilot counts={await loadNavCounts()} model={buildPilot(scenario, loadHistory(), await loadRows(scenario), runBacktest(scenario, loadBacktestParams()))} />;
 }

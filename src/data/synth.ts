@@ -40,7 +40,7 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 // ---- deterministic randomness -----------------------------------------------------------------
 
 /** mulberry32: small, fast, seedable. Not cryptographic, and does not need to be. */
-class Rng {
+export class Rng {
   private state: number;
   constructor(seed: number) {
     this.state = seed | 0;
