@@ -2,7 +2,7 @@
 // through `Figures`, and the drafts are built from strings the calculator's view-model already produced.
 
 import { recommend } from "@/core/planner";
-import type { Refusal } from "@/ledger/decide";
+import { CHANGE_REASONS, type Refusal } from "@/ledger/decide";
 import { receivedLocalDate } from "@/capture/normalise";
 import { formatDayShort } from "@/core/dates";
 import { templateDrafter, type Drafter, type Drafts } from "@/writer/drafter";
@@ -19,6 +19,8 @@ export const REFUSAL_TEXT: Record<Refusal | "unknown", string> = {
   "already-decided": "Nothing was recorded: that week already has a decision in the ledger.",
   "bad-choice": "Nothing was recorded: choose one of the requests the rule pushed back.",
   "does-not-fit": "Nothing was recorded: that request does not fit in this week's free capacity.",
+  "reason-required": "Nothing was recorded: a change needs a reason. Finance reviews every change.",
+  "note-required": "Nothing was recorded: with the reason Other, explain the change in the note.",
   "storage-full": "Nothing was recorded: this browser's demo ledger is full. Start the demo again.",
   unknown: "Nothing was recorded.",
 };
@@ -125,6 +127,7 @@ export interface LedgerRowView {
   servedValue: string;
   deferredValue: string;
   note: string;
+  reason: string;
 }
 export interface LedgerModel {
   title: string;
@@ -175,6 +178,7 @@ export function buildLedger(s: SyntheticScenario, rows: readonly LedgerRow[]): L
       servedValue: fig.rm(r.servedValueRM),
       deferredValue: fig.rm(r.deferredValueRM),
       note: fig.text(r.note),
+      reason: r.reason ? (CHANGE_REASONS.find((c) => c.id === r.reason)?.label ?? "") : "",
     })),
     emptyNote: "No decision has been recorded yet.",
     allowedFigures: fig.all(),

@@ -107,3 +107,23 @@ test("try it: a pasted WhatsApp chat export becomes one result per order message
   await expect(page.getByText("Hakim (Project D)").first()).toBeVisible();
   await expect(page.getByText(/quantity written in words/).first()).toBeVisible();
 });
+
+test("a change needs a reason: the Change fields appear on demand, and the server refuses a change without one (ADR D-26)", async ({ page }) => {
+  await page.goto("/decisions");
+  const reason = page.getByLabel("Reason for the change");
+  await expect(reason).toBeHidden();
+  await page.getByRole("radio", { name: /Change/ }).check();
+  await expect(reason).toBeVisible();
+  await page.getByLabel("Serve this request first").selectOption({ index: 1 });
+  await page.getByLabel("Your name (required)").fill("Nadia (e2e)");
+  await page.getByRole("button", { name: "Record decision only" }).click();
+  await expect(page.locator("p.error")).toContainText("a change needs a reason");
+
+  await page.getByRole("radio", { name: /Change/ }).check();
+  await page.getByLabel("Serve this request first").selectOption({ index: 1 });
+  await page.getByLabel("Reason for the change").selectOption("logistics");
+  await page.getByLabel("Your name (required)").fill("Nadia (e2e)");
+  await page.getByRole("button", { name: "Record decision only" }).click();
+  await expect(page).toHaveURL(/\/ledger$/);
+  await expect(page.getByText("Reason: Delivery or logistics constraint")).toBeVisible();
+});

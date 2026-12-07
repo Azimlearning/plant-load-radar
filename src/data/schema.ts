@@ -109,6 +109,8 @@ export const LedgerRowSchema = z
     approvedBy: z.string().trim().min(1).max(80),
     mode: z.enum(["recommendation-approved", "changed-by-scheduler"]),
     note: z.string().max(500),
+    /** Why the scheduler changed the rule's call (ADR D-26). Optional so rows written before it stay valid. */
+    reason: z.enum(["customer-commitment", "programme-changed", "quality-or-spec", "logistics", "other"]).optional(),
   })
   .superRefine((r, ctx) => {
     const close = (a: number, b: number) => Math.abs(a - b) < 0.005;

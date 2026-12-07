@@ -1,0 +1,2547 @@
+{
+ "scenarios": [
+  {
+   "n": 1,
+   "name": "Internal impact larger (deck week 43)",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 2,
+   "name": "External impact larger (A has float, B key account)",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 265049.7,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 265049.7,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 265049.7,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    }
+   }
+  },
+  {
+   "n": 3,
+   "name": "Internal has ample float (20 days)",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    }
+   }
+  },
+  {
+   "n": 4,
+   "name": "Internal already past deadline, small project",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 75000,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 12524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 5,
+   "name": "External has contractual late penalty",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 290410.9589041096,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 66262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 6,
+   "name": "Both confirmed, equal size, B needs it",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 145205.4794520548,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 34791.25,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 145205.4794520548,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 145205.4794520548,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 34791.25,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 34791.25,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 34791.25,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 34791.25,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 7,
+   "name": "Neither confirmed (both forecast; nothing firm)",
+   "note": "Unconfirmed demand is not allocated; both stay forecasts.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [],
+     "waiting": [
+      "A",
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 1000
+    }
+   }
+  },
+  {
+   "n": 8,
+   "name": "Equal economic impact (close call)",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 9,
+   "name": "One order much higher margin",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B2"
+     ],
+     "waiting": [
+      "B1"
+     ],
+     "waitCost": 31172.96,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "B2"
+     ],
+     "waiting": [
+      "B1"
+     ],
+     "waitCost": 31172.96,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "B2"
+     ],
+     "waiting": [
+      "B1"
+     ],
+     "waitCost": 31172.96,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "B1"
+     ],
+     "waiting": [
+      "B2"
+     ],
+     "waitCost": 10687.872000000001,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "B2"
+     ],
+     "waiting": [
+      "B1"
+     ],
+     "waitCost": 31172.96,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B1"
+     ],
+     "waiting": [
+      "B2"
+     ],
+     "waitCost": 10687.872000000001,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B1"
+     ],
+     "waiting": [
+      "B2"
+     ],
+     "waitCost": 10687.872000000001,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B1"
+     ],
+     "waiting": [
+      "B2"
+     ],
+     "waitCost": 10687.872000000001,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 10,
+   "name": "Higher revenue, lower contribution",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "Big"
+     ],
+     "waiting": [
+      "Lean"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "Big"
+     ],
+     "waiting": [
+      "Lean"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "Big"
+     ],
+     "waiting": [
+      "Lean"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "Lean"
+     ],
+     "waiting": [
+      "Big"
+     ],
+     "waitCost": 9600,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "Big"
+     ],
+     "waiting": [
+      "Lean"
+     ],
+     "waitCost": 30000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "Lean"
+     ],
+     "waiting": [
+      "Big"
+     ],
+     "waitCost": 9600,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "Lean"
+     ],
+     "waiting": [
+      "Big"
+     ],
+     "waitCost": 9600,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "Lean"
+     ],
+     "waiting": [
+      "Big"
+     ],
+     "waitCost": 9600,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 11,
+   "name": "Capacity too small for either (fits one only)",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "Internal first": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "Highest revenue": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "Highest margin": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 50
+    }
+   }
+  },
+  {
+   "n": 12,
+   "name": "Partial capacity: big internal vs three small external",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waitCost": 97186.875,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waitCost": 97186.875,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waitCost": 97186.875,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waitCost": 97186.875,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B1",
+      "B2",
+      "B3"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 60000,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 13,
+   "name": "Second plant can take B (network capacity)",
+   "note": "Transfer to Kota Tinggi drops B's loss risk; handled by Ask/what-if, not by ranking.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 834.99,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 14,
+   "name": "Infeasible: A's spec cannot be made this week",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Highest revenue": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Highest margin": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 1,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    }
+   }
+  },
+  {
+   "n": 15,
+   "name": "B can accept week 44 at no loss",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 290410.9589041096,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 16,
+   "name": "Stock covers part of A (build-ahead)",
+   "note": "Only the uncovered 600 m3 of A competes.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B",
+      "A"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "Internal first": {
+     "served": [
+      "A",
+      "B"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "Highest revenue": {
+     "served": [
+      "B",
+      "A"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "Highest margin": {
+     "served": [
+      "B",
+      "A"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "Highest delay cost": {
+     "served": [
+      "A",
+      "B"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A",
+      "B"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A",
+      "B"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A",
+      "B"
+     ],
+     "waiting": [],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 200
+    }
+   }
+  },
+  {
+   "n": 17,
+   "name": "Forecast inaccurate: A's need overstated",
+   "note": "Real float 9 days vs 0 assumed; see sensitivity.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 800
+    }
+   }
+  },
+  {
+   "n": 18,
+   "name": "Financial inputs missing for B (no margin card)",
+   "note": "v2 refuses to rank an unpriced request; routed to a person.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 290410.9589041096,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 0,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 21,
+   "name": "Five requests compete",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B1",
+      "B2",
+      "B3",
+      "D"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 290410.9589041096,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Internal first": {
+     "served": [
+      "A",
+      "D",
+      "B1"
+     ],
+     "waiting": [
+      "B2",
+      "B3"
+     ],
+     "waitCost": 95178.925,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A",
+      "D",
+      "B1"
+     ],
+     "waiting": [
+      "B2",
+      "B3"
+     ],
+     "waitCost": 95178.925,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A",
+      "D",
+      "B1"
+     ],
+     "waiting": [
+      "B2",
+      "B3"
+     ],
+     "waitCost": 95178.925,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A",
+      "D",
+      "B1"
+     ],
+     "waiting": [
+      "B2",
+      "B3"
+     ],
+     "waitCost": 95178.925,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A",
+      "D",
+      "B2"
+     ],
+     "waiting": [
+      "B1",
+      "B3"
+     ],
+     "waitCost": 9045.725,
+     "infeasible": 0,
+     "idleM3": 100
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A",
+      "B2",
+      "D"
+     ],
+     "waiting": [
+      "B1",
+      "B3"
+     ],
+     "waitCost": 9045.725,
+     "infeasible": 0,
+     "idleM3": 100
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A",
+      "D",
+      "B2"
+     ],
+     "waiting": [
+      "B1",
+      "B3"
+     ],
+     "waitCost": 9045.725,
+     "infeasible": 0,
+     "idleM3": 100
+    }
+   }
+  },
+  {
+   "n": 26,
+   "name": "Internal beneficiary is a listed non-wholly-owned subsidiary",
+   "note": "Same economics as 1; adds an RRPT flag, not a different ranking.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 290410.9589041096,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 27,
+   "name": "Strategic account conflicts with ranking",
+   "note": "Override path: allowed with reason, one tier up.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 145205.4794520548,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 27524.85,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  },
+  {
+   "n": 29,
+   "name": "A confirmed order would be displaced",
+   "note": "Firm orders sit in committedM3 and never enter the pool.",
+   "costs": {
+    "First confirmed": {
+     "served": [
+      "B"
+     ],
+     "waiting": [
+      "A"
+     ],
+     "waitCost": 435616.4383561644,
+     "infeasible": 0,
+     "idleM3": 800
+    },
+    "Internal first": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest revenue": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest margin": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Highest delay cost": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v1 (current)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "PLR v2 (proposed)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    },
+    "Optimal (hindsight)": {
+     "served": [
+      "A"
+     ],
+     "waiting": [
+      "B"
+     ],
+     "waitCost": 6262.425,
+     "infeasible": 0,
+     "idleM3": 0
+    }
+   }
+  }
+ ],
+ "mc": {
+  "base": {
+   "N": 10000,
+   "seed": 20261207,
+   "res": {
+    "First confirmed": {
+     "meanWaitCost": 71714.98756455,
+     "pairedMeanDiffVsV2": 50979.286804783915,
+     "ci95": [
+      48700.652838845,
+      53257.92077072283
+     ],
+     "v2NoWorsePct": 98.44,
+     "v2WorsePct": 1.56
+    },
+    "Internal first": {
+     "meanWaitCost": 60840.46122967758,
+     "pairedMeanDiffVsV2": 40104.76046991179,
+     "ci95": [
+      38575.51709275197,
+      41634.0038470716
+     ],
+     "v2NoWorsePct": 98.89,
+     "v2WorsePct": 1.11
+    },
+    "Highest revenue": {
+     "meanWaitCost": 82548.21911194871,
+     "pairedMeanDiffVsV2": 61812.51835218266,
+     "ci95": [
+      59245.15646040162,
+      64379.88024396371
+     ],
+     "v2NoWorsePct": 95.53,
+     "v2WorsePct": 4.47
+    },
+    "Highest margin": {
+     "meanWaitCost": 79568.0411490562,
+     "pairedMeanDiffVsV2": 58832.34038929018,
+     "ci95": [
+      56294.0237229192,
+      61370.657055661155
+     ],
+     "v2NoWorsePct": 95.69,
+     "v2WorsePct": 4.31
+    },
+    "Highest delay cost": {
+     "meanWaitCost": 38867.52056025672,
+     "pairedMeanDiffVsV2": 18131.819800490768,
+     "ci95": [
+      17367.547539041458,
+      18896.09206194008
+     ],
+     "v2NoWorsePct": 98.01,
+     "v2WorsePct": 1.99
+    },
+    "PLR v1 (current)": {
+     "meanWaitCost": 23728.351903369017,
+     "pairedMeanDiffVsV2": 2992.651143603061,
+     "ci95": [
+      2596.9582702817615,
+      3388.3440169243604
+     ],
+     "v2NoWorsePct": 94.14,
+     "v2WorsePct": 5.86
+    },
+    "PLR v2 (proposed)": {
+     "meanWaitCost": 20735.70075976594,
+     "pairedMeanDiffVsV2": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "v2NoWorsePct": 100,
+     "v2WorsePct": 0
+    },
+    "Optimal (hindsight)": {
+     "meanWaitCost": 20036.2782283417,
+     "pairedMeanDiffVsV2": -699.422531424237,
+     "ci95": [
+      -814.3533133295143,
+      -584.4917495189598
+     ],
+     "v2NoWorsePct": 92.01,
+     "v2WorsePct": 7.99
+    }
+   }
+  },
+  "high loss risk (pLoss x2)": {
+   "N": 10000,
+   "seed": 20261207,
+   "res": {
+    "First confirmed": {
+     "meanWaitCost": 102193.2008318805,
+     "pairedMeanDiffVsV2": 66896.88874942758,
+     "ci95": [
+      64354.57209496562,
+      69439.20540388956
+     ],
+     "v2NoWorsePct": 98.29,
+     "v2WorsePct": 1.71
+    },
+    "Internal first": {
+     "meanWaitCost": 105864.09104281063,
+     "pairedMeanDiffVsV2": 70567.77896035805,
+     "ci95": [
+      68343.17620291225,
+      72792.38171780384
+     ],
+     "v2NoWorsePct": 98.82,
+     "v2WorsePct": 1.18
+    },
+    "Highest revenue": {
+     "meanWaitCost": 115498.93451858005,
+     "pairedMeanDiffVsV2": 80202.6224361274,
+     "ci95": [
+      77315.51346122268,
+      83089.73141103213
+     ],
+     "v2NoWorsePct": 95.27,
+     "v2WorsePct": 4.73
+    },
+    "Highest margin": {
+     "meanWaitCost": 111452.89145311288,
+     "pairedMeanDiffVsV2": 76156.57937066027,
+     "ci95": [
+      73319.15009621753,
+      78994.00864510301
+     ],
+     "v2NoWorsePct": 95.4,
+     "v2WorsePct": 4.6
+    },
+    "Highest delay cost": {
+     "meanWaitCost": 72804.66362128238,
+     "pairedMeanDiffVsV2": 37508.35153882967,
+     "ci95": [
+      35966.21116356623,
+      39050.491914093116
+     ],
+     "v2NoWorsePct": 97.85,
+     "v2WorsePct": 2.15
+    },
+    "PLR v1 (current)": {
+     "meanWaitCost": 37880.01763783133,
+     "pairedMeanDiffVsV2": 2583.705555378658,
+     "ci95": [
+      2198.1252000396958,
+      2969.2859107176205
+     ],
+     "v2NoWorsePct": 93.66,
+     "v2WorsePct": 6.34
+    },
+    "PLR v2 (proposed)": {
+     "meanWaitCost": 35296.31208245277,
+     "pairedMeanDiffVsV2": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "v2NoWorsePct": 100,
+     "v2WorsePct": 0
+    },
+    "Optimal (hindsight)": {
+     "meanWaitCost": 33934.321508483794,
+     "pairedMeanDiffVsV2": -1361.990573968982,
+     "ci95": [
+      -1536.6682956890056,
+      -1187.3128522489585
+     ],
+     "v2NoWorsePct": 91.59,
+     "v2WorsePct": 8.41
+    }
+   }
+  }
+ },
+ "noise": [
+  {
+   "logSd": 0,
+   "v2": 20501.824656623223,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  },
+  {
+   "logSd": 0.25,
+   "v2": 20828.097886192118,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  },
+  {
+   "logSd": 0.5,
+   "v2": 21656.525585235682,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  },
+  {
+   "logSd": 1,
+   "v2": 24578.605514377694,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  },
+  {
+   "logSd": 1.5,
+   "v2": 28224.697261536916,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  },
+  {
+   "logSd": 2,
+   "v2": 31616.617722498613,
+   "firstConfirmed": 71626.1488552553,
+   "optimal": 19845.06155979638
+  }
+ ],
+ "sens": [
+  {
+   "name": "A float days",
+   "x": 0,
+   "aCost": 435616.4383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A float days",
+   "x": 1,
+   "aCost": 290410.9589041096,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A float days",
+   "x": 2,
+   "aCost": 145205.4794520548,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A float days",
+   "x": 3,
+   "aCost": 0,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "A float days",
+   "x": 5,
+   "aCost": 0,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "A float days",
+   "x": 10,
+   "aCost": 0,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "A float days",
+   "x": 20,
+   "aCost": 0,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "A slip days per week of delay",
+   "x": 0,
+   "aCost": 0,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "A slip days per week of delay",
+   "x": 1,
+   "aCost": 145205.4794520548,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A slip days per week of delay",
+   "x": 3,
+   "aCost": 435616.4383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A slip days per week of delay",
+   "x": 7,
+   "aCost": 1016438.3561643836,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A LAD share actually owed (sold, affected units)",
+   "x": 1,
+   "aCost": 435616.4383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A LAD share actually owed (sold, affected units)",
+   "x": 0.5,
+   "aCost": 217808.2191780822,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A LAD share actually owed (sold, affected units)",
+   "x": 0.1,
+   "aCost": 43561.64383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A LAD share actually owed (sold, affected units)",
+   "x": 0.02,
+   "aCost": 8712.328767123288,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "A LAD share actually owed (sold, affected units)",
+   "x": 0.005,
+   "aCost": 2178.082191780822,
+   "bCost": 6262.425,
+   "serve": "B"
+  },
+  {
+   "name": "B contribution margin share",
+   "x": 0.108,
+   "aCost": 435616.4383561644,
+   "bCost": 2705.3676,
+   "serve": "A"
+  },
+  {
+   "name": "B contribution margin share",
+   "x": 0.25,
+   "aCost": 435616.4383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "B contribution margin share",
+   "x": 0.5,
+   "aCost": 435616.4383561644,
+   "bCost": 12524.85,
+   "serve": "A"
+  },
+  {
+   "name": "B contribution margin share",
+   "x": 1,
+   "aCost": 435616.4383561644,
+   "bCost": 25049.7,
+   "serve": "A"
+  },
+  {
+   "name": "B loss probability if deferred",
+   "x": 0,
+   "aCost": 435616.4383561644,
+   "bCost": 0,
+   "serve": "A"
+  },
+  {
+   "name": "B loss probability if deferred",
+   "x": 0.15,
+   "aCost": 435616.4383561644,
+   "bCost": 6262.425,
+   "serve": "A"
+  },
+  {
+   "name": "B loss probability if deferred",
+   "x": 0.5,
+   "aCost": 435616.4383561644,
+   "bCost": 20874.75,
+   "serve": "A"
+  },
+  {
+   "name": "B loss probability if deferred",
+   "x": 1,
+   "aCost": 435616.4383561644,
+   "bCost": 41749.5,
+   "serve": "A"
+  },
+  {
+   "name": "B relationship value at risk (RM)",
+   "x": 0,
+   "aCost": 435616.4383561644,
+   "bCost": 41749.5,
+   "serve": "A"
+  },
+  {
+   "name": "B relationship value at risk (RM)",
+   "x": 100000,
+   "aCost": 435616.4383561644,
+   "bCost": 141749.5,
+   "serve": "A"
+  },
+  {
+   "name": "B relationship value at risk (RM)",
+   "x": 400000,
+   "aCost": 435616.4383561644,
+   "bCost": 441749.5,
+   "serve": "B"
+  },
+  {
+   "name": "B relationship value at risk (RM)",
+   "x": 1000000,
+   "aCost": 435616.4383561644,
+   "bCost": 1041749.5,
+   "serve": "B"
+  }
+ ],
+ "bias": [
+  {
+   "k": 1,
+   "v2": 20501.824656623223,
+   "firstConfirmed": 71626.1488552553,
+   "internalFirst": 60017.81325580727
+  },
+  {
+   "k": 3,
+   "v2": 20686.639604807096,
+   "firstConfirmed": 71626.1488552553,
+   "internalFirst": 60017.81325580727
+  },
+  {
+   "k": 10,
+   "v2": 20851.75791671312,
+   "firstConfirmed": 71626.1488552553,
+   "internalFirst": 60017.81325580727
+  },
+  {
+   "k": 30,
+   "v2": 20880.93651653781,
+   "firstConfirmed": 71626.1488552553,
+   "internalFirst": 60017.81325580727
+  }
+ ]
+}

@@ -4,6 +4,7 @@
 // model. Every number in those strings is produced through `Figures`, which also records it, so a test
 // can render the page and fail if any figure on screen is missing from `allowedFigures`.
 
+import { marginSensitivity, type Sensitivity } from "./sensitivity";
 import { dailyDelayRateRM } from "@/core/costs";
 import { formatDayShort } from "@/core/dates";
 import { coveredByPrebuild, prebuildAlternative, recommend, weekBalances, type Recommendation, type WeekBalance } from "@/core/planner";
@@ -161,6 +162,8 @@ export interface BoardModel {
   covered: CoveredView[];
   /** Read-only: what the rule would do if a project had float (slide 7's second example), or null. */
   whatIf: WhatIfView | null;
+  /** How much the first open week's call depends on the outside margin assumption, or null (ADR D-26). */
+  sensitivity: Sensitivity | null;
   /** The requests competing in the first contested week, plus the committed volume beneath them. */
   focus: { weekName: string; committed: string; rows: TableRow[] } | null;
   weekTable: { week: string; capacity: string; committed: string; free: string; wanted: string; spare: string }[];
@@ -428,6 +431,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
       note: `Stock limit ${fig.m3(s.plannerSettings.stockCapM3)}. No request has to wait. This is a proposed production plan for the huddle to confirm; this screen changes nothing.`,
     })),
     whatIf: whatIfView(s, fig, recs[0]?.week),
+    sensitivity: marginSensitivity(s, fig),
     focus,
     weekTable,
     horizon:

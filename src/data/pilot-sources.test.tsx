@@ -6,6 +6,7 @@ import { Sources } from "@/app/sources/sources";
 import { recordDecision } from "@/ledger/decide";
 import { loadHistory } from "./history";
 import { loadJsonDataset } from "./loaders";
+import { loadBacktestParams, runBacktest } from "./backtest";
 import { buildPilot } from "./pilot";
 import { SyntheticScenarioSchema, type LedgerRow } from "./schema";
 import { loadSources } from "./sources";
@@ -18,6 +19,17 @@ const stray = (html: string, allowed: readonly string[]) => {
   const text = html.replace(/<[^>]+>/g, " ").replace(/&(?:amp|lt|gt|quot|#x27|#39|nbsp);/g, " ").replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ").replace(/\b\d{4}-W\d{2}\b/g, " ");
   return [...new Set((text.match(/\d{1,3}(?:,\d{3})+|\d+/g) ?? []).filter((f) => !allowed.includes(f)))];
 };
+
+describe("the pilot page's backtest (ADR D-27)", () => {
+  const model = buildPilot(deck, history, [], runBacktest(deck, loadBacktestParams(dir)));
+  const html = renderToStaticMarkup(<Pilot model={model} />);
+  it("shows four habits on the same invented weeks, every figure accounted for, and says it is not a saving", () => {
+    expect(model.backtest!.rows).toHaveLength(4);
+    expect(stray(html, model.allowedFigures)).toEqual([]);
+    expect(html).toMatch(/Invented weeks, not history/);
+    expect(html).not.toMatch(/\bsaved\b|\bsavings\b/i);
+  });
+});
 
 describe("the pilot scorecard (slides 11, 12)", () => {
   const model = buildPilot(deck, history, []);

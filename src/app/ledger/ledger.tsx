@@ -63,6 +63,7 @@ export function Ledger({ model, resetAction, counts }: { model: LedgerModel; res
               <ul className="lines">{r.deferred.map((l) => <Row key={l.who + l.volume} line={l} />)}</ul>
             </div>
           </div>
+          {r.reason ? <p className="muted">Reason: {r.reason}</p> : null}
           {r.note ? <p className="muted">Note: {r.note}</p> : null}
         </section>
       ))}

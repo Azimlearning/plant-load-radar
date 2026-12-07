@@ -2,10 +2,12 @@
 // It shows the measurement plan with its baselines EMPTY ON PURPOSE: nothing has been measured at Chin Hin. Beside each measure
 // it shows what the demo can already show, labelled as seeded or illustrative. Every number goes through `Figures`.
 
-import { breakEvenMarginShare, contributionMarginRM, dailyDelayRateRM } from "@/core/costs";
+import { dailyDelayRateRM } from "@/core/costs";
 import { comparePolicies, type PolicyId } from "@/core/policies";
 import { recommend } from "@/core/planner";
+import type { Backtest } from "./backtest";
 import { Figures } from "./board";
+import { marginSensitivity } from "./sensitivity";
 import { financeRows } from "./finance";
 import { toPlannedWeekCapacities, toPricedRequests, withProjectFloat } from "./scenario";
 import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
@@ -32,10 +34,8 @@ export interface PolicyCase {
   rows: PolicyRow[];
 }
 
-export interface Sensitivity {
-  title: string;
-  lines: string[];
-}
+export type { Sensitivity } from "./sensitivity";
+import type { Sensitivity } from "./sensitivity";
 
 export interface PilotModel {
   title: string;
@@ -45,6 +45,8 @@ export interface PilotModel {
   measures: Measure[];
   policyIntro: string;
   policyCases: PolicyCase[];
+  /** The same invented weeks decided four ways (ADR D-27), or null when no backtest was run. */
+  backtest: { title: string; intro: string; rows: { policy: string; waiting: string; outside: string; late: string; note: string }[]; note: string } | null;
   /** How much the story week's call depends on the outside margin assumption (ADR D-20), or null. */
   sensitivity: Sensitivity | null;
   risks: { risk: string; how: string; where: string; href: string }[];
@@ -86,33 +88,7 @@ function policyCase(s: SyntheticScenario, fig: Figures, title: string): PolicyCa
   };
 }
 
-const PERCENT = 100;
-
-/** The outside margin is the public PBT margin, lower than a contribution margin. This shows how far it would have to rise to change the call. */
-function marginSensitivity(s: SyntheticScenario, fig: Figures): Sensitivity | null {
-  const rec = recommend(toPlannedWeekCapacities(s), toPricedRequests(s))[0];
-  if (!rec) return null;
-  const internal = rec.served.filter((e) => e.side === "internal").reduce((t, e) => t + e.valueRM, 0);
-  const outside = rec.deferred.find((e) => e.side === "external");
-  if (!outside || internal <= 0) return null;
-  const request = s.requests.find((r) => r.id === outside.requestId);
-  const customer = s.customers.find((c) => c.customerId === request?.partyId);
-  if (!request || !customer) return null;
-  const used = contributionMarginRM(outside.volumeM3, customer) / (outside.volumeM3 * customer.pricePerM3RM);
-  const needed = breakEvenMarginShare(outside.volumeM3, customer, internal);
-  const lead = `${fig.text(customer.name)}'s order is worth ${fig.rm(outside.volumeM3 * customer.pricePerM3RM)} in sales. The demo gives it the public ${fig.dec(used * PERCENT)}% margin (${fig.rm(outside.valueRM)}).`;
-  return {
-    title: "How much does this call depend on the margin assumption?",
-    lines: [
-      lead,
-      needed > 1
-        ? `To go first it would need a margin of ${fig.n(needed * PERCENT)}% of its sales to match the project's ${fig.rm(internal)}. No margin can be above ${fig.n(PERCENT)}%, so the call holds at any margin, including a contribution margin well above the public figure.`
-        : `To go first it would need a margin of ${fig.dec(needed * PERCENT)}% of its sales to match the project's ${fig.rm(internal)}. Above that, the rule would serve the outside order first.`,
-    ],
-  };
-}
-
-export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: readonly LedgerRow[]): PilotModel {
+export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: readonly LedgerRow[], bt: Backtest | null = null): PilotModel {
   const fig = new Figures();
   const rows = financeRows(s, history, ledger);
   const daysSeeded = history.entries.reduce((t, e) => t + e.daysAvoided, 0);
@@ -191,6 +167,20 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
     measures,
     policyIntro: "One synthetic week, four ways of choosing who waits. It shows how the choice moves the cost between the two sides, not how much anyone would save: the inputs are invented.",
     policyCases: [story, float].filter((c): c is PolicyCase => c !== null),
+    backtest: bt
+      ? {
+          title: `Backtest: ${fig.n(bt.weeks)} invented weeks, decided four ways`,
+          intro: `Each week is the story week with seeded float for every group project and seeded volumes, so some weeks favour the project and some the outside order (${fig.n(bt.contested)} of ${fig.n(bt.weeks)} are short). Same weeks, same calculator; only the habit changes.`,
+          rows: bt.totals.map((t) => ({
+            policy: POLICY_LABEL[t.policy],
+            waiting: fig.rm(t.waitingRM),
+            outside: fig.n(t.outsideWaits),
+            late: fig.n(t.projectsLate),
+            note: POLICY_NOTE[t.policy],
+          })),
+          note: "Invented weeks, not history. The ringgit is what one week's wait would cost the requests that wait, summed: a way to compare habits, not a saving. An outside order that waits is offered the next week, not lost. The pilot repeats this on the plant's real past orders in month 1.",
+        }
+      : null,
     sensitivity: marginSensitivity(s, fig),
     risks: [
       { risk: "The AI misreads an order", how: "Confidence on every field; anything unsure goes to a person first.", where: "Try it", href: "/inbox/try" },

@@ -1,11 +1,13 @@
 // The decisions page. A synchronous, hook-free server component: it lays out a finished DecisionsModel and a plain
 // <form> that posts to a server action passed in by the page. It performs no arithmetic and formats no numbers.
-// The form carries text fields only (week, mode, chosen request, name, note): no figure is ever sent to the server.
+// The form carries text fields only (week, mode, chosen request, reason, name, note): no figure is ever sent to the server.
+// The Change fields appear only when Change is chosen (CSS :has(), so it works without JavaScript); the server still
+// refuses a change with no reason (ADR D-26).
 
 import Link from "next/link";
 import type { Line } from "@/data/board";
 import type { DecisionsModel, PendingView } from "@/data/decisions";
-import { MAX_NAME, MAX_NOTE } from "@/ledger/decide";
+import { CHANGE_REASONS, MAX_NAME, MAX_NOTE } from "@/ledger/decide";
 import { MAX_DRAFT_CHARS } from "@/ledger/outbox";
 import { Shell, type NavCounts } from "../shell";
 
@@ -33,7 +35,7 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
   return (
     <section className="card" aria-labelledby={`pending-${p.week}`}>
       <p className="eyebrow">Decision needed</p>
-      <h2 id={`pending-${p.week}`} className="card-title">
+      <h2 id={`pending-${p.week}`} className="card-title big">
         {p.headline}
       </h2>
       {p.flagged ? (
@@ -57,33 +59,55 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
 
       <form className="form" action={action}>
         <input type="hidden" name="week" value={p.week} />
-        <fieldset className="form" style={{ border: 0, padding: 0 }}>
+        <fieldset>
           <legend className="col-title">Your decision</legend>
-          <label>
-            <span>
-              <input type="radio" name="mode" value="approve" defaultChecked /> Approve the rule&apos;s recommendation
-            </span>
-          </label>
-          <label>
-            <span>
-              <input type="radio" name="mode" value="change" /> Change: serve a different request first
-            </span>
-          </label>
-          {p.changeOptions.length > 0 ? (
-            <label>
-              Serve this request first (only used with Change)
-              <select name="chosenRequestId" defaultValue="">
-                <option value="">Choose a request</option>
-                {p.changeOptions.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+          <div className="choices">
+            <label className="choice">
+              <input type="radio" name="mode" value="approve" defaultChecked />
+              <span>
+                <strong>Approve</strong>
+                <span>Serve the requests the rule recommends</span>
+              </span>
             </label>
-          ) : (
-            <p className="muted">No pushed-back request fits this week&apos;s free capacity, so there is nothing to change to.</p>
-          )}
+            <label className="choice">
+              <input type="radio" name="mode" value="change" />
+              <span>
+                <strong>Change</strong>
+                <span>Serve a different request first, with a reason</span>
+              </span>
+            </label>
+          </div>
+          <div className="change-only">
+            {p.changeOptions.length > 0 ? (
+              <div className="row">
+                <label>
+                  Serve this request first
+                  <select name="chosenRequestId" defaultValue="">
+                    <option value="">Choose a request</option>
+                    {p.changeOptions.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Reason for the change
+                  <select name="reason" defaultValue="">
+                    <option value="">Choose a reason</option>
+                    {CHANGE_REASONS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="field-help">Finance reviews every change by its reason.</span>
+                </label>
+              </div>
+            ) : (
+              <p className="muted">No pushed-back request fits this week&apos;s free capacity, so there is nothing to change to.</p>
+            )}
+          </div>
         </fieldset>
         <div className="row">
           <label>
@@ -91,13 +115,13 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
             <input type="text" name="approvedBy" required maxLength={MAX_NAME} autoComplete="name" />
           </label>
           <label>
-            Note (optional)
+            Note (needed when the reason is Other)
             <input type="text" name="note" maxLength={MAX_NOTE} />
           </label>
         </div>
         <p className="muted">{approverNote}</p>
         <div className="alt">
-          <h3 className="col-title">Drafts for this decision (edit before you send)</h3>
+          <h3 className="col-title">Drafts for this decision, edit before you send</h3>
           <label>
             Huddle brief for the plant manager
             <textarea name="draft:brief" className="draft-edit" rows={9} maxLength={MAX_DRAFT_CHARS} defaultValue={p.drafts.brief} />

@@ -128,7 +128,7 @@ describe("recordDecision: change", () => {
 
   it("serves the chosen request first and recomputes both sides with the calculator", () => {
     const store = memoryStore();
-    const out = recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId, note: "Key customer call" }), store, NOW);
+    const out = recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId, note: "Key customer call", reason: "customer-commitment" }), store, NOW);
     expect(out.ok).toBe(true);
     const expected = recommendationWithChoice(weeks, reqs, WEEK, pushedBack.requestId);
     const row = store.rows[0]!;
@@ -154,6 +154,23 @@ describe("recordDecision: change", () => {
     expect(recordDecision(scenario, approve({ mode: "change", chosenRequestId: "req-nope" }), store, NOW)).toMatchObject({ ok: false, error: "bad-choice" });
     expect(recordDecision(scenario, approve({ mode: "change" }), store, NOW)).toMatchObject({ ok: false, error: "bad-choice" });
     expect(store.rows).toEqual([]);
+  });
+
+  it("a change needs a reason, and the reason Other needs a note; nothing is written without them (ADR D-26)", () => {
+    const store = memoryStore();
+    expect(recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId }), store, NOW)).toMatchObject({ ok: false, error: "reason-required" });
+    expect(recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId, reason: "because" }), store, NOW)).toMatchObject({ ok: false, error: "reason-required" });
+    expect(recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId, reason: "other", note: "  " }), store, NOW)).toMatchObject({ ok: false, error: "note-required" });
+    expect(store.rows).toEqual([]);
+    const ok = recordDecision(scenario, approve({ mode: "change", chosenRequestId: pushedBack.requestId, reason: "other", note: "Site access closed" }), store, NOW);
+    expect(ok.ok).toBe(true);
+    expect(store.rows[0]!.reason).toBe("other");
+  });
+
+  it("an approval stores no reason, even if one is posted", () => {
+    const store = memoryStore();
+    recordDecision(scenario, approve({ reason: "logistics" }), store, NOW);
+    expect(store.rows[0]!.reason).toBeUndefined();
   });
 
   it("refuses a request that is too big to fit this week's free capacity", () => {

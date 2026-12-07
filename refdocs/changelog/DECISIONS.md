@@ -287,6 +287,36 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-26 — Option A visual system: quiet precision, five-item navigation, task-first Today screen (2026-12-07)
+
+**Decision:**
+1. **Theme (supersedes D-19 item 1's palette and font clause):** ground #F5F5F7, surface #FFFFFF, ink #1D1D1F, secondary #5E5E63, line #E5E5EA, accent #1A7F4B (hover #146B3E, tint #EAF4EE), short #B4440E with tint #FDF1EA, error #C4261D. System font stack led by `-apple-system` / SF Pro, then `Segoe UI`, Inter (only if installed), Roboto. No web font is downloaded, so the build stays offline (D-19's reason is kept). Light only.
+2. **Chart colours (supersedes D-21 item 7):** spare = #3A3A3C charcoal, short = hatched orange (#E8A07A fill stripes on white, #B4440E outline). Lightness carries the difference as well as hue, and shape (hatch, below the line) carries it a third way.
+3. **Navigation:** five top-level sections in a top bar: Today (/board), Inbox, Decisions, Ledger, Proof. Each section has a sub-navigation row for its other pages (huddle, ask, call-offs; try it; outbox; finance; cost of today, pilot, sources). The overview (/) is reached from the brand mark. Phones get a fixed bottom tab bar. No route changes, so every link and test keeps working.
+4. **Today screen:** a summary line, the chart and the decision card share the first screen; build-ahead and the what-if move into tabs inside the decision card; covered weeks become one line under the chart.
+5. **Overrides need a reason:** "Change" requires a reason code (customer commitment, programme changed, quality or spec, logistics, other); "other" requires a note. Stored on the ledger row as an optional `reason` so older rows stay valid.
+6. **Removed patterns:** gradient top bar and hero, uppercase eyebrows, coloured left borders, identical card grids on the overview, monospace drafts, the duplicate synthetic badge.
+
+**Why:** the impeccable-ux-audit scored the build 13/20: the decision was buried under seven sections, navigation was grouped by persona with 13 items, body text was 13 to 15 px, and the overview used template patterns. The user chose Option A from the style board ("cleaner and clearer", corporate standard, Apple-like).
+
+**Rejected:** Option B (dark control room: harder to read in a projected pitch, needs a second theme); Option C (deck match: closest to the slides, but keeps the cream-and-gradient look the user wanted to leave); a web font (breaks the offline build).
+
+**Trade-off:** the app no longer uses the deck's exact greens, so slides 18 and 19 need new screenshots. Measured colour-blind distance for the new chart pair: see the L10 execution doc (re-measured with the same method as D-21).
+
+---
+
+## D-27 — Backtest on invented weeks, on the pilot page; sensitivity on the decision card (2026-12-07)
+
+**Decision:** the pilot page shows a backtest: twelve invented weeks built from the deck's week-43 contest, each with seeded float for every group project (-7 to 21 days) and seeded volumes (x0.6 to x1.4), decided by the rule and by three habits (first confirmed first, group projects first, outside orders first) through the existing `comparePolicies`. Parameters live in `data/synthetic/backtest-params.json` with a manifest row and a provenance note per parameter. The margin sensitivity moves to `src/data/sensitivity.ts` and also appears as a "How sure" tab on the board's decision card.
+
+**Why:** the review found the demo proved the rule is faster, not that it is better. A same-weeks comparison answers that honestly without claiming a saving. Reusing the pilot page and `comparePolicies` is the cheaper option (rule 8): no new route, no new calculator.
+
+**Rejected:** a new /backtest route (one more nav item); carrying waits into the next week (more realistic, but a second planner); calling the difference a saving.
+
+**Trade-off:** each invented week is decided alone, so a request that waits does not crowd the next week. The note on the page says the weeks are invented and the pilot repeats this on real history in month 1.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

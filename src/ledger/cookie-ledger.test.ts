@@ -20,7 +20,7 @@ function record(input: Parameters<typeof recordDecision>[1]): LedgerRow {
 }
 const approved = record({ week: WEEK, mode: "approve", approvedBy: "Siti (scheduler)", note: "" });
 const pushedBack = recommendationFor(toWeekCapacities(scenario), toPricedRequests(scenario), WEEK).deferred[0]!.requestId;
-const changed = record({ week: WEEK, mode: "change", chosenRequestId: pushedBack, approvedBy: "Siti (scheduler)", note: "" });
+const changed = record({ week: WEEK, mode: "change", chosenRequestId: pushedBack, approvedBy: "Siti (scheduler)", note: "", reason: "logistics" });
 
 describe("the per-browser ledger cookie", () => {
   it("round-trips a genuine approval and a genuine change", () => {

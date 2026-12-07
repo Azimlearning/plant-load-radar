@@ -53,9 +53,9 @@ describe("the decisions page", () => {
     expect(unexplainedFigures(renderToStaticMarkup(<Decisions model={bad} action={noop} />), bad.allowedFigures)).toContain("424,242");
   });
 
-  it("the form sends text only: the week, the choice, a name, a note and the words of the drafts, never a figure", () => {
+  it("the form sends text only: the week, the choice, a reason, a name, a note and the words of the drafts, never a figure", () => {
     const names = [...html.matchAll(/<(?:input|select|textarea)[^>]*\bname="([^"]+)"/g)].map((m) => m[1]);
-    expect([...new Set(names)].sort()).toEqual(["approvedBy", "chosenRequestId", "draft:brief", "draft:reply:0", "mode", "note", "week"]);
+    expect([...new Set(names)].sort()).toEqual(["approvedBy", "chosenRequestId", "draft:brief", "draft:reply:0", "mode", "note", "reason", "week"]);
     expect(html).not.toMatch(/type="number"/);
   });
 
