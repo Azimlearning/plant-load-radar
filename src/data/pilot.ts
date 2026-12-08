@@ -22,6 +22,8 @@ export interface Measure {
   demoNote: string;
 }
 
+import { pctOf, type BarDatum } from "./chart";
+
 export interface PolicyRow {
   policy: string;
   waits: string;
@@ -32,6 +34,8 @@ export interface PolicyRow {
 export interface PolicyCase {
   title: string;
   rows: PolicyRow[];
+  /** Ringgit left waiting under each policy, on one scale (ADR D-34). The rule's bar is the accent. */
+  chart: BarDatum[];
 }
 
 export type { Sensitivity } from "./sensitivity";
@@ -77,8 +81,17 @@ function policyCase(s: SyntheticScenario, fig: Figures, title: string): PolicyCa
   const names = new Map<string, string>([...s.projects.map((p) => [p.projectId, p.name] as const), ...s.customers.map((c) => [c.customerId, c.name] as const)]);
   const party = new Map(s.requests.map((r) => [r.id, names.get(r.partyId) ?? r.partyId] as const));
   const out = comparePolicies(weeks, reqs, rec.week);
+  const max = Math.max(1, ...out.map((p) => p.waitingRM));
   return {
     title: `${title}: ${fig.week(rec.week)}`,
+    chart: out.map((p) => ({
+      key: p.policy,
+      label: POLICY_LABEL[p.policy],
+      pct: pctOf(p.waitingRM, max),
+      tone: p.policy === "ringgit-at-stake" ? ("s1" as const) : ("muted" as const),
+      value: fig.rm(p.waitingRM),
+      tip: `${POLICY_LABEL[p.policy]}: ${fig.rm(p.waitingRM)} left waiting`,
+    })),
     rows: out.map((p) => ({
       policy: POLICY_LABEL[p.policy],
       waits: p.waitingIds.length === 0 ? "nobody" : p.waitingIds.map((id) => fig.text(party.get(id) ?? id)).join(", "),

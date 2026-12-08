@@ -9,6 +9,8 @@ import { financeRows } from "./finance";
 import { buildLoadRows, buildStrip, gaugeOf, type Gauge, type LoadRow, type LoadStatus, type Strip } from "./load";
 import { weekStart } from "@/core/weeks";
 import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities } from "./scenario";
+import type { Week } from "@/core/types";
+import { pctOf, type BarDatum, type ColumnDatum } from "./chart";
 import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
 
 export interface OverviewKpi {
@@ -57,6 +59,10 @@ export interface OverviewModel {
   hero: { status: string; tone: "critical" | "ok"; headline: string; line: string; context: string; gauge: Gauge | null };
   /** Every week in the horizon as a load row, on one scale. */
   load: LoadRow[];
+  /** Demand by week, internal and external stacked, against free capacity (the brief's "viewed together"). */
+  demand: ColumnDatum[];
+  /** The first open decision's requests as bars of ringgit at stake. */
+  queue: BarDatum[];
   recent: DecisionItem[];
   dataset: { label: string; value: string }[];
   allowedFigures: string[];
@@ -65,7 +71,7 @@ export interface OverviewModel {
 const RECENT_COUNT = 5;
 const year = (iso: string): string => iso.slice(0, 4);
 
-export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[], history: DemoHistory, capture?: { needsPerson: number }): OverviewModel {
+export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[], history: DemoHistory, capture?: { needsPerson: number }, earlyWarning: readonly string[] = []): OverviewModel {
   const fig = new Figures();
   const board = buildBoard(s, undefined, ledger);
   const weeks = toWeekCapacities(s);
@@ -147,6 +153,17 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
       href: "/huddle",
       cta: "Open huddle",
     })),
+    ...(earlyWarning.length > 0
+      ? [
+          {
+            tone: "warning" as const,
+            title: `${fig.n(earlyWarning.length)} week${earlyWarning.length === 1 ? " is" : "s are"} heading short`,
+            detail: `Project programmes show walls not yet ordered in ${earlyWarning.map((w) => (w.slice(0, 4) === (s.asOf ?? s.capacity[0]!.week).slice(0, 4) ? fig.week(w as Week) : `${fig.week(w as Week)} (${fig.text(w.slice(0, 4))})`)).join(", ")}. Build ahead or ask the project early.`,
+            href: "/addons",
+            cta: "Open early warning",
+          },
+        ]
+      : []),
     ...(capture && capture.needsPerson > 0
       ? [{ tone: "warning" as const, title: `${fig.n(capture.needsPerson)} order lines need a person`, detail: "Messages the reader could not fully confirm: missing volume, date or customer.", href: "/inbox", cta: "Check orders" }]
       : []),
@@ -176,6 +193,49 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
   const waitingWeeks = new Set(waiting.map((r) => r.week));
   const statusOf = (w: string): LoadStatus => (waitingWeeks.has(w) ? "decide" : decided.has(w) ? "decided" : coveredWeeks.has(w) ? "covered" : "fits");
   const load = buildLoadRows(shown, statusOf, (w) => formatDayShort(weekStart(w)), fig);
+
+  const sideOf = (w: Week, side: "internal" | "external") => reqs.filter((r) => r.requestedWeek === w && r.side === side).reduce((t, r) => t + r.volumeM3, 0);
+  const top = Math.max(...shown.map((b) => Math.max(b.requestedM3, b.freeM3)), 1);
+  const demand: ColumnDatum[] = shown.map((b) => {
+    const internal = sideOf(b.week, "internal");
+    const external = sideOf(b.week, "external");
+    const gap = b.spareM3 < 0 ? `${fig.m3(-b.spareM3)} short` : `${fig.m3(b.spareM3)} spare`;
+    return {
+      key: b.week,
+      label: fig.week(b.week),
+      sub: gap,
+      parts: [
+        { name: "Internal projects", pct: pctOf(internal, top), tone: "s1" as const },
+        { name: "Outside customers", pct: pctOf(external, top), tone: "s2" as const },
+      ],
+      markerPct: pctOf(b.freeM3, top),
+      value: fig.n(b.requestedM3),
+      tip: `${fig.week(b.week)}: ${fig.m3(internal)} internal, ${fig.m3(external)} outside, ${fig.m3(b.freeM3)} free, ${gap}`,
+      strong: b.spareM3 < 0,
+    };
+  });
+
+  const names = new Map<string, string>([...s.projects.map((p) => [p.projectId, p.name] as const), ...s.customers.map((c) => [c.customerId, c.name] as const)]);
+  const partyOf = new Map(s.requests.map((r) => [r.id, r.partyId] as const));
+  const queue: BarDatum[] = first
+    ? (() => {
+        const entries = [...first.served.map((e) => ({ e, serve: true })), ...first.deferred.map((e) => ({ e, serve: false }))];
+        const most = Math.max(...entries.map(({ e }) => e.valueRM), 1);
+        return entries.map(({ e, serve }, i) => {
+          const who = names.get(partyOf.get(e.requestId) ?? "") ?? e.requestId;
+          const verdict = i === 0 ? "Serve first" : serve ? "Serve" : "Move";
+          return {
+            key: e.requestId,
+            label: who,
+            sub: `${verdict} · ${fig.m3(e.volumeM3)}`,
+            pct: pctOf(e.valueRM, most),
+            tone: serve ? ("s1" as const) : ("muted" as const),
+            value: fig.rm(e.valueRM),
+            tip: `${who}: ${fig.rm(e.valueRM)} at stake if it waits a week; ${verdict.toLowerCase()}`,
+          };
+        });
+      })()
+    : [];
 
   const hero: OverviewModel["hero"] = first
     ? {
@@ -235,6 +295,8 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
     ranking,
     hero: { ...hero, context: fig.text(hero.context) },
     load,
+    demand,
+    queue,
     recent,
     dataset,
     allowedFigures: [...new Set([...fig.all(), ...board.allowedFigures])].sort(),

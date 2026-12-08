@@ -3,6 +3,7 @@
 // calculator via toPricedRequests; every displayed figure goes through `Figures`. Sort keys are raw numbers used only
 // for ordering, never displayed.
 
+import { pctOf, type SegmentDatum, type Tone } from "./chart";
 import { formatDayShort } from "@/core/dates";
 import { coveredByPrebuild, recommend } from "@/core/planner";
 import { weekStart } from "@/core/weeks";
@@ -43,6 +44,8 @@ export interface RequestsModel {
   rows: RequestRow[];
   weeks: { key: string; label: string }[];
   counts: { open: string; contested: string; confirmed: string };
+  /** New requested volume split by status, as one segmented bar. */
+  byStatus: SegmentDatum[];
   allowedFigures: string[];
 }
 
@@ -119,11 +122,17 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
     href: "/board",
   }));
 
+  const STATUS_TONE: [RequestStatus, Tone][] = [["Decision needed", "short"], ["Decided", "muted"], ["Covered by build-ahead", "s1"], ["Fits", "s2"]];
+  const totalNew = requestRows.reduce((t, r) => t + r.volumeM3, 0);
+  const byStatus: SegmentDatum[] = STATUS_TONE.map(([status, tone]) => {
+    const v = requestRows.filter((r) => r.status === status).reduce((t, r) => t + r.volumeM3, 0);
+    return { name: status, pct: pctOf(v, totalNew), tone, value: fig.m3(v) };
+  }).filter((x) => x.pct > 0);
   const weeks = [...new Set([...requestRows, ...confirmedRows].map((r) => r.weekKey))].sort().map((k) => ({ key: k, label: `${fig.week(k)} (${k.slice(0, 4)})` }));
   return {
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     title: "Capacity requests",
-    intro: "Every request for plant capacity in the demo horizon. New requests compete for what is left after confirmed orders; where a week is short, the rule ranks them. Select a request to see why.",
+    intro: "Every request for plant capacity. Where a week is short, the rule ranks them; select one to see why.",
     rows: [...requestRows, ...confirmedRows],
     weeks,
     counts: {
@@ -131,6 +140,7 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
       contested: fig.n(requestRows.filter((r) => r.status === "Decision needed").length),
       confirmed: fig.n(confirmedRows.length),
     },
+    byStatus,
     allowedFigures: fig.all(),
   };
 }

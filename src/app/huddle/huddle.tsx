@@ -1,5 +1,6 @@
 // The weekly huddle. A synchronous server component laying out a finished HuddleModel; the only client piece is the timer.
 
+import { Intro } from "../intro";
 import Link from "next/link";
 import type { Line } from "@/data/board";
 import type { HuddleModel } from "@/data/huddle";
@@ -27,7 +28,7 @@ function LineItem({ line }: { line: Line }) {
 
 export function Huddle({ model, minutes, counts }: { model: HuddleModel; minutes: number; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/huddle" banner={model.banner} title={model.title} kicker="Plant manager" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/huddle" banner={model.banner} title={model.title} kicker="Plant manager" lede={<Intro text={model.intro} />}>
       <section className="card" aria-labelledby="frame-title">
         <h2 id="frame-title" className="card-title">
           {model.frame.minutes} minutes, in four blocks

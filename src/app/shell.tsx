@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { NavCounts, PageHref } from "@/data/routes";
 import { Icon, type IconName } from "./icons";
 import { NavControls } from "./nav-controls";
+import { ThemeToggle } from "./theme-toggle";
 
 export type { NavCounts, PageHref };
 
@@ -43,6 +44,8 @@ const SECTIONS = [
     pages: [
       { href: "/board", label: "Capacity & ranking" },
       { href: "/decisions", label: "Review & decide" },
+      { href: "/addons", label: "Early warning & reliability" },
+      { href: "/levers", label: "Commercial levers" },
       { href: "/huddle", label: "Weekly huddle" },
       { href: "/ask", label: "Ask the board" },
     ],
@@ -96,7 +99,10 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
       </a>
       <p className="banner" role="note">
         <span className="data-dot" aria-hidden="true" />
-        {banner}
+        <span className="banner-long">{banner}</span>
+        <span className="banner-short" aria-hidden="true">
+          Synthetic demo data, not Chin Hin&apos;s
+        </span>
       </p>
       <div className="frame">
       <aside className="sidebar" id="sidebar" aria-label="Main">
@@ -172,6 +178,7 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
             <span className="data-dot" aria-hidden="true" />
             <span className="data-chip-text">Synthetic demo dataset</span>
           </a>
+          <ThemeToggle />
         </header>
         <main id="content" className="content" tabIndex={-1}>
           {hero ?? (

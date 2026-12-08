@@ -8,18 +8,26 @@ import { extractWithRules } from "@/capture/rules";
 import { looksLikeWhatsAppExport, MAX_EXPORT_CHARS, parseWhatsAppExport } from "@/capture/whatsapp";
 import type { InboxMessage } from "@/capture/types";
 import { AskError, canTake } from "@/core/ask";
-import { formatDayShort } from "@/core/dates";
+import { addDays, formatDayShort } from "@/core/dates";
 import { weekOfDate, weekStart } from "@/core/weeks";
 import { Figures } from "./board";
 import { messageView, type MessageView } from "./inbox";
 import { toPricedRequests, toWeekCapacities } from "./scenario";
 import type { SyntheticScenario } from "./schema";
 import type { KnownParty } from "@/capture/matching";
+import { CAPTURE_REFUSAL_TEXT, checkLine, readLines } from "./captured";
 
 export const TRY_MAX_CHARS = MAX_EXPORT_CHARS;
 
+/** A needed-by day for the example message: the Tuesday of the week after the as-of date, e.g. "Tue 15 Dec". */
+function exampleDay(s: SyntheticScenario): string {
+  const start = s.asOf ? weekStart(weekOfDate(s.asOf)) : weekStart(s.capacity[0]!.week);
+  return formatDayShort(addDays(start, DAYS_TO_NEXT_TUESDAY));
+}
+const DAYS_TO_NEXT_TUESDAY = 8;
+
 /** The instant the demo's messages arrive: slide 9's "Updated 9:42 AM" on the scenario's as-of date. */
-export const demoReceivedAt = (s: SyntheticScenario): string => `${s.asOf ?? "2026-10-12"}${DEMO_RECEIVED_UTC_TIME}`;
+export const demoReceivedAt = (s: SyntheticScenario): string => `${s.asOf ?? weekStart(s.capacity[0]!.week)}${DEMO_RECEIVED_UTC_TIME}`;
 /** When the demo's messages arrive: slide 9's "Updated 9:42 AM", in UTC (Malaysia is UTC+8). */
 const DEMO_RECEIVED_UTC_TIME = "T01:42:00Z";
 
@@ -31,9 +39,20 @@ export interface TraceStep {
   lines: string[];
 }
 
+/** One read line and whether a person can add it to the board (L14). The server re-checks on submit. */
+export interface AddLine {
+  index: number;
+  label: string;
+  ready: boolean;
+  /** Why not, in words; or what will be added. */
+  why: string;
+}
+
 export interface TryResult {
   message: MessageView;
   trace: TraceStep[];
+  /** The message text and channel the add form re-sends (the server re-reads it); null for a photo, which only the model can read. */
+  add: { text: string; channel: "whatsapp" | "excel"; lines: AddLine[] } | null;
 }
 
 export interface PhotoOption {
@@ -59,6 +78,8 @@ export interface TryModel {
   /** Why a photo was or was not read, in words. */
   photoNote: string | null;
   error: string | null;
+  /** Why the last add to the board was refused, in words. */
+  addError: string | null;
   notes: string[];
   results: TryResult[];
   readerName: string;
@@ -75,6 +96,8 @@ export interface TryParams {
   chat?: string;
   reader?: string;
   photo?: string;
+  /** Why the last "Add to the board" was refused (a refusal code from the server action). */
+  addError?: string;
 }
 
 /** What the page works out before building the model: which reader ran, and any photo that was read. */
@@ -180,14 +203,15 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
   const base = {
     title: "Try it: one message becomes a priced decision",
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, or read a photo of a paper delivery order. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. Nothing is saved, added to the board or sent.",
+    intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, or read a photo of a paper delivery order. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. A confirmed order (one with a PO or call-off reference) can then be added to the board by a named person; nothing is sent.",
     samples: sampleOptions,
     readerName,
     readerChoice: (params.reader === "model" ? "model" : "rules") as "rules" | "model",
     modelNote: ctx.modelNote ?? "",
     photos: ctx.photos ?? [],
     photoNote: ctx.photoNote ?? null,
-    example: { text: fig.text("Boss, Project A site need 1,500 m3 AAC 100mm by Tue 20 Oct. Can confirm ya"), maxChars: TRY_MAX_CHARS },
+    example: { text: fig.text(`Boss, Project A site need 1,500 m3 AAC 100mm by ${exampleDay(s)}. Can confirm ya`), maxChars: TRY_MAX_CHARS },
+    addError: params.addError === "full" ? "This browser's demo storage is full. Clear your demo decisions in Settings, then try again." : params.addError && params.addError in CAPTURE_REFUSAL_TEXT ? CAPTURE_REFUSAL_TEXT[params.addError as keyof typeof CAPTURE_REFUSAL_TEXT] : null,
     note: "Whichever reader is used, a value is Confirmed only when its words are really in the message, the calculator does the maths, and a person decides everything that matters. A photo can never be better than Inferred.",
   };
   const resolved = resolveMessages(s, samples, params, csvText, chatText);
@@ -208,9 +232,25 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
       matchingStep(pm.lines, names, fig),
       plannerStep(pm.lines, s, fig),
       { id: "writer", agent: "4 Writer", tool: "Template (words only)", lines: draft ? [fig.text(draft)] : ["Nothing is unsure, so there is nothing to ask the project planner."] },
-      { id: "checkpoint", agent: "Checkpoint", tool: "A person", lines: ["Nothing is added to the board, sent or recorded until a named person approves it."] },
+      { id: "checkpoint", agent: "Checkpoint", tool: "A person", lines: ["Nothing is added to the board, sent or recorded until a named person approves it. A confirmed line can be added below, signed with your name."] },
     ] as TraceStep[]).map((t) => ({ ...t, agent: fig.text(t.agent) })); // the agents are numbered in the deck; the numbers are labels, not figures
-    return { message: view, trace };
+    const m = pm.message;
+    let add: TryResult["add"] = null;
+    if (m.channel !== "photo") {
+      const reread = readLines({ ...m, id: "captured", receivedAt: demoReceivedAt(s) }, known);
+      add = {
+        text: m.text,
+        channel: m.channel === "excel" ? "excel" : "whatsapp",
+        lines: reread.map((l, index) => {
+          const out = checkLine(s, l, demoReceivedAt(s).slice(0, 10));
+          const label = `Line ${fig.n(index + 1)}`;
+          if (!out.ok) return { index, label, ready: false, why: CAPTURE_REFUSAL_TEXT[out.error] };
+          const who = names.get(out.request.partyId) ?? out.request.partyId;
+          return { index, label, ready: true, why: `${who}: ${fig.m3(out.request.volumeM3)} in ${fig.week(out.request.week)}, ${fig.text(out.request.reference)}. Adds it to the board as a confirmed request.` };
+        }),
+      };
+    }
+    return { message: view, trace, add };
   });
   return { ...base, form, csvSample: params.csv === "sample", chatSample: params.chat === "sample", error: null, notes, results, allowedFigures: fig.all() };
 }

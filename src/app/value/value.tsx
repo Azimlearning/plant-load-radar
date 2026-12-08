@@ -2,6 +2,8 @@
 // It performs no arithmetic and formats no numbers; every figure is a string from src/data/value.ts, which records
 // them (see value.test.tsx, the "every figure comes from the model" check).
 
+import { Bars } from "../charts";
+import { Intro } from "../intro";
 import { Shell, type NavCounts } from "../shell";
 import type { LineView, ValueModel } from "@/data/value";
 
@@ -43,7 +45,7 @@ function Line({ line }: { line: LineView }) {
 export function Value({ model, counts }: { model: ValueModel; counts?: NavCounts }) {
   return (
     <Shell counts={counts} current="/value" banner={model.banner} title={model.title} lede={<>
-        <p>{model.intro}</p>
+        <Intro text={model.intro} />
         <p className="scroll-hint">{model.scrollHint}</p>
       </>}>
 
@@ -66,6 +68,7 @@ export function Value({ model, counts }: { model: ValueModel; counts?: NavCounts
           </div>
         </div>
         <p className="muted">{model.total.note}</p>
+        <Bars label="Each cost a year, low to high" data={model.chart} />
       </section>
 
       {model.lines.map((l) => (

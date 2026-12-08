@@ -1,14 +1,18 @@
 // "Try it": paste a message and watch it become order lines, with the four-step trace. A synchronous server component;
-// the form is a plain GET, so there is no client code and nothing is stored.
+// the read form is a plain GET; "Add to the board" posts to a server action that re-reads the text (L14).
 
+import { Intro } from "../../intro";
+import { NameInput } from "../../name-input";
+import { MAX_NAME } from "@/ledger/decide";
 import Link from "next/link";
 import type { TryModel } from "@/data/try";
 import { Shell, type NavCounts } from "../../shell";
 import { Message } from "../inbox";
+import { addToBoard } from "./actions";
 
 export function TryIt({ model, counts }: { model: TryModel; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/inbox/try" banner={model.banner} title={model.title} kicker="Scheduler" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/inbox/try" banner={model.banner} title={model.title} kicker="Scheduler" lede={<Intro text={model.intro} />}>
       <section className="card" aria-labelledby="try-form">
         <h2 id="try-form" className="card-title">
           A message arrives
@@ -85,6 +89,11 @@ export function TryIt({ model, counts }: { model: TryModel; counts?: NavCounts }
           {model.error}
         </p>
       ) : null}
+      {model.addError ? (
+        <p className="error" role="alert">
+          {model.addError}
+        </p>
+      ) : null}
       {model.notes.map((n) => (
         <p key={n} className="flag">
           {n}
@@ -112,6 +121,30 @@ export function TryIt({ model, counts }: { model: TryModel; counts?: NavCounts }
               ))}
             </ol>
           </section>
+          {r.add && r.add.lines.length > 0 ? (
+            <section className="card" aria-label={`Add ${r.message.key} to the board`}>
+              <h2 className="card-title">Add to the board</h2>
+              <ul className="reasons">
+                {r.add.lines.map((l) => (
+                  <li key={l.index}>
+                    <strong>{l.label}:</strong> {l.why}
+                    {l.ready ? (
+                      <form action={addToBoard} className="form inline-form">
+                        <input type="hidden" name="text" value={r.add!.text} />
+                        <input type="hidden" name="channel" value={r.add!.channel} />
+                        <input type="hidden" name="line" value={l.index} />
+                        <label>
+                          Your name
+                          <NameInput name="name" maxLength={MAX_NAME} />
+                        </label>
+                        <button type="submit">Add to the board</button>
+                      </form>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       ))}
 

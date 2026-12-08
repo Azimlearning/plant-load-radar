@@ -42,8 +42,13 @@ describe("the inbox is honest about what it is", () => {
     expect(visibleText(markup)).toMatch(/not Chin Hin data/);
     expect(visibleText(markup)).toMatch(/rules-based reader, not an AI model/);
   });
-  it("has no form, input or button: nothing can be sent or saved from here", () => {
-    expect(markup).not.toMatch(/<form|<input|<textarea|<button/);
+  it("its only forms complete a line that needs a person and add it to the board (D-34); nothing is sent", () => {
+    const forms = markup.match(/<form/g) ?? [];
+    const needing = model.messages.flatMap((m) => m.lines).filter((l) => l.fix).length;
+    expect(needing).toBeGreaterThan(0);
+    expect(forms.length).toBe(needing);
+    expect(markup).not.toMatch(/<textarea/);
+    expect((markup.match(/<button[^>]*>[^<]*<\/button>/g) ?? []).every((b) => b.includes("Add to the board"))).toBe(true);
   });
   it("every message is shown in full, including the slide-8 message, with its source words highlighted", () => {
     const quotes = [...markup.matchAll(/<blockquote[^>]*>(.*?)<\/blockquote>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ""));

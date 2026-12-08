@@ -1,6 +1,7 @@
 // The ledger page. A synchronous, hook-free component that lays out a finished LedgerModel. Read-only: there is no
 // form, button or action here, so nothing on this page can change a row.
 
+import { Intro } from "../intro";
 import { Icon } from "../icons";
 import type { Line } from "@/data/board";
 import type { LedgerModel } from "@/data/decisions";
@@ -27,7 +28,7 @@ function Row({ line }: { line: Line }) {
 export function Ledger({ model, resetAction, counts }: { model: LedgerModel; resetAction?: () => void | Promise<void>; counts?: NavCounts }) {
   return (
     <Shell counts={counts} current="/ledger" banner={model.banner} title={model.title} lede={<>
-        <p>{model.intro}</p>
+        <Intro text={model.intro} />
       </>}>
 
       {model.summary ? (

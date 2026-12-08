@@ -29,6 +29,8 @@ const pages = [
   ["/value", ["What today's arrangement costs", "RM145,205 per day"]],
   ["/pilot", ["Pilot scorecard", "Measured in month 1", "The ringgit-at-stake rule", "access, not budget"]],
   ["/sources", ["Sources and assumptions", "Every data file the app can load", "References cited in the pitch"]],
+  ["/addons", ["Demand early warning", "Customer reliability profile", "not a forecasting model"]],
+  ["/levers", ["Spare capacity to sell", "Price of patience", "Margin after payment terms"]],
 ];
 
 let failed = 0;

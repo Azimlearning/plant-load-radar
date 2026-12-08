@@ -7,6 +7,8 @@ import { weekBalances } from "@/core/planner";
 import { weekStart } from "@/core/weeks";
 import { MAX_QUESTION_CHARS, parseQuestion, type ParsedQuestion } from "@/capture/question";
 import { Figures } from "./board";
+import { CAPTURE_REFUSAL_TEXT, isCaptureRefusal } from "./captured";
+import { pctOf, type SegmentDatum } from "./chart";
 import { toPricedRequests, toWeekCapacities } from "./scenario";
 import type { SyntheticScenario } from "./schema";
 
@@ -20,6 +22,8 @@ export interface AskModel {
   /** A plain message when the question could not be answered (bad input). */
   error: string | null;
   answer: { tone: "yes" | "maybe" | "no"; headline: string; detail: string[] } | null;
+  /** The asked week as one bar: already requested, this request, still free (ADR D-34). */
+  chart: SegmentDatum[];
   /** What was typed in plain words, so the box shows it again. */
   question: string;
   /** An example question for the box, and how long a question may be. */
@@ -27,6 +31,10 @@ export interface AskModel {
   /** A draft reply for the sales executive, from the calculator's answer. Words only: a person sends it. */
   reply: string | null;
   note: string;
+  /** "Book it" (ADR D-34): shown when the answer names a week with room. The server re-checks every field. */
+  booking: { week: string; weekLabel: string; volume: string; parties: { value: string; label: string }[]; keep: string } | null;
+  /** Why the last booking was refused, in words. */
+  bookError: string | null;
   allowedFigures: string[];
 }
 
@@ -43,7 +51,30 @@ export interface QuestionReading {
   note?: string;
 }
 
-export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string }, reading: QuestionReading = {}): AskModel {
+/** Ask the board, plus "Book it" for an answer with room, and the reason a booking was refused. */
+export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string; bookError?: string }, reading: QuestionReading = {}): AskModel {
+  const m = answer(s, params, reading);
+  const bookError = isCaptureRefusal(params.bookError) ? CAPTURE_REFUSAL_TEXT[params.bookError] : null;
+  if (!m.answer || m.form.week === "" || m.form.volume === "") return { ...m, booking: null, bookError, chart: [] };
+  const a = canTake(toWeekCapacities(s), toPricedRequests(s), m.form.week, Number(m.form.volume));
+  const fig = new Figures();
+  const whole = Math.max(a.freeM3, a.requestedM3 + a.volumeM3);
+  const chart: SegmentDatum[] = [
+    { name: "Already requested", pct: pctOf(a.requestedM3, whole), tone: "s1", value: fig.m3(a.requestedM3) },
+    { name: "This request", pct: pctOf(a.volumeM3, whole), tone: "s2", value: fig.m3(a.volumeM3) },
+    { name: "Still free", pct: pctOf(Math.max(0, a.freeM3 - a.requestedM3 - a.volumeM3), whole), tone: "muted", value: fig.m3(Math.max(0, a.freeM3 - a.requestedM3 - a.volumeM3)) },
+    { name: "Past free capacity", pct: 0, tone: "short", value: fig.m3(Math.max(0, a.requestedM3 + a.volumeM3 - a.freeM3)) },
+  ];
+  const merged = (extra: string[]) => [...new Set([...m.allowedFigures, ...extra])].sort();
+  const week = a.verdict === "fits" ? a.week : a.nextWeek;
+  if (!week) return { ...m, booking: null, bookError, chart, allowedFigures: merged(fig.all()) };
+  const keep = new URLSearchParams(params.q ? { q: params.q } : { week: m.form.week, volume: m.form.volume }).toString();
+  const parties = [...s.customers.map((c) => ({ value: c.customerId, label: c.name })), ...s.projects.map((p) => ({ value: p.projectId, label: p.name }))];
+  const booking = { week, weekLabel: fig.week(week), volume: fig.text(m.form.volume), parties, keep };
+  return { ...m, booking, bookError, chart, allowedFigures: merged(fig.all()) };
+}
+
+function answer(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string }, reading: QuestionReading): Omit<AskModel, "booking" | "bookError" | "chart"> {
   const fig = new Figures();
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
@@ -52,7 +83,7 @@ export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?:
   const base = {
     title: "Ask the board",
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Ask one kind of question: can we take a volume in a given week? Type it in your own words or use the form. A rules reader finds the volume and the week; the calculator works out the answer from the board's own numbers. It is not a chatbot and it does not guess.",
+    intro: "Can we take this volume in this week? Ask in your own words or use the form; the calculator answers. It is not a chatbot and it does not guess.",
     weekOptions,
     note: "A yes here is about capacity only. It does not price the request or decide between requests; where the answer depends on the rule, it says so.",
   };

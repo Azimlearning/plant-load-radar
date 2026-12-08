@@ -28,6 +28,47 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-08 — L17 one booking path, fix in place, charts everywhere, fewer words (D-34)
+- **Reported:** "yes build 1 and 2, also apply relevant and helpful visualisations to all. and the dashbaord too make it more chart based. apply all relevant and helpful chart everywhere and make everything less wordy".
+- **Changed:** "Book it" on Ask the board and "Complete and add to the board" on inbox lines that need a person, both through one server action (`src/app/book-actions.ts`) and one checked path (`checkBooking` / `place` in `src/data/captured.ts`; party, week or date, volume, reference and name all re-validated; storage-full refusal). New dependency-free chart kit (`src/data/chart.ts`, `src/app/charts.tsx`: columns, bars with ranges, segmented bar, legend). Charts added: overview (demand by week with free-capacity line, queue as bars, spare-capacity panel), requests (volume by status), inbox (lines by state), Ask (the asked week split), addons (warning columns, walk-chance ranges), levers (sellable by week, margin eaten ranges), value (each cost low to high), pilot (ringgit left waiting by policy, the rule in the accent), finance (ringgit at stake by month, by side). Detail tables folded under "Show as a table"; method paragraphs under "How this is worked out"; intros trimmed. Two new e2e tests (Book it; Complete and add).
+- **Decided:** ADR D-34.
+- **Deviations:** the overview skyline is replaced by the demand columns; levers and addons tables are folded, not removed; the inbox honesty test now allows its one form (complete a line), which sends nothing.
+- **Diagnosed:** phone pages with column charts scrolled sideways by 325px. The screen-reader text inside each column is absolutely positioned and its containing block was outside the scroll box, so it escaped the clip. Fixed with `position: relative` on `.chart-scroll`. Also a range bar on `/value` used the high end as its width; it now uses high minus low, as the other ranges do.
+- **Verified:** `npm test` 647/647; typecheck, lint, `check:literals` clean; `npm run e2e:run` after `npm run build` 118/118 (both themes, desktop and phone, axe); `BASE_URL=http://localhost:3111 npm run smoke` all passed. Viewed overview, pilot and finance in light at desktop.
+- **Known issues / next steps:** usability review #1 and #3 still open; the "I am…" role switch was not built. Light aqua series sits below 3:1 against white, relieved by legends and tables. Not committed.
+
+### 2026-12-08 — L16 commercial levers: spare capacity to sell, price of patience, margin after payment terms (D-33)
+- **Reported:** "the func must be low hanging fruit and benefits the company"; "Yes, build them" (#1, #2, #3 of the shortlist).
+- **Changed:** new `src/core/levers.ts` (+6 tests): `sellableWeeks`, `patienceOffer`, `termsCostRM`. New `src/data/levers.ts` view-model; `knownDemand` and `stagesOf` exported from `addons.ts` for reuse. New page `/levers` ("Commercial levers", under Allocation) with honesty and story tests; routes, nav, layout/axe e2e and smoke entries. Light theme `--success` darkened to `#0a6640`: a green badge inside a highlighted row failed contrast in light mode.
+- **Decided:** ADR D-33 (shown only; no offer to internal projects; payment terms do not re-rank).
+- **Deviations:** none from the execution doc.
+- **Verified:** `npm test` 643/643; lint, typecheck, `check:literals` clean; `npm run e2e` 116/116 (both themes, desktop and phone, axe); `npm run smoke` all passed including `/levers`. Viewed at 1440 in light.
+- **Known issues / next steps:** all inputs synthetic or a wide public range (cost of capital 6–15%, sources disagree). Not committed.
+
+### 2026-12-08 — L15 usability fixes #2, #4, #5, #6, #7
+- **Reported:** "Yes, do them" (the five small fixes from `refdocs/guides/usability-review.md`).
+- **Changed:** `shell.tsx`: Early warning & reliability moved to Allocation; short banner span for phones. `overview.ts` + `page.tsx`: a "N weeks are heading short" attention item linking `/addons` (from `AddonsModel.warningWeeks`). `addons.ts`: weeks in another year read "Week 1 (2027)". New `name-input.tsx` (remembered name, still required) used on Decisions, Try it and Call-offs; call-offs and try it now share `MAX_NAME` from `ledger/decide`. New `intro.tsx`: first sentence, rest under "How this works", on 14 pages; Decisions' repeated line folded into its intro. CSS for the fold and the phone top bar. Tests: `intro.test.tsx`, `data/overview.test.ts`, a year-label case in `addons.test.tsx`.
+- **Deviations:** see the execution doc (#6 kept to the add-ons and the Overview queue).
+- **Verified:** `npm test` 632/632; typecheck and lint clean; `check:literals` clean; `npm run e2e` 112/112 (both themes, desktop and phone, axe); `npm run smoke` all passed. Checked by eye at 375 px (light): one-line banner, dot chip, folded intro, "Week 1 (2027)".
+- **Known issues / next steps:** review items #1 (navigation/search), #3 (repeated week story), #8 (uppercase labels), #9 (glossary) open. Not committed.
+
+### 2026-12-08 — L15 light mode (D-32) and a usability review
+- **Reported:** "analyse the usability of the system and how we can improve. also i want a light mode".
+- **Changed:** `globals.css`: every remaining literal colour became a token (heading, field, sidebar, banner, top bar, alarm wash, hover, bar fills), and a `:root[data-theme="light"]` block sets the light values; white text on red stays literal. New `theme-toggle.tsx` (sun/moon button in the top bar), `sun`/`moon` icons, a pre-paint inline script in `layout.tsx`. `e2e/layout.spec.ts` runs the whole axe sweep in both themes and tests the toggle and that the choice survives a reload. New `refdocs/guides/usability-review.md` (9 open findings, ranked, with fixes).
+- **Decided:** ADR D-32: light is an option; dark stays the default.
+- **Deviations:** none from the execution doc.
+- **Verified:** typecheck, lint clean; `npm run build` ok; `npm run e2e:run -- e2e/layout.spec.ts` 98/98 (both themes, desktop and phone, axe including contrast); `npm test` 627/627; `npm run check:literals` clean (after replacing a fractional moon-icon coordinate it flagged); `npm run e2e:run` 112/112; `npm run smoke` all passed. Screens checked by eye in light at 1440 (overview, decisions, requests, try it).
+- **Known issues / next steps:** usability fixes wait for the user's pick. Not committed.
+
+### 2026-12-08 — L14 live capture to the board, early warning and reliability add-ons, feature inventory
+- **Reported:** "nothing should be hard coded. everything should be live and working, not just mock up. list down all functionalities and its backend completion"; "include the beyond the brief functionalities into the system".
+- **Diagnosed:** every page already computes from data through the calculator and `check:literals` was clean. The real gaps: "try it" read a message but could never put the order on the board; the slide-5 add-ons did not exist; try-it's example message and fallback dates were stuck in October (before the D-28 date move).
+- **Changed:** capture: `src/data/captured.ts` (+tests), `CapturedRequestSchema`, `capturedStore`, `loadScenario` applies captured lines, `resetDemo` clears them, server action `src/app/inbox/try/actions.ts`, "Add to the board" form per read line in `tryit.tsx`, a confirmation on `/requests`. Add-ons: `src/core/earlywarning.ts`, `src/core/reliability.ts` (+11 tests), `src/data/addons.ts`, page `/addons` (+honesty test), nav item, two synthetic files with manifest rows. Try-it dates derive from the scenario. New `e2e/capture.spec.ts`; `/addons` added to the layout/axe sweep and the smoke script. New `refdocs/guides/feature-inventory.md` (21 features, backend state). After review in the running app: the `/addons` intro said "Forecasts are shown"; now "Expected demand is shown" (it is not a forecast, D-31). Added `.claude/launch.json` (`next start` on 3111).
+- **Decided:** ADR D-31.
+- **Deviations:** see the execution doc: the stored reference keeps its "PO " prefix; the early-warning story picks the first short week that has programme evidence; the e2e "refused" case uses msg-05, which has no date, so the date refusal shows first.
+- **Verified:** `npm test` 627/627; `npm run lint` clean; `npm run typecheck` clean; `npm run check:literals` clean; `npm run e2e` 64/64 (build, desktop, phone, axe, replay, capture); `npm run smoke` against `next start` all passed, including `/addons`.
+- **Known issues / next steps:** still not live, by design or needing the user: the model reader and writer (need `ANTHROPIC_API_KEY`), real WhatsApp/Teams/Kingdee connectors (constraint 7), the outbox (simulated), redeploy (needs the go-ahead). Not committed.
+
 ### 2026-12-07 — D-30 control-room dark theme (concept A), end-to-end restyle
 - **Changed:** `globals.css` rewritten dark (Arial, solid fills, no glow); `overview.tsx` hero → alarm panel + capacity gauge, load strip panel, load skyline; `load-strip.tsx` adds `LoadSkyline`; `load.ts` adds `askPct`/`freePct` and `gaugeOf`; `overview.ts` hero carries `gauge`. Three concept mockups in `design-concepts/` (HTML + PNG).
 - **Decided:** ADR D-30.

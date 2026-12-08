@@ -23,14 +23,20 @@ const ROUTES = [
   "/value",
   "/pilot",
   "/sources",
+  "/addons",
+  "/levers",
+  "/inbox/try?sample=msg-04",
   "/requests",
   "/scenarios",
   "/settings",
   "/about",
 ];
 
+// Both themes (ADR D-32): dark is the default; light is set in storage before the page loads, as the toggle would.
+for (const theme of ["dark", "light"] as const)
 for (const route of ROUTES) {
-  test(`${route}: loads clean, fits the screen, and passes axe`, async ({ page }) => {
+  test(`${route}${theme === "light" ? " (light)" : ""}: loads clean, fits the screen, and passes axe`, async ({ page }) => {
+    if (theme === "light") await page.addInitScript(() => localStorage.setItem("plr.theme", "light"));
     const problems: string[] = [];
     page.on("console", (m) => {
       if (m.type() === "error") problems.push(`console: ${m.text()}`);
@@ -42,6 +48,7 @@ for (const route of ROUTES) {
 
     await page.goto(route);
     await expect(page.locator("main, [role=main]").first()).toBeVisible();
+    if (theme === "light") expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(0);
@@ -52,6 +59,17 @@ for (const route of ROUTES) {
     expect(problems).toEqual([]);
   });
 }
+
+test("the theme button switches to light and back, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Light mode" });
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Light mode" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+});
 
 test("keyboard only: the first Tab stop is the skip link, and it lands in the page content", async ({ page }) => {
   await page.goto("/board");

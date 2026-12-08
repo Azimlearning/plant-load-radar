@@ -7,6 +7,8 @@ import { externalValueRM, dailyDelayRateRM } from "@/core/costs";
 import { Figures } from "./board";
 import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
 
+import { pctOf, type ColumnDatum } from "./chart";
+
 export interface FinanceRow {
   id: string;
   decidedOn: string;
@@ -88,6 +90,8 @@ export interface FinanceModel {
   intro: string;
   months: { value: string; label: string; selected: boolean }[];
   tiles: { id: string; label: string; value: string; note: string }[];
+  /** Ringgit at stake per month, split by the side served first (ADR D-34). */
+  chart: ColumnDatum[];
   rows: { decidedOn: string; week: string; served: string; side: string; servedValue: string; pushed: string; pushedValue: string; approvedBy: string; source: string }[];
   flag: { tone: "ok" | "watch"; text: string };
   exportHref: string;
@@ -113,10 +117,30 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
       ? { tone: "watch", text: `The ${run.side === "internal" ? "internal" : "outside"} side was served first ${fig.n(run.length)} decisions running. That is what the rule does when ${run.side === "internal" ? "a handover is at risk" : "projects have float"}; check that the project dates behind it are current.` }
       : { tone: "ok", text: `The last ${fig.n(Math.min(all.length, WATCH_STREAK))} decisions are mixed between the internal and outside sides, so no pattern needs a second look.` };
 
+  const perMonth = monthsPresent.map((m) => {
+    const rs = all.filter((r) => r.month === m);
+    return { m, internal: sum(rs.filter((r) => r.servedSide === "internal"), (r) => r.servedRM), outside: sum(rs.filter((r) => r.servedSide === "external"), (r) => r.servedRM) };
+  });
+  const top = Math.max(1, ...perMonth.map((x) => x.internal + x.outside));
+  const chart: ColumnDatum[] = perMonth.map((x) => {
+    const label = fig.text(monthLabel(`${x.m}-01`));
+    return {
+      key: x.m,
+      label,
+      parts: [
+        { name: "Internal served first", pct: pctOf(x.internal, top), tone: "s1" },
+        { name: "Outside served first", pct: pctOf(x.outside, top), tone: "s2" },
+      ],
+      value: fig.rm(x.internal + x.outside),
+      tip: `${label}: internal ${fig.rm(x.internal)}, outside ${fig.rm(x.outside)} at stake`,
+      strong: x.m === chosen,
+    };
+  });
+
   return {
     title: "Finance: the decision ledger",
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Every decision with the ringgit on both sides, who took it and when, month by month. The earlier rows are a seeded demo history; yours appear after you decide. Finance can audit any row: the figures are the calculator's, never a person's or a model's.",
+    intro: "Every decision with the ringgit on both sides, who took it and when. Earlier rows are a seeded demo history; yours appear after you decide. The figures are the calculator's, never a person's or a model's.",
     months: [{ value: "all", label: "All months", selected: chosen === "all" }, ...monthsPresent.map((m) => ({ value: m, label: fig.text(monthLabel(`${m}-01`)), selected: chosen === m }))],
     tiles: [
       { id: "decisions", label: "Decisions", value: fig.n(rows.length), note: chosen === "all" ? "in the seeded history and yours" : fig.text(monthLabel(`${chosen}-01`)) },
@@ -124,6 +148,7 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
       { id: "at-stake", label: "Ringgit at stake, served first", value: fig.rm(sum(rows, (r) => r.servedRM)), note: "what waiting would have cost the side served; not a saving" },
       { id: "credit", label: "Credit to the plant", value: fig.rm(sum(internalFirst, (r) => r.servedRM)), note: "delay avoided for group projects, credited to the plant that served them" },
     ],
+    chart,
     rows: rows.map((r) => ({
       decidedOn: r.decidedOn,
       week: fig.week(r.week),

@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { loadHistory } from "@/data/history";
+import { loadAddons } from "@/data/addons";
 import { loadCapture } from "@/data/inbox";
+import { loadLevers } from "@/data/levers";
 import { buildOverview } from "@/data/overview";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
@@ -14,5 +16,6 @@ export default async function Home() {
   await connection();
   const scenario = await loadScenario();
   const { result } = loadCapture();
-  return <Overview counts={await loadNavCounts()} model={buildOverview(scenario, await loadRows(scenario), loadHistory(), { needsPerson: result.counts.needsPerson })} />;
+  const { sell } = loadLevers(scenario);
+  return <Overview counts={await loadNavCounts()} spare={{ summary: sell.summary, chart: sell.chart }} model={buildOverview(scenario, await loadRows(scenario), loadHistory(), { needsPerson: result.counts.needsPerson }, loadAddons(scenario).warningWeeks)} />;
 }

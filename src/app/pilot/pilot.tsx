@@ -1,12 +1,14 @@
 // The pilot scorecard: slide 11's plan, its measures with empty baselines, and slide 12's risks. A synchronous server component.
 
+import { Bars } from "../charts";
+import { Intro } from "../intro";
 import Link from "next/link";
 import type { PilotModel } from "@/data/pilot";
 import { Shell, type NavCounts } from "../shell";
 
 export function Pilot({ model, counts }: { model: PilotModel; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/pilot" banner={model.banner} title={model.title} kicker="Outcome" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/pilot" banner={model.banner} title={model.title} kicker="Outcome" lede={<Intro text={model.intro} />}>
       <section aria-labelledby="phases-title" className="stack">
         <h2 id="phases-title" className="section-title">
           A 90-day pilot on the new line
@@ -113,6 +115,7 @@ export function Pilot({ model, counts }: { model: PilotModel; counts?: NavCounts
         {model.policyCases.map((c) => (
           <section key={c.title} className="card" aria-label={c.title}>
             <h3 className="card-title">{c.title}</h3>
+            <Bars label="Ringgit left waiting, by how the plant chooses" data={c.chart} legend={[{ name: "The rule", tone: "s1" }, { name: "Other ways", tone: "muted" }]} />
             <div className="table-scroll" tabIndex={0} role="group" aria-label="Scrollable table">
               <table>
                 <thead>

@@ -3,10 +3,12 @@
 // before. A synchronous component laying out a finished OverviewModel; it formats no numbers.
 
 import Link from "next/link";
+import type { ColumnDatum } from "@/data/chart";
 import type { OverviewModel } from "@/data/overview";
 import { GettingStarted } from "./getting-started";
 import { Icon } from "./icons";
-import { FocusStrip, LoadSkyline } from "./load-strip";
+import { Bars, Columns } from "./charts";
+import { FocusStrip } from "./load-strip";
 import { Shell, type NavCounts } from "./shell";
 
 const ICON = { critical: "alert", warning: "clock", ok: "check" } as const;
@@ -87,7 +89,7 @@ function Hero({ model }: { model: OverviewModel }) {
   );
 }
 
-export function Overview({ model, counts }: { model: OverviewModel; counts?: NavCounts }) {
+export function Overview({ model, counts, spare }: { model: OverviewModel; counts?: NavCounts; spare?: { summary: string; chart: ColumnDatum[] } }) {
   return (
     <Shell current="/" counts={counts} banner={model.banner} title={model.title} hero={<Hero model={model} />}>
       <section aria-label="Headline figures" className="readout">
@@ -130,15 +132,14 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
             <div>
               <p className="label">Horizon · {model.range}</p>
               <h2 id="ov-load" className="panel-title">
-                Load skyline
+                Demand by week
               </h2>
-              <p className="panel-sub">Bars are requested volume; the white line is free capacity after confirmed orders. A bar above its line is a short week.</p>
             </div>
             <Link className="text-link" href="/board">
               Full allocation view <Icon name="arrow" size={16} />
             </Link>
           </div>
-          <LoadSkyline rows={model.load} label="Load by week" />
+          <Columns label="Requested volume by week, internal and outside, against free capacity" data={model.demand} legend={[{ name: "Internal projects", tone: "s1" }, { name: "Outside customers", tone: "s2" }, { name: "Free capacity", tone: "line" }]} />
         </section>
 
         <section className="panel panel-rail" aria-labelledby="ov-attention">
@@ -184,30 +185,14 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
           {model.ranking ? (
             <>
               <p className="panel-sub">
-                {model.ranking.free} free · {model.ranking.wanted} requested. Ranked by the ringgit lost if each request waited one more week.
+                {model.ranking.free} free · {model.ranking.wanted} requested · ranked by ringgit at stake if it waits a week
               </p>
-              <ol className="queue">
-                {[...model.ranking.served.map((l) => ({ l, serve: true })), ...model.ranking.moved.map((l) => ({ l, serve: false }))].map(({ l, serve }, i) => (
-                  <li key={l.who + l.volume} className={`q ${i === 0 ? "q-lead" : ""} ${serve ? "q-serve" : "q-move"}`}>
-                    <span className="q-rank" data-rank={i + 1} aria-hidden="true" />
-                    <span className="q-main">
-                      <span className="q-who">{l.who}</span>
-                      <span className="q-meta">
-                        {l.side === "internal" ? "Internal project" : "Outside customer"} · {l.volume}
-                        {l.to ? <> · moves to {l.to}</> : null}
-                      </span>
-                      <span className="q-why">{l.valueMeaning}</span>
-                    </span>
-                    <span className="q-rm">{l.value}</span>
-                    <span className={`q-verdict ${serve ? "v-serve" : "v-move"}`}>{i === 0 ? "Serve first" : serve ? "Serve" : "Move"}</span>
-                  </li>
-                ))}
-              </ol>
+              <Bars label="Ringgit at stake by request" data={model.queue} legend={[{ name: "Served", tone: "s1" }, { name: "Moved", tone: "muted" }]} />
               <div className="actions">
                 <Link className="button" href="/decisions">
                   Review & decide
                 </Link>
-                <span className="actions-note">A recommendation, not a decision. A named person approves it or overrides it with a reason.</span>
+                <span className="actions-note">A named person approves or overrides it.</span>
               </div>
             </>
           ) : (
@@ -261,6 +246,24 @@ export function Overview({ model, counts }: { model: OverviewModel; counts?: Nav
           )}
         </section>
       </div>
+
+      {spare ? (
+        <section className="panel" aria-labelledby="ov-spare">
+          <div className="panel-head">
+            <div>
+              <p className="label">Commercial levers</p>
+              <h2 id="ov-spare" className="panel-title">
+                Spare capacity to sell
+              </h2>
+              <p className="panel-sub">{spare.summary}</p>
+            </div>
+            <Link className="text-link" href="/levers">
+              All levers <Icon name="arrow" size={16} />
+            </Link>
+          </div>
+          <Columns label="Free capacity by week: placed, kept for programmes, sellable" data={spare.chart} legend={[{ name: "Placed by the rule", tone: "muted" }, { name: "Kept for programmes", tone: "s1" }, { name: "Sellable", tone: "s2" }]} />
+        </section>
+      ) : null}
 
       <section className="spec" aria-labelledby="ov-data">
         <div className="spec-head">

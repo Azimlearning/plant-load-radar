@@ -107,7 +107,7 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
     title: "Decisions",
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro:
-      "The rule recommends; a person decides. Approve records the recommendation, Change serves a different request first and the calculator recomputes both sides. Either way a named person is required, and the server works out the ringgit itself.",
+      "The rule recommends; a person decides. Approve records the recommendation, Change serves a different request first and the calculator recomputes both sides. Either way a named person is required, and the server works out the ringgit itself. Recording a decision adds it to the decision log with your name; nothing is sent outside this demo.",
     error,
     pending,
     emptyNote: "No week is waiting for a decision.",

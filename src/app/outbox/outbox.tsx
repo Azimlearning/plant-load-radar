@@ -1,9 +1,10 @@
 import { Shell, type NavCounts } from "../shell";
+import { Intro } from "../intro";
 import type { OutboxModel } from "@/data/outbox-view";
 
 export function Outbox({ model, counts }: { model: OutboxModel; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/outbox" banner={model.banner} title={model.title} kicker="Sales and plant manager" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/outbox" banner={model.banner} title={model.title} kicker="Sales and plant manager" lede={<Intro text={model.intro} />}>
       {model.messages.length === 0 ? (
         <section className="card">
           <p className="muted">{model.empty}</p>

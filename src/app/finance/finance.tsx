@@ -1,12 +1,14 @@
 // Finance's monthly view of the decision ledger. A synchronous server component: it lays out strings from the view-model.
 // The month filter is a plain GET form, so there is no client code.
 
+import { Columns } from "../charts";
+import { Intro } from "../intro";
 import type { FinanceModel } from "@/data/finance";
 import { Shell, type NavCounts } from "../shell";
 
 export function Finance({ model, counts }: { model: FinanceModel; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/finance" banner={model.banner} title={model.title} kicker="Group finance" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/finance" banner={model.banner} title={model.title} kicker="Group finance" lede={<Intro text={model.intro} />}>
       <section aria-label="Headline figures" className="kpis">
         {model.tiles.map((t) => (
           <div key={t.id} className={`kpi ${t.id === "credit" ? "kpi-good" : ""}`}>
@@ -20,6 +22,15 @@ export function Finance({ model, counts }: { model: FinanceModel; counts?: NavCo
       <p className={model.flag.tone === "watch" ? "flag" : "muted"} role="status">
         {model.flag.text}
       </p>
+
+      {model.chart.length > 0 ? (
+        <section className="card" aria-labelledby="month-title">
+          <h2 id="month-title" className="card-title">
+            Ringgit at stake by month
+          </h2>
+          <Columns label="Ringgit at stake by month, by the side served first" data={model.chart} legend={[{ name: "Internal served first", tone: "s1" }, { name: "Outside served first", tone: "s2" }]} />
+        </section>
+      ) : null}
 
       <section className="card" aria-labelledby="rows-title">
         <h2 id="rows-title" className="card-title">

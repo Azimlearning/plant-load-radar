@@ -2,7 +2,7 @@
 // server code (src/ledger/nav-session.ts) can build the counts without importing from src/app (L8 review). The
 // navigation in src/app/shell.tsx is typed against this list, so the two cannot drift apart.
 
-export const PAGE_HREFS = ["/", "/requests", "/scenarios", "/settings", "/about", "/board", "/inbox", "/inbox/try", "/decisions", "/huddle", "/ask", "/calloffs", "/outbox", "/ledger", "/finance", "/value", "/pilot", "/sources"] as const;
+export const PAGE_HREFS = ["/", "/requests", "/scenarios", "/settings", "/about", "/board", "/inbox", "/inbox/try", "/decisions", "/huddle", "/ask", "/calloffs", "/outbox", "/ledger", "/finance", "/value", "/pilot", "/sources", "/addons", "/levers"] as const;
 
 export type PageHref = (typeof PAGE_HREFS)[number];
 

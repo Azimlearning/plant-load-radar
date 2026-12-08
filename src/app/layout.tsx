@@ -8,10 +8,16 @@ export const metadata: Metadata = {
     "Demo: who gets the plant's capacity when there isn't enough, decided by the ringgit at stake.",
 };
 
+// D-32: apply the saved theme before first paint, so a light-mode visitor never sees a dark flash. Dark is the default.
+const THEME_SCRIPT = `try{if(localStorage.getItem("plr.theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+
 // System font stack on purpose: no build-time font download, so the demo builds offline.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

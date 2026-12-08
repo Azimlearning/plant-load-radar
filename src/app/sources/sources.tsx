@@ -1,11 +1,12 @@
 // The sources and assumptions page (slide 15), built from the manifest. A synchronous server component.
 
+import { Intro } from "../intro";
 import type { SourcesModel } from "@/data/sources";
 import { Shell, type NavCounts } from "../shell";
 
 export function Sources({ model, counts }: { model: SourcesModel; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/sources" banner={model.banner} title={model.title} kicker="Appendix" lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/sources" banner={model.banner} title={model.title} kicker="Appendix" lede={<Intro text={model.intro} />}>
       <section className="kpis" aria-label="Kinds of data">
         {model.kinds.map((k) => (
           <div key={k.kind} className="kpi">

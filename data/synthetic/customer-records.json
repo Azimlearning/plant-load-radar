@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "note": "Invented order records for the customer reliability profile (ADR D-31): over the last 12 months, how many times each outside customer was offered a one-week wait and how many of those offers it declined (took the order elsewhere), plus orders placed, orders changed and average days to pay. Contractor B's record is shaped to the deck's slide 5 ('8-15% from B's record'). Contractor H is a new customer with no record, so the assumed range stands. Every party is fictional; not Chin Hin data."
+  },
+  "assumedWalkChance": {
+    "low": 0.05,
+    "high": 0.5,
+    "why": "The deck's assumed range for an outside customer with no record (slides 4, 5 and A6): illustrative, not measured."
+  },
+  "confidenceZ": {
+    "value": 1.2816,
+    "level": 0.8,
+    "why": "Normal quantile for an 80% two-sided interval: wide enough to be honest about a short record, narrow enough to be useful in a weekly call. A choice, not a finding."
+  },
+  "records": [
+    {
+      "customerId": "contractor-a",
+      "ordersPlaced": 31,
+      "ordersChanged": 4,
+      "waitOffers": 9,
+      "waitOffersDeclined": 1,
+      "avgDaysToPay": 52
+    },
+    {
+      "customerId": "contractor-b",
+      "ordersPlaced": 44,
+      "ordersChanged": 3,
+      "waitOffers": 24,
+      "waitOffersDeclined": 2,
+      "avgDaysToPay": 41
+    },
+    {
+      "customerId": "contractor-c",
+      "ordersPlaced": 18,
+      "ordersChanged": 6,
+      "waitOffers": 7,
+      "waitOffersDeclined": 3,
+      "avgDaysToPay": 75
+    },
+    {
+      "customerId": "contractor-d",
+      "ordersPlaced": 12,
+      "ordersChanged": 2,
+      "waitOffers": 3,
+      "waitOffersDeclined": 0,
+      "avgDaysToPay": 60
+    },
+    {
+      "customerId": "contractor-e",
+      "ordersPlaced": 26,
+      "ordersChanged": 5,
+      "waitOffers": 11,
+      "waitOffersDeclined": 4,
+      "avgDaysToPay": 68
+    },
+    {
+      "customerId": "contractor-f",
+      "ordersPlaced": 9,
+      "ordersChanged": 1,
+      "waitOffers": 2,
+      "waitOffersDeclined": 1,
+      "avgDaysToPay": 45
+    },
+    {
+      "customerId": "contractor-g",
+      "ordersPlaced": 15,
+      "ordersChanged": 2,
+      "waitOffers": 5,
+      "waitOffersDeclined": 0,
+      "avgDaysToPay": 38
+    },
+    {
+      "customerId": "contractor-h",
+      "ordersPlaced": 0,
+      "ordersChanged": 0,
+      "waitOffers": 0,
+      "waitOffersDeclined": 0,
+      "avgDaysToPay": 0
+    },
+    {
+      "customerId": "contractor-i",
+      "ordersPlaced": 52,
+      "ordersChanged": 7,
+      "waitOffers": 20,
+      "waitOffersDeclined": 3,
+      "avgDaysToPay": 35
+    },
+    {
+      "customerId": "contractor-j",
+      "ordersPlaced": 47,
+      "ordersChanged": 9,
+      "waitOffers": 16,
+      "waitOffersDeclined": 5,
+      "avgDaysToPay": 58
+    }
+  ]
+}

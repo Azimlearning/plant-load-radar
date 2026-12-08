@@ -20,6 +20,8 @@ const SOURCE_LABEL: Record<Source, string> = {
   derived: "Worked out",
 };
 
+import { pctOf, type BarDatum } from "./chart";
+
 export interface StepView {
   label: string;
   low: string;
@@ -48,6 +50,8 @@ export interface ValueModel {
   scrollHint: string;
   total: { low: string; base: string; high: string; note: string };
   lines: LineView[];
+  /** Each cost as a low-to-high range on one scale (ADR D-34). */
+  chart: BarDatum[];
   units: { label: string; low: string; base: string; high: string; source: string }[];
   reading: string[];
   carryingSource: string;
@@ -108,8 +112,21 @@ export function buildValue(s: SyntheticScenario, assumed: ValueInputs, carrying:
     title: "What today's arrangement costs",
     banner: "Synthetic demo data. This is a worked example with invented inputs, not a finding about Chin Hin. Every figure is illustrative.",
     intro:
-      "The brief asks for the cost of today's setup, with the working shown. Each cost below is one formula. Every step says where its number came from, and the assumed ones say what real Chin Hin data would replace them.",
+      "The cost of today's setup, with the working shown. Each cost is one formula; every step says where its number came from, and the assumed ones say what real Chin Hin data would replace them.",
     scrollHint: "Narrow screen: scroll the tables sideways to see the Low, Base and High columns.",
+    chart: (() => {
+      const ends = lines.map((l) => l.result);
+      const max = Math.max(...ends.map((b) => b.high));
+      return lines.map((l, i) => ({
+        key: l.id,
+        label: l.title,
+        fromPct: pctOf(ends[i]!.low, max),
+        pct: pctOf(ends[i]!.high, max) - pctOf(ends[i]!.low, max),
+        tone: "s1" as const,
+        value: `${fig.rm(ends[i]!.low)} to ${fig.rm(ends[i]!.high)}`,
+        tip: `${l.title}: ${fig.rm(ends[i]!.low)} to ${fig.rm(ends[i]!.high)} a year, base ${fig.rm(ends[i]!.base)}`,
+      }));
+    })(),
     total: { ...cells(total, "RM"), note: "Added together for the worked example only. The three costs are different in kind, so read them one at a time." },
     units: unitCosts(resolveInputs(s, assumed, carrying)).map((u) => ({ label: u.label, ...cells(u.band, u.unit), source: SOURCE_LABEL[u.source] })),
     lines: lines.map((l) => ({

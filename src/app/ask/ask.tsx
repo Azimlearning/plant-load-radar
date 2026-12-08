@@ -1,13 +1,18 @@
 // "Ask the board". A synchronous, hook-free component. The form is a plain GET: the page reads the question from
 // the address and answers it server-side with the calculator. No client code, no free-text understanding.
 
+import { bookRequest } from "../book-actions";
+import { Segments } from "../charts";
+import { Intro } from "../intro";
+import { NameInput } from "../name-input";
+import { MAX_NAME } from "@/ledger/decide";
 import type { AskModel } from "@/data/ask";
 import { Shell, type NavCounts } from "../shell";
 
 export function Ask({ model, counts }: { model: AskModel; counts?: NavCounts }) {
   return (
     <Shell counts={counts} current="/ask" banner={model.banner} title={model.title} kicker="Sales executive" lede={<>
-        <p>{model.intro}</p>
+        <Intro text={model.intro} />
       </>}>
 
       <section className="card" aria-labelledby="ask-words">
@@ -64,11 +69,50 @@ export function Ask({ model, counts }: { model: AskModel; counts?: NavCounts }) 
           <h2 id="answer-title" className="card-title">
             {model.answer.headline}
           </h2>
+          {model.chart.length > 0 ? <Segments label="The asked week: already requested, this request, still free" parts={model.chart} /> : null}
           <ul className="reasons">
             {model.answer.detail.map((d) => (
               <li key={d}>{d}</li>
             ))}
           </ul>
+          {model.booking ? (
+            <form className="form book" action={bookRequest} id="book">
+              <h3 className="col-title">Book it for {model.booking.weekLabel}</h3>
+              <input type="hidden" name="from" value="/ask" />
+              <input type="hidden" name="keep" value={model.booking.keep} />
+              <input type="hidden" name="week" value={model.booking.week} />
+              <input type="hidden" name="volume" value={model.booking.volume} />
+              <div className="row">
+                <label>
+                  Customer or project
+                  <select name="party" required defaultValue="">
+                    <option value="">Choose</option>
+                    {model.booking.parties.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  PO or call-off reference
+                  <input type="text" name="reference" required maxLength={40} />
+                </label>
+                <label>
+                  Your name
+                  <NameInput name="name" maxLength={MAX_NAME} />
+                </label>
+              </div>
+              <div className="actions">
+                <button type="submit">Book it</button>
+              </div>
+            </form>
+          ) : null}
+          {model.bookError ? (
+            <p className="error" role="alert">
+              {model.bookError}
+            </p>
+          ) : null}
           {model.reply ? (
             <>
               <h3 className="col-title">Draft reply for the customer</h3>

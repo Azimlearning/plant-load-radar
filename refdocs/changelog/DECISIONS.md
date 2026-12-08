@@ -353,6 +353,54 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-31 — Live capture to the board; the two "beyond the brief" add-ons as rule-based calculations, shown only (2026-12-08)
+
+**Decision:** (1) A line read in "try it" can be added to the board by a named person. The form carries only the message text, the line number and the name; the server re-reads the text with the rules reader, so no figure comes from the form. Only a firm line (it has a PO or call-off reference), with a matched party, a needed-by date and a week inside the horizon is accepted; a duplicate is refused in words. The line is stored per visitor (`capturedStore`, the same cookie/file store as call-offs) and every page then treats it as a request. (2) The deck's slide-5 add-ons are built as plain arithmetic on a new page, `/addons`. **Demand early warning**: a project programme's wall area × block thickness, spread over the stage's weeks, minus what is already firm, requested or reserved, is "expected" demand; a week warns when requests fit but requests plus expected do not. It is shown, never allocated (the rule's eligibility step). **Customer reliability profile**: the share of "wait a week" offers a customer declined, with a Wilson score interval at 80%, replaces the assumed walk-chance band where there is a record; it is shown beside the assumed band and does not change the ranking. Both read new synthetic files (`programmes.json`, `customer-records.json`) with manifest rows.
+
+**Why:** the user asked that the add-ons be part of the system and that nothing be a mock-up. The audit found that capture stopped at reading. The user chose "Rule-based, shown only".
+
+**Rejected:** a forecasting model for early warning and a learned customer score (PRD D-02 and constraint 5 stand: these are calculations, not forecasts); letting the reliability band re-rank requests (it would put an unvalidated number into the rule); trusting figures posted by the form; adding unconfirmed lines to the board.
+
+**Trade-off:** programmes and customer records are synthetic, so the warnings and bands are illustrative. A Wilson interval on a short record is wide, which is honest but less striking.
+
+---
+
+## D-32 — Light mode as an option; dark stays the default (2026-12-08)
+
+**Decision:** amends D-30. Every colour in the stylesheet is a token; a `data-theme="light"` block on `<html>` swaps them for a light palette (white panels, navy ink, the same red for action and shortage). A sun/moon button in the top bar switches theme; the choice is kept per browser in localStorage and applied by a small inline script before the first paint. Dark remains the default.
+
+**Why:** the user asked for a light mode. D-30 already noted that a dark UI on a projector in a bright room is less legible.
+
+**Rejected:** following the operating system's setting by default (the D-30 look is the agreed house style; a demo should look the same on every laptop unless the presenter chooses otherwise); a cookie read on the server (would make every page dynamic for a cosmetic choice); a second stylesheet.
+
+**Trade-off:** two palettes to keep in contrast; the axe sweep runs in both.
+
+---
+
+## D-33 — Commercial levers page: spare capacity to sell, price of patience, margin after payment terms (2026-12-08)
+
+**Decision:** a new page `/levers` under Allocation with three calculations, shown only (as D-31). (1) Sellable spare per week = free capacity − the rule's placements − build-ahead − expected programme demand, valued at the outside customers' margin band. (2) For an outside request the rule moves, a break-even "wait a week" offer = walk chance × (order margin + account value), capped by how much the rule's choice beats serving that request first, so following the rule and paying the offer still costs less. Internal projects are never offered money (no transfer pricing). (3) Each outside customer's margin after the financing cost of its payment days, at the public cost-of-capital range.
+
+**Why:** the user asked for low-effort features that benefit the company in the brief's own measures: idle capacity, margin kept, working capital.
+
+**Rejected:** letting the offer or payment terms change the ranking (would put unvalidated inputs into the rule; can be an ADR later); sending offers automatically (constraint 2); a Chin Hin discount policy (none exists; the figure is a ceiling a person may use).
+
+**Trade-off:** all inputs are synthetic or a wide public range, so every figure is illustrative; the cost-of-capital sources disagree (6–15%), shown as a band.
+
+---
+
+## D-34 — One checked booking path for Ask and the inbox; a dependency-free chart kit (2026-12-08)
+
+**Decision:** (1) "Book it" (Ask the board) and "Complete and add" (Orders inbox) post to one server action that takes the person's values (party, week or date, volume, reference, name) and re-validates them all: a known party, a whole volume within a sanity bound, a week inside the horizon and not in the past, a PO or call-off reference (only confirmed orders compete), no duplicate. Stored per visitor like L14. Unlike L14 the volume comes from the form: here a person is supplying or confirming it, which is the point of the step. (2) Charts are HTML/CSS from a small in-repo kit, with widths as percentages computed in the view-model and every printed label registered with `Figures`. Series colours: blue and aqua (dataviz validator: CVD ΔE ≥ 18 in both themes); red stays reserved for shortage.
+
+**Why:** the user asked for the two workflow fixes and charts on every page, with fewer words.
+
+**Rejected:** a chart library (bundle, theming, and numbers rendered outside the honesty test); SVG with computed coordinates in components (the hard-coded-figure check and no arithmetic in components).
+
+**Trade-off:** HTML charts are simpler than a library's (no axes ticks beyond what each chart needs); tables stay as the exact view.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

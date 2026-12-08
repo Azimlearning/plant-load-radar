@@ -409,6 +409,21 @@ export const CallOffSchema = z.object({
 });
 export type CallOff = z.output<typeof CallOffSchema>;
 
+/** An order line a named person added to the board from a read message (L14). The server re-read the message; no figure came from the form. */
+export const CapturedRequestSchema = z.object({
+  id: z.string().min(1),
+  createdAt: z.iso.datetime(),
+  week: WeekSchema,
+  side: SideSchema,
+  partyId: z.string().min(1),
+  volumeM3: z.number().int().positive(),
+  confirmedOn: IsoDateSchema,
+  addedBy: z.string().trim().min(1).max(80),
+  /** The order reference read from the message (PO or call-off number). */
+  reference: z.string().trim().min(1).max(60),
+});
+export type CapturedRequest = z.output<typeof CapturedRequestSchema>;
+
 /** A pending decision flagged for the weekly huddle by a named person. A marker only: it changes no figure and decides nothing. */
 export const HuddleFlagSchema = z.object({
   id: z.string().min(1),
@@ -560,3 +575,40 @@ export const AskQuestionsFileSchema = z.object({
 });
 
 export type AskQuestionsFile = z.output<typeof AskQuestionsFileSchema>;
+
+// ---- The deck's two add-ons (ADR D-31) --------------------------------------------------------------------
+
+/** Construction programmes for the demand early warning: arithmetic from wall areas, not a forecasting model. */
+export const ProgrammesFileSchema = z.object({
+  meta: z.object({ kind: z.literal("synthetic"), note: z.string().min(1) }),
+  programmes: z.array(
+    z.object({
+      projectId: z.string().min(1),
+      /** When the programme was received: how early it could have warned. */
+      issuedOn: IsoDateSchema,
+      stages: z.array(z.object({ stage: z.string().min(1), weeks: z.array(WeekSchema).min(1), wallAreaM2: z.number().nonnegative(), blockThicknessMm: z.number().positive() })).min(1),
+    }),
+  ),
+});
+export type ProgrammesFile = z.output<typeof ProgrammesFileSchema>;
+
+const Why = z.string().min(1);
+/** Outside customers' order records for the reliability profile. */
+export const CustomerRecordsFileSchema = z.object({
+  meta: z.object({ kind: z.literal("synthetic"), note: z.string().min(1) }),
+  assumedWalkChance: z.object({ low: z.number().min(0).max(1), high: z.number().min(0).max(1), why: Why }).refine((b) => b.low <= b.high, "low must not exceed high"),
+  confidenceZ: z.object({ value: z.number().positive(), level: z.number().gt(0).lt(1), why: Why }),
+  records: z.array(
+    z
+      .object({
+        customerId: z.string().min(1),
+        ordersPlaced: z.number().int().nonnegative(),
+        ordersChanged: z.number().int().nonnegative(),
+        waitOffers: z.number().int().nonnegative(),
+        waitOffersDeclined: z.number().int().nonnegative(),
+        avgDaysToPay: z.number().nonnegative(),
+      })
+      .refine((r) => r.waitOffersDeclined <= r.waitOffers && r.ordersChanged <= r.ordersPlaced, "declined must not exceed offers; changed must not exceed placed"),
+  ),
+});
+export type CustomerRecordsFile = z.output<typeof CustomerRecordsFileSchema>;

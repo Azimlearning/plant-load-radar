@@ -4,6 +4,8 @@
 // The Change fields appear only when Change is chosen (CSS :has(), so it works without JavaScript); the server still
 // refuses a change with no reason (ADR D-26).
 
+import { Intro } from "../intro";
+import { NameInput } from "../name-input";
 import Link from "next/link";
 import { LineItem } from "../board";
 import { FocusStrip } from "../load-strip";
@@ -105,7 +107,7 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
         <div className="row">
           <label>
             Your name (required)
-            <input type="text" name="approvedBy" required maxLength={MAX_NAME} autoComplete="name" />
+            <NameInput name="approvedBy" maxLength={MAX_NAME} />
           </label>
           <label>
             Note (needed when the reason is Other)
@@ -154,8 +156,7 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
 export function Decisions({ model, action, huddleAction, resetAction, counts }: { model: DecisionsModel; action: FormAction; huddleAction?: FormAction; resetAction?: () => void | Promise<void>; counts?: NavCounts }) {
   return (
     <Shell counts={counts} current="/decisions" banner={model.banner} title={model.title} lede={<>
-        <p>{model.intro}</p>
-        <p>The system recommends; you decide. Recording a decision adds it to the decision log with your name. Nothing is sent outside this demo.</p>
+        <Intro text={model.intro} />
       </>}>
       {model.error ? (
         <p className="error" role="alert">

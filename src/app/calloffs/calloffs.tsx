@@ -1,5 +1,8 @@
 // The call-off form and the reserved slots. A synchronous, hook-free component: it lays out strings from the view-model.
 
+import { Intro } from "../intro";
+import { NameInput } from "../name-input";
+import { MAX_NAME } from "@/ledger/decide";
 import { Shell, type NavCounts } from "../shell";
 import type { CallOffsModel } from "@/data/calloffs-view";
 
@@ -36,7 +39,7 @@ export function SlotTable({ slots }: { slots: CallOffsModel["slots"] }) {
 
 export function CallOffs({ model, action, counts }: { model: CallOffsModel; action: (formData: FormData) => void | Promise<void>; counts?: NavCounts }) {
   return (
-    <Shell counts={counts} current="/calloffs" banner={model.banner} title={model.title} lede={<p>{model.intro}</p>}>
+    <Shell counts={counts} current="/calloffs" banner={model.banner} title={model.title} lede={<Intro text={model.intro} />}>
       {model.error ? (
         <p className="error" role="alert">
           {model.error}
@@ -83,7 +86,7 @@ export function CallOffs({ model, action, counts }: { model: CallOffsModel; acti
             </label>
             <label>
               Your name (required)
-              <input type="text" name="requestedBy" required maxLength={80} autoComplete="name" />
+              <NameInput name="requestedBy" maxLength={MAX_NAME} />
             </label>
           </div>
           <p className="muted">{model.nearWeeksNote}</p>

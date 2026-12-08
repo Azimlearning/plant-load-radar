@@ -19,5 +19,5 @@ export default async function AskPage({ searchParams }: PageProps<"/ask">) {
   const text = (one(q.q) ?? "").trim();
   const provider = getProvider();
   const reading: QuestionReading = text !== "" && scenario.asOf && provider ? await readQuestion(text, scenario.asOf, provider) : {};
-  return <Ask counts={await loadNavCounts()} model={buildAsk(scenario, { week: one(q.week), volume: one(q.volume), q: one(q.q) }, reading)} />;
+  return <Ask counts={await loadNavCounts()} model={buildAsk(scenario, { week: one(q.week), volume: one(q.volume), q: one(q.q), bookError: one(q.bookError) }, reading)} />;
 }

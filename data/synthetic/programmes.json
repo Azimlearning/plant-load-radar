@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "note": "Invented construction programmes for the demand early warning (ADR D-31). Each stage says which weeks a project builds which walls, with the wall area and block thickness; block volume = area x thickness. Authored by the project to sit on the deck-story scenario: Project A's week-51 stage matches its firm orders plus the contested 1,500 m3 request; Projects G and H have stages that nobody has ordered yet. Projects B, D and E have no programme on file, as a real pilot would find. Every party is fictional; not Chin Hin data."
+  },
+  "programmes": [
+    { "projectId": "project-a", "issuedOn": "2026-11-30", "stages": [{ "stage": "Levels 9 to 12, internal walls", "weeks": ["2026-W51"], "wallAreaM2": 37600, "blockThicknessMm": 100 }] },
+    { "projectId": "project-c", "issuedOn": "2026-11-23", "stages": [{ "stage": "Block C, party walls", "weeks": ["2026-W52", "2026-W53"], "wallAreaM2": 12000, "blockThicknessMm": 150 }] },
+    { "projectId": "project-f", "issuedOn": "2026-12-01", "stages": [{ "stage": "Podium, external walls", "weeks": ["2027-W04", "2027-W05", "2027-W06"], "wallAreaM2": 40000, "blockThicknessMm": 150 }] },
+    { "projectId": "project-g", "issuedOn": "2026-12-03", "stages": [{ "stage": "Tower 1, levels 3 to 8", "weeks": ["2027-W02", "2027-W03"], "wallAreaM2": 76000, "blockThicknessMm": 100 }] },
+    { "projectId": "project-h", "issuedOn": "2026-12-02", "stages": [{ "stage": "Show units and sales gallery", "weeks": ["2027-W01"], "wallAreaM2": 17000, "blockThicknessMm": 100 }] }
+  ]
+}

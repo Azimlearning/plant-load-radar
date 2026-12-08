@@ -2,6 +2,8 @@
 // Same honesty mechanism as the board (src/data/board.ts): every number on screen goes through `Figures`.
 // Numbers that were read out of a message are registered with `fig.text` (data quoted, not computed).
 
+import { CAPTURE_REFUSAL_TEXT, isCaptureRefusal } from "./captured";
+import { pctOf, type SegmentDatum } from "./chart";
 import { Figures, type CaptureSummary } from "./board";
 import { loadJsonDataset } from "./loaders";
 import { InboxFileSchema, SyntheticScenarioSchema } from "./schema";
@@ -44,6 +46,8 @@ export interface LineView {
   relation: string | null;
   reasons: string[];
   needsPerson: boolean;
+  /** "Complete and add" (ADR D-34): what was read, prefilled for a person to confirm. Only on a line that needs one. */
+  fix: { party: string; date: string; volume: string; reference: string } | null;
 }
 export interface MessageView {
   key: string;
@@ -64,6 +68,12 @@ export interface InboxModel {
   summary: string;
   messages: MessageView[];
   capture: CaptureSummary;
+  /** Order lines split into ready and needs-a-person, as one segmented bar. */
+  lineSplit: SegmentDatum[];
+  /** Every known party, for the "Complete and add" form. */
+  parties: { value: string; label: string }[];
+  /** Why the last addition was refused, in words. */
+  bookError: string | null;
   allowedFigures: string[];
 }
 
@@ -106,6 +116,15 @@ function lineView(p: ProcessedLine, fig: Figures, names: Map<string, string>): L
     relation: p.relatesTo ? `${p.relatesTo.kind === "duplicate" ? "Repeat of" : "Confirms"} an earlier message` : null,
     reasons: p.reasons.map((r) => fig.text(r)),
     needsPerson: p.needsPerson,
+    fix:
+      p.needsPerson && p.relatesTo?.kind !== "duplicate"
+        ? {
+            party: p.party.chosen ?? "",
+            date: typeof l.neededBy.value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(l.neededBy.value) ? l.neededBy.value : "",
+            volume: typeof l.volumeM3.value === "number" ? fig.text(String(Math.round(l.volumeM3.value))) : "",
+            reference: l.reference.value ? fig.text(String(l.reference.value)) : "",
+          }
+        : null,
   };
 }
 
@@ -132,7 +151,7 @@ export function messageView(pm: ProcessedMessage, fig: Figures, names: Map<strin
 }
 
 /** Build the screen model from a processed inbox. Pure. */
-export function buildInbox(result: InboxResult, known: KnownParty[]): InboxModel {
+export function buildInbox(result: InboxResult, known: KnownParty[], bookError?: string): InboxModel {
   const fig = new Figures();
   const names = new Map(known.map((k) => [k.id, k.name] as const));
   const view = (pm: ProcessedMessage): MessageView => messageView(pm, fig, names);
@@ -144,10 +163,16 @@ export function buildInbox(result: InboxResult, known: KnownParty[]): InboxModel
     title: "Orders inbox",
     banner: "Synthetic demo data. These messages were invented for the demo; every party is fictional. This is not Chin Hin data.",
     readerNote:
-      "Read by a rules-based reader, not an AI model. It marks a value Confirmed only when the words are in the message; anything else is Inferred, Missing or Conflicting, and a person checks it. Nothing here is sent or saved.",
+      "Read by a rules-based reader, not an AI model. It marks a value Confirmed only when the words are in the message; anything else is Inferred, Missing or Conflicting, and a person checks it. A person can complete a line and add it to the board; nothing is sent.",
     summary: `${fig.n(c.messages)} messages · ${fig.n(c.lines)} order lines · ${fig.n(c.needsPerson)} need a person · ${fig.n(c.ignored)} had no order in them`,
     messages,
     capture: { needsPerson: c.needsPerson, lines: c.lines },
+    lineSplit: [
+      { name: "Needs a person", pct: pctOf(c.needsPerson, c.lines), tone: "s1" as const, value: fig.n(c.needsPerson) },
+      { name: "Ready", pct: pctOf(c.lines - c.needsPerson, c.lines), tone: "s2" as const, value: fig.n(c.lines - c.needsPerson) },
+    ],
+    parties: known.map((k) => ({ value: k.id, label: k.name })),
+    bookError: isCaptureRefusal(bookError) ? CAPTURE_REFUSAL_TEXT[bookError] : null,
     allowedFigures: fig.all(),
   };
 }
