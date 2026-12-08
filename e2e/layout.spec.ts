@@ -71,6 +71,22 @@ test("the theme button switches to light and back, and the choice survives a rel
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
 });
 
+test("first visit shows the demo path; Show all pages reveals the rest and survives a reload (D-35)", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "the sidebar is a closed drawer on phones");
+  await page.goto("/");
+  const side = page.getByRole("navigation", { name: "Sections" });
+  await expect(side.getByRole("link", { name: "Review & decide" })).toBeVisible();
+  await expect(side.getByRole("link", { name: "Commercial levers" })).toBeHidden();
+  await page.getByRole("link", { name: "Next: Capacity & ranking" }).click();
+  await expect(page).toHaveURL(/\/board$/);
+  await page.getByRole("button", { name: "Show all pages" }).click();
+  await expect(side.getByRole("link", { name: "Commercial levers" })).toBeVisible();
+  await page.reload();
+  await expect(side.getByRole("link", { name: "Commercial levers" })).toBeVisible();
+  await page.getByRole("button", { name: "Show the demo path only" }).click();
+  await expect(side.getByRole("link", { name: "Commercial levers" })).toBeHidden();
+});
+
 test("keyboard only: the first Tab stop is the skip link, and it lands in the page content", async ({ page }) => {
   await page.goto("/board");
   await page.keyboard.press("Tab");

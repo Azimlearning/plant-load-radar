@@ -4,6 +4,7 @@
 // The Change fields appear only when Change is chosen (CSS :has(), so it works without JavaScript); the server still
 // refuses a change with no reason (ADR D-26).
 
+import { Glossary } from "../glossary";
 import { Intro } from "../intro";
 import { NameInput } from "../name-input";
 import Link from "next/link";
@@ -47,6 +48,34 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
       <p className="rule-note">
         Ranked by the ringgit lost if each request waited one more week. <Link href="/board#method-title">How the ranking works</Link>
       </p>
+      {p.inputs.length > 0 ? (
+        <details className="method">
+          <summary>Could an input be gamed? How far each one would have to move</summary>
+          <div className="table-scroll wrap-cells" tabIndex={0} role="region" aria-label="How far each input would have to move to change the call">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Request</th>
+                  <th scope="col">Ringgit at stake</th>
+                  <th scope="col">To change the call</th>
+                  <th scope="col">Who states it, who checks it (proposed)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.inputs.map((i) => (
+                  <tr key={i.who}>
+                    <th scope="row">{i.who}</th>
+                    <td>{i.value}</td>
+                    <td>{i.flip}</td>
+                    <td>{i.owner}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">A small change that flips the call deserves a second look at the input behind it before approving.</p>
+        </details>
+      ) : null}
       <form className="form" action={action}>
         <input type="hidden" name="week" value={p.week} />
         <fieldset>
@@ -158,6 +187,7 @@ export function Decisions({ model, action, huddleAction, resetAction, counts }: 
     <Shell counts={counts} current="/decisions" banner={model.banner} title={model.title} lede={<>
         <Intro text={model.intro} />
       </>}>
+      <Glossary terms={["free", "stake", "float", "closeCall"]} />
       {model.error ? (
         <p className="error" role="alert">
           {model.error}

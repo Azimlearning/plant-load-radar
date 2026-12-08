@@ -1,6 +1,7 @@
 // "Beyond the brief" (deck slide 5; ADR D-31). A synchronous, hook-free component: it receives a finished AddonsModel and
 // only lays it out. It performs no arithmetic and formats no numbers (see addons.test.tsx).
 
+import { Glossary } from "../glossary";
 import { Bars, Columns, Method } from "../charts";
 import { Intro } from "../intro";
 import type { AddonsModel } from "@/data/addons";
@@ -11,6 +12,7 @@ export function Addons({ model, counts }: { model: AddonsModel; counts?: NavCoun
   const r = model.reliability;
   return (
     <Shell counts={counts} current="/addons" banner={model.banner} title={model.title} lede={<Intro text={model.intro} />}>
+      <Glossary terms={["free", "walk", "stake"]} />
       <section className="card" aria-labelledby="ew-title">
         <h2 id="ew-title" className="card-title">
           1 · Demand early warning

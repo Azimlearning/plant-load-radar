@@ -2,6 +2,7 @@
 // It performs no arithmetic and formats no numbers; every figure it prints is a string from src/data/board.ts,
 // which records them (see board.test.tsx, the "every figure comes from the model" check).
 
+import { Glossary } from "./glossary";
 import Link from "next/link";
 import { SlotTable } from "./calloffs/calloffs";
 import { Shell, type NavCounts } from "./shell";
@@ -323,7 +324,7 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
       lede={
         <>
           <p>{`${model.plant} · ${model.product} · ${model.range}`}</p>
-          <p>Where demand exceeds what the plant can still make, the rule ranks the competing requests by the ringgit at stake. Review the ranking here, then record the decision.</p>
+          <p>Where a week is short, the rule ranks requests by the ringgit at stake.</p>
         </>
       }
       actions={
@@ -343,6 +344,7 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
           </div>
         ))}
       </section>
+      <Glossary terms={["free", "stake", "float", "buildAhead", "closeCall"]} />
 
       <div className="split">
         <section className="card" aria-labelledby="chart-title">

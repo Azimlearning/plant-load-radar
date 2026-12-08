@@ -176,6 +176,8 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
         </section>
       </div>
 
+      <details className="more-detail">
+        <summary>More detail: priority queue, recent decisions, spare capacity, the dataset</summary>
       <div className="editorial editorial-flip">
         <section className="panel panel-wide" aria-labelledby="ov-ranking">
           <p className="label">{model.ranking ? `Priority queue · ${model.ranking.weekName}` : "Priority queue"}</p>
@@ -285,6 +287,7 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
           ))}
         </dl>
       </section>
+      </details>
     </Shell>
   );
 }

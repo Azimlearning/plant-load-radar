@@ -4,6 +4,7 @@ import type { NavCounts, PageHref } from "@/data/routes";
 import { Icon, type IconName } from "./icons";
 import { NavControls } from "./nav-controls";
 import { ThemeToggle } from "./theme-toggle";
+import { ViewToggle } from "./view-toggle";
 
 export type { NavCounts, PageHref };
 
@@ -80,6 +81,16 @@ const SECONDARY = [
   { href: "/about", label: "About this demo", icon: "info" },
 ] as const satisfies readonly { href: PageHref; label: string; icon: IconName }[];
 
+/** The demo path (ADR D-35): the pages a first-time viewer sees in the sidebar, and the order "Next" walks them. */
+const CORE = new Set<PageHref>(["/", "/requests", "/board", "/decisions", "/ledger"]);
+const STORY: readonly { href: PageHref; label: string }[] = [
+  { href: "/", label: "Plant overview" },
+  { href: "/board", label: "Capacity & ranking" },
+  { href: "/decisions", label: "Review & decide" },
+  { href: "/ledger", label: "Decision log" },
+];
+const extra = (core: boolean) => (core ? undefined : "");
+
 const sectionOf = (current?: PageHref): Section | undefined => (SECTIONS as readonly Section[]).find((s) => s.pages.some((p) => p.href === current));
 const ALL_PAGES: readonly NavItem[] = [...(SECTIONS as readonly Section[]).flatMap((s) => s.pages), ...SECONDARY];
 const pageOf = (current?: PageHref) => ALL_PAGES.find((p) => p.href === current);
@@ -124,17 +135,18 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
             {SECTIONS.map((s) => {
               const open = section?.href === s.href;
               const count = counts?.[s.href];
+              const corePages = s.pages.filter((p) => CORE.has(p.href)).length;
               return (
-                <li key={s.href} className={open ? "open" : undefined}>
+                <li key={s.href} className={open ? "open" : undefined} data-extra={extra(CORE.has(s.href) || open)}>
                   <Link href={s.href} className="sidenav-section" aria-current={current === s.href ? "page" : open ? "true" : undefined} title={s.hint}>
                     <Icon name={s.icon} />
                     <span className="sidenav-label">{s.label}</span>
                     {count ? <span className="nav-count" aria-label={`${count} waiting`}>{count}</span> : null}
                   </Link>
-                  {open && s.pages.length > 1 ? (
-                    <ul className="sidenav-pages">
+                  {s.pages.length > 1 ? (
+                    <ul className="sidenav-pages" data-extra={extra(corePages > 1 || (open && !CORE.has(current!)))}>
                       {s.pages.map((p) => (
-                        <li key={p.href}>
+                        <li key={p.href} data-extra={extra(CORE.has(p.href) || p.href === current)}>
                           <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>
                             <span className="sidenav-label">{p.label}</span>
                             {counts?.[p.href] ? <span className="nav-count">{counts[p.href]}</span> : null}
@@ -159,6 +171,7 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
               </li>
             ))}
           </ul>
+          <ViewToggle />
           <p className="sidenav-note">Decision support only. A named person approves every allocation.</p>
         </nav>
       </aside>
@@ -192,9 +205,24 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
             </div>
           )}
           {children}
+          <NextStep current={current} />
         </main>
       </div>
       </div>
     </div>
+  );
+}
+
+/** "Next" along the demo path, so a walk-through is one button per step. */
+function NextStep({ current }: { current?: PageHref }) {
+  const i = STORY.findIndex((p) => p.href === current);
+  const next = i >= 0 ? STORY[i + 1] : undefined;
+  if (!next) return null;
+  return (
+    <nav className="next-step" aria-label="Next step">
+      <Link className="button" href={next.href}>
+        Next: {next.label}
+      </Link>
+    </nav>
   );
 }

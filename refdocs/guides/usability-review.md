@@ -2,7 +2,7 @@
 
 > Walk-through of the running app (production build, 1440 px and phone width, dark and light). Ranked by how much each
 > issue costs a scheduler during the week-51 story. Each has a proposed fix and a size (S < 1 h, M ≈ half a day).
-> Status: #2, #4, #5, #6, #7 and #10 done (user: "Yes, do them", 2026-12-08). #1, #3, #8, #9 open.
+> Status: all done. #2, #4, #5, #6, #7, #10 in L15; #1, #3, #8, #9 in L18 (#1 as a demo path plus "Show all pages" listing every page, no page search).
 
 | # | Finding | Where | Why it hurts | Proposed fix | Size |
 |---|---|---|---|---|---|

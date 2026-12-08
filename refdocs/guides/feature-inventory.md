@@ -17,7 +17,7 @@ Legend: **Live** = computed and/or persisted for real · **Live (no write)** = c
 | 5 | Photo of a paper DO | model reader | Needs user | Needs `ANTHROPIC_API_KEY` (L1); rules cannot read pictures |
 | 6 | Call-offs & reserved slots `/calloffs` | `checkCallOff`, visitor store | Live | Writes per visitor; reservations flow into every page |
 | 7 | Capacity & ranking `/board` | `decide()`, planner, prebuild | Live | |
-| 8 | Review & decide `/decisions` | `recordDecision` (server recomputes), ledger | Live | Append-only file locally, per-browser cookie when hosted (D-19) |
+| 8 | Review & decide `/decisions` | `recordDecision` (server recomputes), ledger | Live | Append-only file locally, per-browser cookie when hosted (D-19). L18: shows how far each input would have to move to change the call (`src/core/flip.ts`, D-35) |
 | 9 | Approve and send → outbox `/outbox` | drafts, outbox store | Simulated by design | Persisted, but nothing leaves the app: no WhatsApp/Teams connection (constraints 2 and 7) |
 | 10 | Model-reworded drafts | `src/llm/writer.ts` behind a number guard | Needs user | Off without a key; templates are used |
 | 11 | Weekly huddle `/huddle` | huddle view + flags store | Live | |
@@ -31,6 +31,7 @@ Legend: **Live** = computed and/or persisted for real · **Live (no write)** = c
 | 19 | Demand early warning `/addons` | `src/core/earlywarning.ts` over `programmes.json` | **Live, L14** | Arithmetic from programmes, not a forecasting model (D-02, D-31); shown, never allocated |
 | 20 | Customer reliability profile `/addons` | `src/core/reliability.ts` over `customer-records.json` | **Live, L14** | Narrows the walk-chance range; does not change the rank (D-31) |
 | 22 | Commercial levers `/levers` | `src/core/levers.ts` over the scenario, records, programmes and the public cost-of-capital range | **Live, L16** | Spare capacity to sell, price of patience, margin after payment terms; shown only (D-33) |
+| 23 | Demo path | `CORE`/`STORY` in `shell.tsx`, `view-toggle.tsx` | **Live, L18** | Sidebar shows the four-step story by default; "Show all pages" per browser; "Next" walks the story (D-35) |
 | 21 | Hosting | Vercel, `npm run deploy` | Needs user | Redeploy needs the user's go-ahead |
 
 ## Still not live, and why

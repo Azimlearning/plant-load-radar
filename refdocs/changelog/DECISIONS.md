@@ -401,6 +401,27 @@ There is no `real` kind. Each file under `data/` has a row in `data/MANIFEST.md`
 
 ---
 
+## D-35 — A demo path by default, and a flip-point check against gamed inputs (2026-12-08)
+
+**Decision:** (1) The sidebar shows the four-step story by default; every other page is one "Show all pages" switch
+away (per browser, applied before first paint, CSS-only hiding, every address still works). A "Next" button walks the
+story. (2) Decisions shows, for each request competing in the week, how far its ringgit at stake would have to move
+before the rule changes its call. It re-runs the same rule with that one request's cost scaled and bisects for the
+flip factor (`src/core/flip.ts`). Beside it, a proposed owner for each input (project director for handover and
+float; sales for price and terms; finance checks), labelled as a proposal for the pilot to agree.
+
+**Why:** the honest review found a first-time viewer meets about 20 pages (gap 6), and that whoever controls an input
+controls the ranking (gap 4). Showing the flip point turns "can it be gamed?" into a number a finance reviewer can
+check: a small change that flips the call is the one to look at.
+
+**Rejected:** deleting pages (they are the depth judges ask about later); a role switch that reshapes every page
+(more work, and the story is the same for everyone in a first demo); an input-change audit log (no input-editing
+screen exists to log).
+
+**Trade-off:** extra pages are harder to find until the switch is used; the flip check assumes one input moves at a time.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

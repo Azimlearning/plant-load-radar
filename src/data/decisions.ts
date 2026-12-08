@@ -1,6 +1,7 @@
 // View-models for the decisions page and the ledger page. Same honesty mechanism as the board: every number goes
 // through `Figures`, and the drafts are built from strings the calculator's view-model already produced.
 
+import { flipPoints } from "@/core/flip";
 import { recommend } from "@/core/planner";
 import { CHANGE_REASONS, type Refusal } from "@/ledger/decide";
 import { receivedLocalDate } from "@/capture/normalise";
@@ -47,7 +48,24 @@ export interface PendingView {
   drafts: Drafts;
   /** Set once a person has sent this week to the huddle; the decision itself is still open. */
   flagged: { by: string; when: string } | null;
+  /** How far each request's ringgit would have to move to change the call, and who should own that input (ADR D-35). */
+  inputs: InputCheck[];
 }
+export interface InputCheck {
+  who: string;
+  side: "internal" | "external";
+  value: string;
+  flip: string;
+  owner: string;
+}
+
+/** Proposed for the pilot to agree: who states each input and who checks it. Not a Chin Hin policy. */
+const INPUT_OWNER = {
+  internal: "Project director states the handover date and float; group finance checks the late-handover clause",
+  external: "Sales states price, terms and the customer's record; finance checks the margin",
+} as const;
+const PERCENT = 100;
+
 export interface DecisionsModel {
   title: string;
   banner: string;
@@ -100,6 +118,18 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
         changeOptions: r.deferred.filter((d) => d.volumeM3 <= r.freeM3).map((d) => ({ id: d.requestId, label: `${fmt.who(d.requestId)} (${fig.m3(d.volumeM3)})` })),
         drafts: drafter(s.plant.name, view),
         flagged: flaggedView(flags.find((f) => f.week === r.week), fig),
+        inputs: flipPoints(weeks, reqs, r.week).map((p) => {
+          const e = [...r.served, ...r.deferred].find((x) => x.requestId === p.requestId)!;
+          const flip =
+            p.factor === null
+              ? p.served
+                ? "Keeps its place whatever its ringgit"
+                : "No plausible change puts it first"
+              : p.served
+                ? `Keeps its place unless its ringgit at stake were ${fig.n((1 - p.factor) * PERCENT)}% lower (under ${fig.rm(p.factor * e.valueRM)})`
+                : `Goes first only if its ringgit at stake were ${fig.dec(p.factor, 1)} times higher (over ${fig.rm(p.factor * e.valueRM)})`;
+          return { who: fmt.who(p.requestId), side: e.side, value: fig.rm(e.valueRM), flip, owner: INPUT_OWNER[e.side] };
+        }),
       };
     });
 
@@ -113,7 +143,7 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
     emptyNote: "No week is waiting for a decision.",
     draftNote:
       "These drafts are written from a template, not by a language model, and nothing is sent: this demo has no WhatsApp or email connection. A person copies a reply, approves it and sends it.",
-    approverNote: "A typed name is not a login. It is here so that every ledger row names a person who took the decision.",
+    approverNote: "A typed name, not a login: this demo has no sign-in. A pilot would use the group's own sign-in so every decision log row is a verified person.",
     allowedFigures: fig.all(),
   };
 }

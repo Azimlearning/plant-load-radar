@@ -1,5 +1,6 @@
 // The call-off form and the reserved slots. A synchronous, hook-free component: it lays out strings from the view-model.
 
+import { Glossary } from "../glossary";
 import { Intro } from "../intro";
 import { NameInput } from "../name-input";
 import { MAX_NAME } from "@/ledger/decide";
@@ -40,6 +41,7 @@ export function SlotTable({ slots }: { slots: CallOffsModel["slots"] }) {
 export function CallOffs({ model, action, counts }: { model: CallOffsModel; action: (formData: FormData) => void | Promise<void>; counts?: NavCounts }) {
   return (
     <Shell counts={counts} current="/calloffs" banner={model.banner} title={model.title} lede={<Intro text={model.intro} />}>
+      <Glossary terms={["calloff", "free"]} />
       {model.error ? (
         <p className="error" role="alert">
           {model.error}
