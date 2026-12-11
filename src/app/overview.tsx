@@ -273,7 +273,7 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
           <h2 id="ov-data" className="panel-title">
             About this data
           </h2>
-          <p className="panel-sub">Synthetic demonstration data. Every party is fictional; it is not Chin Hin operational data, and no ERP is connected.</p>
+          <p className="panel-sub">Not Chin Hin operational data, and no ERP is connected.</p>
           <Link className="button secondary small" href="/scenarios">
             Dataset & what-if
           </Link>

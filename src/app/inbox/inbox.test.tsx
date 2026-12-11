@@ -52,7 +52,7 @@ describe("the inbox is honest about what it is", () => {
   });
   it("every message is shown in full, including the slide-8 message, with its source words highlighted", () => {
     const quotes = [...markup.matchAll(/<blockquote[^>]*>(.*?)<\/blockquote>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ""));
-    expect(quotes).toContain("Boss, Project A site need 1,500 m3 AAC 100mm by Tue 15 Dec. Can confirm ya");
+    expect(quotes).toContain("Boss, Velquin site need 1,500 m3 AAC 100mm by Tue 15 Dec. Can confirm ya");
     expect(markup).toContain('<mark title="Read as: Volume">1,500 m3</mark>');
     expect(model.messages).toHaveLength(22);
   });
@@ -67,8 +67,9 @@ describe("the inbox is honest about what it is", () => {
     expect(model.messages.slice(0, firstOk).every((m) => m.needsPerson)).toBe(true);
     expect(markup).toContain("Contains instructions aimed at the reader. They were ignored.");
   });
-  it("names every sender as fictional", () => {
-    for (const m of model.messages) expect(m.sender).toContain("fictional");
+  it("says once, at the top, that the messages and parties are invented (ADR D-40)", () => {
+    expect(model.banner).toMatch(/invented for the demo; every party is fictional/);
+    for (const m of model.messages) expect(m.sender).not.toContain("fictional");
   });
   it("its count of lines to check is the count the board shows", () => {
     expect(model.capture).toEqual({ needsPerson: result.counts.needsPerson, lines: result.counts.lines });

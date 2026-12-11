@@ -3,6 +3,7 @@
 // Rule of thumb: when the text does not say, the field is `missing`; when it says two things, `conflicting`.
 
 import { findDate, findParties, findProduct, findReference, findVolume, receivedLocalDate, type Found } from "./normalise";
+import type { KnownParty } from "./matching";
 import type { ExtractedField, ExtractedLine, InboxMessage, Tier } from "./types";
 
 const field = <T>(f: Found<T | null>): ExtractedField<T> => ({ value: f.value, confidence: f.confidence, source: f.source, reason: f.reason });
@@ -15,8 +16,8 @@ export const detectFlags = (text: string): string[] => (INJECTION_RE.test(text) 
 const ENQUIRY_RE = /\?|\bwhen can\b|\bboleh ke\b|\bavailable\b/i;
 
 /** Split a message into one segment per distinct party, cutting at the separator just before the next party. */
-function segments(text: string): { start: number; end: number; party: { name: string; span: { start: number; end: number } } | null }[] {
-  const parties = findParties(text);
+function segments(text: string, names: readonly string[]): { start: number; end: number; party: { name: string; span: { start: number; end: number } } | null }[] {
+  const parties = findParties(text, names);
   const firsts: typeof parties = [];
   for (const p of parties) if (!firsts.some((q) => q.name.toLowerCase() === p.name.toLowerCase())) firsts.push(p);
   if (firsts.length <= 1) return [{ start: 0, end: text.length, party: firsts[0] ?? null }];
@@ -48,12 +49,15 @@ export function tierFor(line: Pick<ExtractedLine, "reference" | "customer" | "pr
   return { tier: "likely", reason: "no PO or call-off number yet" };
 }
 
-/** Read every order line in a message. A message with no order content returns no lines. */
-export function extractWithRules(message: InboxMessage): ExtractedLine[] {
+/** The names and short forms a reader looks for: every known party's (ADR D-40). */
+export const partyNames = (known: readonly KnownParty[]): string[] => known.flatMap((p) => [p.name, ...(p.aliases ?? [])]);
+
+/** Read every order line in a message. A message with no order content returns no lines. Parties are found by name. */
+export function extractWithRules(message: InboxMessage, known: readonly KnownParty[]): ExtractedLine[] {
   const { text } = message;
   const received = receivedLocalDate(message.receivedAt);
   const lines: ExtractedLine[] = [];
-  for (const seg of segments(text)) {
+  for (const seg of segments(text, partyNames(known))) {
     const slice = text.slice(seg.start, seg.end);
     const product = findProduct(slice, seg.start);
     const volume = findVolume(slice, seg.start);

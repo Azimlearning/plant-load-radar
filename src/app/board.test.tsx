@@ -161,10 +161,10 @@ describe("structure and accessibility", () => {
     expect((markup.match(/<h2/g) ?? []).length).toBeGreaterThanOrEqual(3);
   });
 
-  it("names every party as fictional", () => {
+  it("names every party by its invented name, without repeating that it is invented (ADR D-40)", () => {
     const names = [...markup.matchAll(/class="line-who">([^<]+)</g)].map((m) => m[1]!);
     expect(names.length).toBeGreaterThan(0);
-    expect(names.every((n) => n.includes("fictional"))).toBe(true);
+    expect(names.some((n) => /fictional|Project [A-Z]\b|Contractor [A-Z]\b/.test(n))).toBe(false);
   });
 });
 

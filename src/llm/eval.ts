@@ -68,10 +68,13 @@ export function pairLines<L>(gold: readonly GoldLine[], got: readonly L[], lineO
 }
 
 /**
- * Published per-million-token prices in US dollars (Anthropic first-party API, prompts up to 100K tokens), as listed by
- * the claude-api skill on 2026-12-01. Source: platform.claude.com pricing. Re-check before quoting a cost.
+ * Published per-million-token prices in US dollars, standard tier. Anthropic: as listed by the claude-api skill on
+ * 2026-12-01 (platform.claude.com pricing). OpenAI: developers.openai.com/api/docs/pricing, read 2026-12-11.
+ * Re-check before quoting a cost.
  */
 export const PRICES_USD_PER_MTOK: Readonly<Record<string, { input: number; output: number }>> = {
+  "gpt-4o-mini": { input: 0.15, output: 0.6 },
+  "gpt-6-luna": { input: 0.1, output: 0.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
   "claude-sonnet-5-5": { input: 2, output: 10 },
   "claude-opus-5-5": { input: 4, output: 20 },

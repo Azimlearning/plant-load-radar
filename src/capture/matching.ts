@@ -1,12 +1,14 @@
-// Matching: link a party name as written ("Site A", "Projek C", "Proj A/B") to a known party, or say why not.
+// Matching: link a party name as written ("Velquin", "velquin residences", "Velquin/Elvarra") to a known party, or say why not.
 // It never picks between two plausible parties; it returns both and marks the match `conflicting` (ADR D-16).
 
 import type { Confidence, ExtractedLine, InboxMessage } from "./types";
 
 export interface KnownParty {
   id: string;
-  /** e.g. "Project A (fictional)" */
+  /** e.g. "Velquin Residences" */
   name: string;
+  /** Short forms people write, e.g. "Velquin" (ADR D-40). */
+  aliases?: string[];
 }
 
 export interface PartyMatch {
@@ -19,21 +21,17 @@ export interface PartyMatch {
 
 export type Relation = { id: string; kind: "duplicate" | "confirms" };
 
-// Words people use for the same kind of party. Vocabulary, not data: it says what the words mean, not who anyone is.
-const KIND_WORDS: Record<string, string> = { project: "project", projek: "project", proj: "project", site: "project", contractor: "contractor", kontraktor: "contractor" };
+const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
-/** "Project A (fictional)" -> ["project a"]; "Proj A/B" -> ["project a", "project b"]. */
+/** "Velquin/Elvarra" -> ["velquin", "elvarra"]: one key per party named. */
 function keysOf(name: string): string[] {
-  const m = /^([A-Za-z]+)\s+(.+?)(?:\s*\(.*\))?$/.exec(name.trim());
-  if (!m) return [];
-  const kind = KIND_WORDS[m[1]!.toLowerCase()];
-  return kind ? m[2]!.split("/").map((p) => `${kind} ${p.trim().toLowerCase()}`) : [];
+  return name.split("/").map(norm).filter((k) => k !== "");
 }
 
 export function matchParty(raw: string | null, known: KnownParty[]): PartyMatch {
   if (!raw) return { raw, candidates: [], chosen: null, confidence: "missing", reason: "no party named" };
   const wanted = keysOf(raw);
-  const byKey = new Map(known.flatMap((p) => keysOf(p.name).map((k) => [k, p.id] as const)));
+  const byKey = new Map(known.flatMap((p) => [p.name, ...(p.aliases ?? [])].map((k) => [norm(k), p.id] as const)));
   const candidates = [...new Set(wanted.map((k) => byKey.get(k)).filter((id): id is string => !!id))];
   if (wanted.length > 1 && candidates.length > 0) {
     return { raw, candidates, chosen: null, confidence: "conflicting", reason: `"${raw}" could mean ${candidates.length} parties` };

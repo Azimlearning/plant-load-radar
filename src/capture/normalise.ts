@@ -38,11 +38,17 @@ export function receivedLocalDate(receivedAt: string): string {
 
 // ---- customer / party -------------------------------------------------------------------------------
 
-const PARTY_RE = /\b(?:[Pp]roject|[Pp]rojek|[Pp]roj|[Ss]ite|[Cc]ontractor|[Kk]ontraktor)\s+([A-Z][A-Za-z0-9]{0,2}(?:\/[A-Z][A-Za-z0-9]{0,2})?)\b/g;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Every party mention, in order, as written. */
-export function findParties(text: string): { name: string; span: Span }[] {
-  return [...text.matchAll(PARTY_RE)].map((m) => ({ name: m[0], span: { start: m.index!, end: m.index! + m[0].length } }));
+/**
+ * Every mention of a known party, in order, as written (ADR D-40). `names` are the parties' names and short forms, as
+ * the plant knows them; "Velquin/Elvarra" is one mention of two parties, which matching then marks as conflicting.
+ */
+export function findParties(text: string, names: readonly string[]): { name: string; span: Span }[] {
+  if (names.length === 0) return [];
+  const one = [...new Set(names)].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
+  const re = new RegExp(`(?<![\\p{L}\\d])(?:${one})(?:\\s*\\/\\s*(?:${one}))?(?![\\p{L}\\d])`, "giu");
+  return [...text.matchAll(re)].map((m) => ({ name: m[0], span: { start: m.index!, end: m.index! + m[0].length } }));
 }
 
 // ---- product ----------------------------------------------------------------------------------------

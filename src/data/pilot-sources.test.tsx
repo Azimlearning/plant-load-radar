@@ -36,7 +36,7 @@ describe("the pilot scorecard (slides 11, 12)", () => {
   const html = renderToStaticMarkup(<Pilot model={model} />);
 
   it("has a measurement plan with empty baselines: nothing has been measured, and it says so", () => {
-    expect(model.measures).toHaveLength(4);
+    expect(model.measures).toHaveLength(3);
     for (const m of model.measures) expect(m.baseline).toMatch(/month 1/i);
     expect(html).toMatch(/nothing has been measured at Chin Hin/);
     expect(html).not.toMatch(/\bsaved\b|\bsavings\b/i);
@@ -44,9 +44,10 @@ describe("the pilot scorecard (slides 11, 12)", () => {
   it("the demo column is labelled seeded or illustrative and comes from the data", () => {
     expect(model.measures[0]!.demo).toBe("7 days in the seeded history");
     expect(model.measures[1]!.demo).toBe("0 of 5 decisions moved a confirmed order");
-    expect(model.measures[3]!.demo).toBe("30 minutes planned, in 4 blocks");
+    // The brief counts business outcomes only, not process or time spent (ADR D-41)
+    expect(model.measures.map((m) => m.id)).toEqual(["delay", "bumped", "stock"]);
   });
-  it("shows how little the call depends on the margin assumption: Contractor B would need over 100% margin to go first", () => {
+  it("shows how little the call depends on the margin assumption: Pelvoro would need over 100% margin to go first", () => {
     const sens = model.sensitivity!;
     expect(sens.lines[0]).toContain("RM167,000 in sales");
     expect(sens.lines[0]).toContain("10.8% margin (RM18,073)");

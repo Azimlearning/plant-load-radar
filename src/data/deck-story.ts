@@ -1,8 +1,8 @@
 // Server-side only (reads files). The deck-story scenario (ADR D-20): the revised deck's numbers, built by construction.
 //
 // It is derived from the generated scenario (src/data/synth.ts) plus data/synthetic/deck-story-params.json, so the party
-// cards, names and week-43 requests stay the same as the stress scenario while the other weeks, Project A's price and slip,
-// Contractor B's order and every outside margin follow slides 3, 7, 9 and 10. Pure function of its two inputs, so the
+// cards, names and week-43 requests stay the same as the stress scenario while the other weeks, Velquin's price and slip,
+// Pelvoro's order and every outside margin follow slides 3, 7, 9 and 10. Pure function of its two inputs, so the
 // committed file can be checked for staleness exactly as scenario.json is.
 
 import { addDays, daysBetween } from "@/core/dates";
@@ -160,7 +160,7 @@ export function buildDeckStory(unshifted: SyntheticScenario, p: DeckStoryParams)
       notes: [
         ...base.meta.notes,
         "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28; the calendar weeks 2026-W49 onward are labelled with the deck's numbers, week 41 onward, ADR D-36) and its headline figures. Illustrative, not Chin Hin data.",
-        "Project A is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states.",
+        "Velquin is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states.",
       ],
     },
     plant: base.plant,

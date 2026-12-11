@@ -182,8 +182,8 @@ export function loadCaptureInputs(): { known: KnownParty[]; samples: InboxMessag
   const file = loadJsonDataset(INBOX_FILE, InboxFileSchema).data;
   const scenario = loadJsonDataset(ACTIVE_SCENARIO_FILE, SyntheticScenarioSchema).data;
   const known: KnownParty[] = [
-    ...scenario.projects.map((p) => ({ id: p.projectId, name: p.name })),
-    ...scenario.customers.map((c) => ({ id: c.customerId, name: c.name })),
+    ...scenario.projects.map((p) => ({ id: p.projectId, name: p.name, aliases: p.alias ? [p.alias] : [] })),
+    ...scenario.customers.map((c) => ({ id: c.customerId, name: c.name, aliases: c.alias ? [c.alias] : [] })),
   ];
   const samples: InboxMessage[] = file.messages.map(({ id, channel, receivedAt, sender, text }) => ({ id, channel, receivedAt, sender, text }));
   return { known, samples };

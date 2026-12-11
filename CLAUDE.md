@@ -75,11 +75,11 @@ Work is rolling and flexible (user, 2026-10-08). Don't invent deadlines, target 
 | Core (rule, cost formulas, planner logic) | Pure TypeScript in `src/core/` — no LLM, no network, no framework imports. Fully unit-tested. |
 | Data | JSON / CSV files in `data/`, validated by zod schemas at load time; append-only ledger file |
 | Agents | Intake → Matching → Planner → Writer, human checkpoint. Built as plain functions, no orchestration library (ADR D-21): Intake = rules reader (`src/capture/`) plus optional model reader (`src/llm/intake.ts`); Matching = deterministic (`src/capture/matching.ts`); Planner = the calculator (`src/core/`); Writer = templates (`src/writer/`) plus optional model rewording behind a number guard (`src/llm/writer.ts`). "Ask the board" also has an optional model question reader behind the rules reader (ADR D-25) |
-| LLM | One provider interface in `src/llm/`; cheapest workable model first (ASSUMED provider: Anthropic — D-08) |
+| LLM | One provider interface in `src/llm/`; cheapest workable model first. Default provider OpenAI (`gpt-4o-mini`, ADR D-42); Anthropic kept behind `PLR_LLM_PROVIDER=anthropic` |
 | Tests / lint | vitest, ESLint, `tsc --noEmit` |
 | Offline data pipeline (optional) | Python + uv in `pipeline/`, only if a trained model is actually used (D-06). It emits files into `data/` with manifest rows; the web app never imports it. |
 
-**Model layer (2026-10-16):** `@anthropic-ai/sdk` is installed and used only in `src/llm/` (server code). Default model `claude-haiku-5-5`; the model only reads or rewords, behind grounding and a number-subset guard (ADR D-21).
+**Model layer (2026-10-16; provider changed 2026-12-11, ADR D-42):** OpenAI by plain `fetch` in `src/llm/openai.ts` (default `gpt-4o-mini`, key `OPENAI_API_KEY`); `@anthropic-ai/sdk` stays for `PLR_LLM_PROVIDER=anthropic`. Server code only; the model only reads or rewords, behind grounding and a number-subset guard (ADR D-21).
 
 **Installed 2026-10-08 (P0 Task 1):** Next.js 16.4.0 (upgraded to 16.4.6 on 2026-12-01 for security advisories; zod to 4.6.7), React 19.3.0, TypeScript 5, Tailwind 4, ESLint 9, vitest 5. Next 16 differs from older versions — `AGENTS.md` says to read `node_modules/next/dist/docs/` before writing Next.js code, and to check current docs rather than recall APIs. tsx (script runner), the Anthropic SDK (`src/llm/`, off by default, never run live yet: L1), Playwright and axe are installed.
 

@@ -1,5 +1,5 @@
 // A Kingdee-style sales-order export (CSV) turned into the pipe-separated rows the rules reader already understands
-// ("Contractor F | AAC block 100mm | 1,000 m3 | 2026-10-26 | PO F-77"). No new extractor: a structured row goes through the
+// ("Bravento | AAC block 100mm | 1,000 m3 | 2026-10-26 | PO F-77"). No new extractor: a structured row goes through the
 // same grounding and matching as a message, so a blank cell is `missing`, never filled in. The real export layout is
 // unknown; columns are matched by name, and anything else is ignored and reported.
 

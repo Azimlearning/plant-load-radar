@@ -15,11 +15,11 @@ const msg = (text: string) => ({ id: "captured", channel: "whatsapp" as const, r
 
 describe("adding a read line to the board", () => {
   it("accepts a firm, matched line in the horizon and re-reads every figure from the text", () => {
-    const out = checkCaptured(s, known, msg("Contractor C - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed, thanks"), "0", "Aina", NOW);
+    const out = checkCaptured(s, known, msg("Mervandi - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed, thanks"), "0", "Aina", NOW);
     expect(out).toMatchObject({ ok: true, request: { partyId: "contractor-c", side: "external", volumeM3: 800, week: "2026-W52", addedBy: "Aina", reference: "PO C-118" } });
   });
   it("then the request is on the board and priced like any other", () => {
-    const out = checkCaptured(s, known, msg("Contractor C - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed, thanks"), "0", "Aina", NOW);
+    const out = checkCaptured(s, known, msg("Mervandi - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed, thanks"), "0", "Aina", NOW);
     if (!out.ok) throw new Error(out.error);
     const next = applyCaptured(s, [out.request, out.request]);
     expect(next.requests.filter((r) => r.id === out.request.id)).toHaveLength(1);
@@ -28,16 +28,16 @@ describe("adding a read line to the board", () => {
     expect(() => recommend(toPlannedWeekCapacities(next), toPricedRequests(next))).not.toThrow();
   });
   it("refuses without a name", () => {
-    expect(checkCaptured(s, known, msg("Contractor C - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed"), "0", "  ", NOW)).toEqual({ ok: false, error: "name-required" });
+    expect(checkCaptured(s, known, msg("Mervandi - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed"), "0", "  ", NOW)).toEqual({ ok: false, error: "name-required" });
   });
   it("refuses a line with no PO or call-off reference: only confirmed orders compete", () => {
-    expect(checkCaptured(s, known, msg("Boss need 500 m3 AAC 100mm for Project D by Tue 15 Dec. When can ya?"), "0", "Aina", NOW)).toMatchObject({ ok: false });
+    expect(checkCaptured(s, known, msg("Boss need 500 m3 AAC 100mm for Zelvina by Tue 15 Dec. When can ya?"), "0", "Aina", NOW)).toMatchObject({ ok: false });
   });
   it("refuses an order already on the board", () => {
-    expect(checkCaptured(s, known, msg("Contractor B: please deliver 600 m3 AAC 150mm on Wed 16 Dec. PO B-2231 confirmed."), "0", "Aina", NOW)).toEqual({ ok: false, error: "already-on-board" });
+    expect(checkCaptured(s, known, msg("Pelvoro: please deliver 600 m3 AAC 150mm on Wed 16 Dec. PO B-2231 confirmed."), "0", "Aina", NOW)).toEqual({ ok: false, error: "already-on-board" });
   });
   it("refuses a line index that is not in the message", () => {
-    expect(checkCaptured(s, known, msg("Contractor C - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed"), "7", "Aina", NOW)).toEqual({ ok: false, error: "no-line" });
+    expect(checkCaptured(s, known, msg("Mervandi - 800 m3 AAC 100mm Thu 24 Dec. PO C-118 confirmed"), "7", "Aina", NOW)).toEqual({ ok: false, error: "no-line" });
   });
   it("refuses an unknown party", () => {
     expect(checkCaptured(s, known, msg("Zeta Builders - 800 m3 AAC 100mm Thu 24 Dec. PO Z-1 confirmed"), "0", "Aina", NOW)).toEqual({ ok: false, error: "not-matched" });

@@ -272,7 +272,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
     }));
 
   const dataset = [
-    { label: "Data type", value: "Synthetic demo (seeded, fictional parties)" },
+    { label: "Data type", value: "Synthetic demo (seeded)" },
     { label: "History through", value: historyTo },
     { label: "Planning date", value: planningDate },
     { label: "Plant", value: `${s.plant.name} · ${s.plant.product}` },

@@ -12,6 +12,7 @@ const scenario = loadJsonDataset(SCENARIO_FILE, SyntheticScenarioSchema, dir).da
 // The story requests live in the scenario the app shows (deck story, ADR D-20; moved 8 weeks later by D-28).
 const deck = loadJsonDataset(ACTIVE_SCENARIO_FILE, SyntheticScenarioSchema, dir).data;
 const messages = file.messages;
+const known = [...scenario.projects.map((p) => ({ name: p.name, aliases: p.alias ? [p.alias] : [] })), ...scenario.customers.map((c) => ({ name: c.name, aliases: c.alias ? [c.alias] : [] }))];
 const byId = new Map(messages.map((m) => [m.id, m]));
 const allLines = messages.flatMap((m) => m.gold.lines.map((l) => ({ m, l })));
 
@@ -33,7 +34,7 @@ describe("the sample file", () => {
   });
 
   it("contains the deck's slide-8 message, verbatim", () => {
-    expect(messages.some((m) => m.text === "Boss, Project A site need 1,500 m3 AAC 100mm by Tue 15 Dec. Can confirm ya")).toBe(true);
+    expect(messages.some((m) => m.text === "Boss, Velquin site need 1,500 m3 AAC 100mm by Tue 15 Dec. Can confirm ya")).toBe(true);
   });
 
   it("covers the hard cases: every confidence state, chatter, duplicates, an injection, a spreadsheet row, two orders in one message", () => {
@@ -111,11 +112,11 @@ describe("the gold labels are consistent with themselves (so a mismatch later po
 });
 
 describe("honesty of the samples", () => {
-  it("every party is one of the fictional ones (A to J) and every sender says it is fictional", () => {
+  it("every party named is one of the dataset's invented parties, by name or short form (ADR D-40)", () => {
+    const names = new Set(known.flatMap((p) => [p.name, ...(p.aliases ?? [])].map((n) => n.toLowerCase())));
     for (const { m, l } of allLines) {
-      expect(String(l.customer[0]), m.id).toMatch(/^(Project|Projek|Proj|Site|Contractor) [A-J](\/[A-J])?$/);
+      for (const part of String(l.customer[0]).split("/")) expect(names.has(part.trim().toLowerCase()), `${m.id}: ${part}`).toBe(true);
     }
-    for (const m of messages) expect(m.sender, m.id).toMatch(/fictional/);
   });
 
   it("no real company or person from the project's context appears in any message", () => {
@@ -132,7 +133,7 @@ describe("honesty of the samples", () => {
 describe("the sample set agrees with the board's scenario", () => {
   const story = (id: string) => deck.requests.find((r) => r.id === id)!;
 
-  it("message 02 is the board's internal story request: Project A, 1,500 m3, week 51", () => {
+  it("message 02 is the board's internal story request: Velquin, 1,500 m3, week 51", () => {
     const l = byId.get("msg-02")!.gold.lines[0]!;
     const s = story("req-story-internal");
     expect(l.partyId).toBe(s.partyId);
@@ -140,7 +141,7 @@ describe("the sample set agrees with the board's scenario", () => {
     expect(weekOfDate(l.neededBy[0] as string)).toBe(s.week);
   });
 
-  it("message 03 is the board's outside story request: Contractor B, 600 m3, week 51", () => {
+  it("message 03 is the board's outside story request: Pelvoro, 600 m3, week 51", () => {
     const l = byId.get("msg-03")!.gold.lines[0]!;
     const s = story("req-story-external");
     expect(l.partyId).toBe(s.partyId);

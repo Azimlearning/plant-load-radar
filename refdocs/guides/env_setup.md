@@ -13,14 +13,16 @@ Nothing in P0 reads an environment variable — the deterministic core and data 
 
 | Variable | Required | Where to get it | Read by | Notes |
 |---|---|---|---|---|
+| `OPENAI_API_KEY` | Only to switch the model layer on (`PLR_LLM_MODE=live`) with the default provider (ADR D-42). Not needed for the board, the rules reader, the templates or tests. | https://platform.openai.com/api-keys | `src/llm/openai.ts` (server only) | Server-side only: local `.env` or the host's environment variables; never in chat, git or a `NEXT_PUBLIC_*` variable. Set a monthly spend limit in the OpenAI dashboard before the first call. |
 | `ANTHROPIC_API_KEY` | Only to switch the model layer on (`PLR_LLM_MODE=live`). Not needed for `core/`, the board, the rules reader, the templates or tests. | https://console.anthropic.com/settings/keys — `ASSUMED:` provider (D-08); if the team picks another provider, rename here, in `.env.example`, and in `llm.py` in one session | `src/llm/anthropic.ts` (server only) | Server-side only. Put it in the host's environment variables (Vercel: Project Settings, Environment Variables) or in a local `.env`; never in chat, git or a `NEXT_PUBLIC_*` variable. Small pay-per-use budget: set a spend limit in the provider console before the first call. |
 
 ## Optional variables
 
 | Variable | Default if unset | What it changes |
 |---|---|---|
-| `PLR_LLM_MODE` | `off` | `off` (rules reader and templates only), `live` (call the model; needs `ANTHROPIC_API_KEY`), `record` (live, and save each answer to the recordings file), `replay` (play saved answers, no key, no cost). Anything else means `off`. |
-| `PLR_LLM_MODEL` | `claude-haiku-5-5` (the cheapest current model; CLAUDE.md rule 8, ADR D-21) | Which model the readers and the writer call. Raise it only if `scripts/eval-llm.ts model` shows the cheaper one is not good enough |
+| `PLR_LLM_PROVIDER` | `openai` | `openai` or `anthropic` (ADR D-42). The key read is the chosen provider's. |
+| `PLR_LLM_MODE` | `off` | `off` (rules reader and templates only), `live` (call the model; needs the provider's key), `record` (live, and save each answer to the recordings file), `replay` (play saved answers, no key, no cost). Anything else means `off`. |
+| `PLR_LLM_MODEL` | `gpt-4o-mini` for OpenAI, `claude-haiku-5-5` for Anthropic (cheap models; CLAUDE.md rule 8, ADR D-21, D-42) | Which model the readers and the writer call. Raise it only if `scripts/eval-llm.ts model` shows the cheaper one is not good enough |
 | `PLR_LLM_MAX_CALLS` | `60` | The most model calls one server run may make: the cost brake. At the cap the app falls back to the rules reader and the templates |
 | `PLR_LLM_RECORDINGS` | `.llm/recordings.json` (gitignored) | Where `record` saves and `replay` reads model answers. They are model output; committing them needs a manifest row and an ADR |
 | `PLR_DATA_DIR` | `./data` | Where loaders look for datasets and `MANIFEST.md` |
@@ -33,7 +35,7 @@ Nothing in P0 reads an environment variable — the deterministic core and data 
 
 ```bash
 npm install
-cp .env.example .env   # then fill in ANTHROPIC_API_KEY (needed only from P2)
+cp .env.example .env   # then fill in OPENAI_API_KEY (only to switch the model layer on)
 npm test
 ```
 
@@ -55,6 +57,6 @@ Adding, renaming, or removing one means updating, in the same session: this file
 
 ## Switching the model layer on (cost and safety notes)
 
-- Set `ANTHROPIC_API_KEY` and `PLR_LLM_MODE=live` in the **server** environment only. Check the setting with `npm run eval:model` (it costs a few cents with the default model) before showing it to anyone.
+- Set `OPENAI_API_KEY` and `PLR_LLM_MODE=live` in the **server** environment only. Check the setting with `npm run eval:model` (it costs a few cents with the default model) before showing it to anyone.
 - **On a public deployment, anyone who opens `/inbox/try` can ask for the model reader**, and each use spends from your key. `PLR_LLM_MAX_CALLS` caps one server run (the cap resets when the server restarts, and each serverless instance counts separately), and a provider-console spend limit is the real backstop. Keep the mode `off` on a link you hand to strangers unless you want them to try it.
 - Nothing the model returns is shown as a figure unless the calculator produced it first; a failure, a refusal or the cap falls back to the rules reader and the templates.

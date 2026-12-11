@@ -34,12 +34,12 @@ Legend: **Live** = computed and/or persisted for real · **Live (no write)** = c
 | 23 | Demo path | `CORE`/`STORY` in `shell.tsx`, `view-toggle.tsx` | **Live, L18** | Sidebar shows the four-step story by default; "Show all pages" per browser; "Next" walks the story (D-35) |
 | 24 | Deck week numbers | `weekLabel` anchor, `Figures(weekLabel)`, `weekNumberOf` | **Live, L19** | The short week reads "Week 43" as in deck v27; dates stay December 2026 (D-36) |
 | 25 | Try your own numbers | `src/app/decisions/your-numbers.tsx` | **Live, L20** | Late penalty, slip, float, margin; the call recomputes in the browser; nothing recorded |
-| 26 | Sister plant: move before refuse | `src/core/transfer.ts`, `sisterPlant` in the deck params | **Live, L20** | Plant T (fictional) checked before anyone is moved; advice only (D-37) |
+| 26 | Sister plant: move before refuse | `src/core/transfer.ts`, `sisterPlant` in the deck params | **Live, L20** | Tanjung Merbau plant checked before anyone is moved; advice only (D-37) |
 | 27 | Mixed Malay-English samples | `inbox-samples-mixed.json`, `eval:mixed:*` | **Live, L20** | Rules baseline in `refdocs/evals/mixed-rules-reader.md`; live model run needs a key |
 | 28 | New-line utilisation and payback | `src/core/utilisation.ts`, `src/data/fill.ts`, `/fill` | **Live, L21** | Slider from the Kota Tinggi precedent (35%) to plan (75%); public capacity, capex and ramp-up facts cited; margin illustrative (D-38) |
 | 29 | Supply Assurance contracts | `src/core/assurance.ts`, `src/data/assurance.ts`, `/fill` | **Live, L21** | Outside customers commit weekly volume, pay a refundable deposit, get a guaranteed week; held like a reserved slot, no rule change (D-38) |
 | 30 | Idle-week offer list | `sellableFor` in `src/data/levers.ts`, `/fill` | **Live, L21** | Ranks customers by walk-away bound then payment days; drafts for a person to send, nothing sent |
-| 31 | Walls-stage billing line | `src/core/walls.ts`, Decisions card | **Live, L22** | Internal deliveries: about RM3.9m–5.6m of billing for Project A's 1,500 m³ (HDA 10% walls stage; AAC share illustrative); not added to ringgit at stake (D-39) |
+| 31 | Walls-stage billing line | `src/core/walls.ts`, Decisions card | **Live, L22** | Internal deliveries: about RM3.9m–5.6m of billing for Velquin's 1,500 m³ (HDA 10% walls stage; AAC share illustrative); not added to ringgit at stake (D-39) |
 | 32 | Make, move or buy | `buyIn` in `src/core/transfer.ts`, Decisions card | **Live, L22** | After the sister plant, buy in through the distribution arm when cheaper than waiting; premium illustrative (D-39) |
 | 33 | Off-peak offer draft | `patienceFor` in `src/data/levers.ts`, Decisions card | **Live, L22** | Outside customer moved later gets a drafted discount at the low end of the price of patience; a person sends it |
 | 21 | Hosting | Vercel, `npm run deploy` | Needs user | Redeploy needs the user's go-ahead |

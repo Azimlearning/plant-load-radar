@@ -1,7 +1,7 @@
 /**
  * Evaluate a reader against the 22 invented sample messages.
  *   npx tsx scripts/eval-llm.ts rules             offline: the rules reader (the baseline any model must beat)
- *   npx tsx scripts/eval-llm.ts model             live: needs ANTHROPIC_API_KEY and PLR_LLM_MODE=live (or record); spends real money
+ *   npx tsx scripts/eval-llm.ts model             live: needs OPENAI_API_KEY (or PLR_LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY) and PLR_LLM_MODE=live (or record); spends real money
  *   npx tsx scripts/eval-llm.ts rules --write refdocs/evals/rules-reader.md
  *   add --set mixed to score the five mixed Malay-English messages instead (L20)
  * The model run costs a few cents with the default model and is capped by PLR_LLM_MAX_CALLS. It has not been run in this
@@ -32,12 +32,12 @@ async function main(): Promise<void> {
 
   let report: string;
   if (which === "rules") {
-    report = reportMarkdown(await evaluate("Rules reader", extractWithRules, file.messages, known));
+    report = reportMarkdown(await evaluate("Rules reader", (m) => extractWithRules(m, known), file.messages, known));
   } else if (which === "model") {
     const config = llmConfig();
     const provider = getProvider(config);
     if (!provider) {
-      console.error("The model reader is not available: set ANTHROPIC_API_KEY and PLR_LLM_MODE=live (or record). Nothing was run.");
+      console.error("The model reader is not available: set OPENAI_API_KEY and PLR_LLM_MODE=live (or record). Nothing was run.");
       process.exit(1);
     }
     let inputTokens = 0;
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
       const config = llmConfig();
       const provider = getProvider(config);
       if (!provider) {
-        console.error("The model reader is not available: set ANTHROPIC_API_KEY and PLR_LLM_MODE=live (or record). Nothing was run.");
+        console.error("The model reader is not available: set OPENAI_API_KEY and PLR_LLM_MODE=live (or record). Nothing was run.");
         process.exit(1);
       }
       let inputTokens = 0;

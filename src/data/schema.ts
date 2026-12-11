@@ -70,6 +70,9 @@ export const OrderSchema = z.object({
   tier: TierSchema,
 });
 
+/** An invented party name and the short form people write in messages (ADR D-40). */
+export const PartyNameSchema = z.object({ name: z.string().min(1), alias: z.string().min(1) });
+
 export const ProjectCardSchema = z
   .object({
     projectId: z.string().min(1),
@@ -241,9 +244,12 @@ export const SynthParamsSchema = z.object({
     bufferDays: IntRange,
     idleSiteCostPerDayRM: z.number().nonnegative(),
     scheduleSensitivity: Range,
+    /** Invented names, in id order (ADR D-40); `alias` is the short form people write. */
+    names: z.array(PartyNameSchema).min(1),
   }),
   customers: z.object({
     count: z.number().int().min(2),
+    names: z.array(PartyNameSchema).min(2),
     keyAccountCount: z.number().int().nonnegative(),
     pricePerM3RM: z.number().positive(),
     priceSpread: z.number().min(0).max(0.5),
@@ -302,8 +308,8 @@ export const SyntheticScenarioSchema = z
     plant: z.object({ id: z.string().min(1), name: z.string().min(1), product: z.string().min(1) }),
     plannerSettings: z.object({ stockCapM3: z.number().nonnegative() }),
     capacity: z.array(CapacityWeekSchema).min(1),
-    projects: z.array(ProjectCardSchema.extend({ name: z.string().min(1) })).min(1),
-    customers: z.array(CustomerCardSchema.extend({ name: z.string().min(1) })).min(2),
+    projects: z.array(ProjectCardSchema.extend({ name: z.string().min(1), alias: z.string().min(1).optional() })).min(1),
+    customers: z.array(CustomerCardSchema.extend({ name: z.string().min(1), alias: z.string().min(1).optional() })).min(2),
     firmOrders: z.array(FirmOrderSchema),
     requests: z.array(RequestSchema),
     /** The demo's "today" (ISO date): what "next week" means, and which reservations are still active (ADR D-22). */

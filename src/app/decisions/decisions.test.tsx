@@ -66,7 +66,7 @@ describe("the decisions page", () => {
 
   it("the drafts say nothing was sent, and the customer reply carries no ringgit and offers the next week", () => {
     const reply = model.pending[0]!.drafts.replies[0]!;
-    expect(reply.to).toContain("Contractor B");
+    expect(reply.to).toContain("Pelvoro");
     expect(reply.text).not.toMatch(/RM\d/);
     expect(reply.text).toMatch(/fully booked\. We can deliver from \w{3} \d+ \w{3} \(Week \d+\)\. Shall I lock that in\?/);
     expect(text).toMatch(/Nothing has been sent/);

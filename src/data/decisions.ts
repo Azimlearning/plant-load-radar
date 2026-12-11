@@ -249,7 +249,7 @@ export interface LedgerRowView {
   deferredValue: string;
   note: string;
   reason: string;
-  /** On an override: the rule's original recommendation, e.g. "Project A (fictional), RM435,616". */
+  /** On an override: the rule's original recommendation, e.g. "Velquin Residences, RM435,616". */
   recommended: string;
 }
 export interface LedgerModel {

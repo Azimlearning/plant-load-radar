@@ -27,11 +27,11 @@ describe("the three levers on the demo story", () => {
     expect(model.sell.summary).toMatch(/unasked-for/);
   });
   it("prices patience only for outside customers, below the rule's advantage", () => {
-    expect(model.patience.rows.map((r) => r.customer)).toEqual(["Contractor B (fictional)"]);
+    expect(model.patience.rows.map((r) => r.customer)).toEqual(["Pelvoro Builders"]);
     expect(model.patience.method).toMatch(/Internal projects are never offered money/);
   });
   it("puts the slowest payer first and leaves the ranking alone", () => {
-    expect(model.terms.rows[0]?.customer).toBe("Contractor C (fictional)");
+    expect(model.terms.rows[0]?.customer).toBe("Mervandi Engineering");
     expect(model.terms.method).toMatch(/ranking is unchanged/);
   });
 });

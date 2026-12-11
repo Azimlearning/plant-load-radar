@@ -500,12 +500,64 @@ penalty, so it would double-count against the late-handover cost); buying in aut
 
 ---
 
+## D-40 — Proper invented names for every party; the reader matches known names (2026-12-11)
+
+**Decision:** plants, projects and contractors get invented names (e.g. "Velquin Residences", "Pelvoro Builders",
+"Bukit Selasih plant") with a short form people write in messages ("Velquin", "Pelvoro"). The "(fictional)" suffix
+is dropped; the synthetic-data notice at the top of every page says it once. The rules reader now finds a party by
+matching the known parties' names and short forms, not by the pattern "Project X"/"Contractor X". Mapping to the deck's
+letters: `refdocs/guides/party-names.md`. Names are coined words checked by web search for no exact match with a real
+company, development or person (user, 2026-12-11: "name must not clash with real life person/company/etc except for
+chin hin's plants"); plants are exempt.
+
+**Why:** user, 2026-12-11. Letters read as a toy; names read as a real plant's week. Matching against the known party
+list is also how a real reader would work (a plant knows its customers).
+
+**Rejected:** keeping the letters beside the names (user chose names only and will update the deck); a first draft of everyday Malay names (Seri Ara, Taman Kenari, Bina Jaya), which likely match real firms or developments.
+
+**Trade-off:** the deck and the app disagree until the deck is updated. A party the plant has never heard of is no
+longer picked out of a message by the rules reader; it shows as "no customer named", and a person adds it.
+
+## D-41 — The pilot scorecard counts business outcomes only (2026-12-11)
+
+**Decision:** the "under 30 minutes a week for the decision huddle" measure is removed from the pilot scorecard. Three
+measures remain: project delay days caused by AAC supply, confirmed outside orders bumped, and days of finished AAC held.
+The weekly huddle itself stays as the place exceptions are settled.
+
+**Why:** the brief: success is "a real business outcome ... Not dashboard logins, satisfaction scores, or process
+adoption". Meeting time is a process measure. Found in the brief analysis of 2026-12-11; user: "drop".
+
+**Rejected:** rewording it as management hours saved in RM (still a process proxy, and adds another assumed input).
+
+**Trade-off:** deck slide 11 still states the under-30-minutes target; the app no longer measures it. Say so in the demo
+notes until the deck is updated.
+
+## D-42 — OpenAI is the default model provider (2026-12-11)
+
+**Decision:** the model layer calls OpenAI by default: `src/llm/openai.ts`, Chat Completions with a strict JSON schema
+generated from the same zod schemas (`z.toJSONSchema`, every object closed and every property required), and the answer
+validated with zod again. Plain `fetch`, no SDK. Default model `gpt-4o-mini`; `PLR_LLM_MODEL` overrides it. The
+Anthropic provider stays behind `PLR_LLM_PROVIDER=anthropic`. Nothing else changes: the rules reader is still the
+default, the model is off unless `PLR_LLM_MODE=live`, the number guard and call cap apply to both providers.
+
+**Why:** user, 2026-12-11: "can we use openai instead of claude. i only have api for openai." This resolves ASSUMED #2
+(provider) for the demo. `gpt-4o-mini` is $0.15 / $0.60 per million tokens (developers.openai.com pricing, read
+2026-12-11), takes images (the paper-DO photo path) and supports strict JSON schemas.
+
+**Rejected:** `gpt-6-luna` (cheaper at $0.10 / $0.50, but its image and structured-output support was not confirmed;
+try it with `PLR_LLM_MODEL` after the first live run); the `openai` SDK (one endpoint, plain fetch is enough, no new
+dependency); removing the Anthropic provider (it is tested and costs nothing to keep).
+
+**Trade-off:** neither provider has made a live call yet. The first `npm run eval:model` with the user's key is the check.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.
 
 1. **ASSUMED: team of 5 (Azim as lead); roles and skills unknown.** Module ownership waits on this (PRD OQ-02).
-2. **ASSUMED: LLM provider is Anthropic** (D-08); budget figure unknown (OQ-05).
+2. ~~ASSUMED: LLM provider is Anthropic~~ resolved by D-42 (OpenAI, the user's key); budget figure still unknown (OQ-05).
 3. **ASSUMED: hosted LLM APIs may see any project data.** The user said so earlier; it is now low-stakes because the project holds only public, model-generated and synthetic data.
 4. **ASSUMED: the web-app MVP satisfies the panel** although the deck promises Power Apps (OQ-04).
 5. **ASSUMED: Node (current LTS or later) and npm are installable on all five machines** (OQ-09). Confirmed only on the lead's: Node 24.11.0, npm 11.6.1.

@@ -52,7 +52,7 @@ const weeks: WeekCapacity[] = [
 ];
 
 describe("the worked example", () => {
-  it("serves Project A in week 43 and moves Contractor B to week 44", () => {
+  it("serves Velquin in week 43 and moves Pelvoro to week 44", () => {
     const d = decide(weeks, [
       internal("A", 1_500, "2026-W43", "2026-10-12"),
       external("B", 600, "2026-W43", "2026-10-01"),

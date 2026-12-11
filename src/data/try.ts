@@ -173,7 +173,7 @@ export function resolveMessages(s: SyntheticScenario, samples: InboxMessage[], p
   const text = (params.chat === "sample" ? chatText : (params.text ?? "")).slice(0, TRY_MAX_CHARS);
   const sample = samples.find((m) => m.id === params.sample);
   if (params.csv === "sample") {
-    const out = csvToMessages(csvText, receivedAt, "Kingdee export (fictional)");
+    const out = csvToMessages(csvText, receivedAt, "Kingdee export");
     return { messages: out.messages, notes: [...out.problems, ...(out.ignoredColumns.length ? [`Columns ignored: ${out.ignoredColumns.join(", ")}.`] : [])], text, sampleId: "" };
   }
   if (sample) return { messages: [sample], notes: [], text: sample.text, sampleId: sample.id };
@@ -195,7 +195,7 @@ export function resolveMessages(s: SyntheticScenario, samples: InboxMessage[], p
 }
 
 export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: InboxMessage[], params: TryParams, csvText: string, ctx: TryContext = {}, chatText = ""): TryModel {
-  const extract = ctx.extract ?? extractWithRules;
+  const extract = ctx.extract ?? ((m: InboxMessage) => extractWithRules(m, known));
   const readerName = ctx.readerName ?? "Rules reader";
   const fig = new Figures(s.weekLabel);
   const names = new Map(known.map((k) => [k.id, k.name] as const));
@@ -210,7 +210,7 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
     modelNote: ctx.modelNote ?? "",
     photos: ctx.photos ?? [],
     photoNote: ctx.photoNote ?? null,
-    example: { text: fig.text(`Boss, Project A site need 1,500 m3 AAC 100mm by ${exampleDay(s)}. Can confirm ya`), maxChars: TRY_MAX_CHARS },
+    example: { text: fig.text(`Boss, Velquin site need 1,500 m3 AAC 100mm by ${exampleDay(s)}. Can confirm ya`), maxChars: TRY_MAX_CHARS },
     addError: params.addError === "full" ? "This browser's demo storage is full. Clear your demo decisions in Settings, then try again." : params.addError && params.addError in CAPTURE_REFUSAL_TEXT ? CAPTURE_REFUSAL_TEXT[params.addError as keyof typeof CAPTURE_REFUSAL_TEXT] : null,
     note: "Whichever reader is used, a value is Confirmed only when its words are really in the message, the calculator does the maths, and a person decides everything that matters. A photo can never be better than Inferred.",
   };

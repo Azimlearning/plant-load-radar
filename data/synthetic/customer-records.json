@@ -1,7 +1,7 @@
 {
   "meta": {
     "kind": "synthetic",
-    "note": "Invented order records for the customer reliability profile (ADR D-31): over the last 12 months, how many times each outside customer was offered a one-week wait and how many of those offers it declined (took the order elsewhere), plus orders placed, orders changed and average days to pay. Contractor B's record is shaped to the deck's slide 5 ('8-15% from B's record'). Contractor H is a new customer with no record, so the assumed range stands. Every party is fictional; not Chin Hin data."
+    "note": "Invented order records for the customer reliability profile (ADR D-31): over the last 12 months, how many times each outside customer was offered a one-week wait and how many of those offers it declined (took the order elsewhere), plus orders placed, orders changed and average days to pay. Pelvoro's record is shaped to the deck's slide 5 ('8-15% from B's record'). Lunvaro is a new customer with no record, so the assumed range stands. Every party is fictional; not Chin Hin data."
   },
   "assumedWalkChance": {
     "low": 0.05,

@@ -16,8 +16,8 @@ const scenario = loadJsonDataset(SCENARIO_FILE, SyntheticScenarioSchema, dir).da
 // The story requests live in the scenario the app shows (deck story, ADR D-20; moved 8 weeks later by D-28).
 const deck = loadJsonDataset(ACTIVE_SCENARIO_FILE, SyntheticScenarioSchema, dir).data;
 const known: KnownParty[] = [
-  ...scenario.projects.map((p) => ({ id: p.projectId, name: p.name })),
-  ...scenario.customers.map((c) => ({ id: c.customerId, name: c.name })),
+  ...scenario.projects.map((p) => ({ id: p.projectId, name: p.name, aliases: p.alias ? [p.alias] : [] })),
+  ...scenario.customers.map((c) => ({ id: c.customerId, name: c.name, aliases: c.alias ? [c.alias] : [] })),
 ];
 const messages: InboxMessage[] = file.messages.map(({ id, channel, receivedAt, sender, text }) => ({ id, channel, receivedAt, sender, text }));
 const result = processInbox(messages, known);
@@ -26,14 +26,14 @@ const FIELDS = ["customer", "product", "volumeM3", "neededBy", "reference"] as c
 
 describe("grounding", () => {
   const msg = messages[0]!;
-  const sample = extractWithRules(msg)[0]!;
+  const sample = extractWithRules(msg, known)[0]!;
 
   it("downgrades an invented volume, date, party and reference", () => {
     const bad: ExtractedLine = {
       ...sample,
       volumeM3: { ...sample.volumeM3, value: 7777 },
       neededBy: { ...sample.neededBy, value: "2026-12-25" },
-      customer: { ...sample.customer, value: "Project Z" },
+      customer: { ...sample.customer, value: "Quvana Park" },
       reference: { value: "PO 9999", confidence: "confirmed", source: { start: 0, end: 4 }, reason: "" },
     };
     const { line, changes } = ground(msg, bad);
@@ -48,7 +48,7 @@ describe("grounding", () => {
   });
 
   it("keeps a correct value written differently", () => {
-    const { changes } = ground({ ...msg, text: "Project A site need 1500 m³ AAC 100 mm by 15 dec" }, sample);
+    const { changes } = ground({ ...msg, text: "Velquin site need 1500 m³ AAC 100 mm by 15 dec" }, sample);
     expect(changes).toEqual([]);
   });
 
@@ -57,7 +57,7 @@ describe("grounding", () => {
     let seed = 7;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     for (const m of messages) {
-      for (const l of extractWithRules(m)) {
+      for (const l of extractWithRules(m, known)) {
         const corrupt: ExtractedLine = { ...l, volumeM3: { ...l.volumeM3, value: Math.floor(rnd() * 90000) + 10001, confidence: "confirmed", source: { start: 0, end: 1 } } };
         const once = ground(m, corrupt);
         const twice = ground(m, once.line);
@@ -71,11 +71,11 @@ describe("grounding", () => {
 
 describe("matching", () => {
   it("resolves aliases, keeps a slash pair ambiguous, and reports unknown parties", () => {
-    expect(matchParty("Site A", known)).toMatchObject({ chosen: "project-a", confidence: "confirmed" });
-    expect(matchParty("Projek C", known)).toMatchObject({ chosen: "project-c" });
-    expect(matchParty("Contractor B", known)).toMatchObject({ chosen: "contractor-b" });
-    expect(matchParty("Proj A/B", known)).toMatchObject({ chosen: null, confidence: "conflicting", candidates: ["project-a", "project-b"] });
-    expect(matchParty("Project Z", known)).toMatchObject({ chosen: null, confidence: "missing" });
+    expect(matchParty("Velquin", known)).toMatchObject({ chosen: "project-a", confidence: "confirmed" });
+    expect(matchParty("Torvelle", known)).toMatchObject({ chosen: "project-c" });
+    expect(matchParty("Pelvoro", known)).toMatchObject({ chosen: "contractor-b" });
+    expect(matchParty("Velquin/Elvarra", known)).toMatchObject({ chosen: null, confidence: "conflicting", candidates: ["project-a", "project-b"] });
+    expect(matchParty("Quvana Park", known)).toMatchObject({ chosen: null, confidence: "missing" });
     expect(matchParty(null, known).chosen).toBeNull();
   });
 });

@@ -3,6 +3,7 @@
 
 import { AnthropicProvider } from "./anthropic";
 import { CachingProvider } from "./cache";
+import { OpenAIProvider } from "./openai";
 import { llmConfig, type LlmConfig } from "./config";
 import type { LlmProvider } from "./provider";
 import { RecordingProvider, ReplayProvider } from "./recording";
@@ -10,12 +11,12 @@ import { RecordingProvider, ReplayProvider } from "./recording";
 let cached: { key: string; provider: LlmProvider | null } | null = null;
 
 export function getProvider(config: LlmConfig = llmConfig()): LlmProvider | null {
-  const key = JSON.stringify([config.mode, config.model, config.maxCalls, config.hasKey, config.recordingsPath]);
+  const key = JSON.stringify([config.mode, config.provider, config.model, config.maxCalls, config.hasKey, config.recordingsPath]);
   if (cached?.key === key) return cached.provider;
   let provider: LlmProvider | null = null;
   if (config.mode === "replay") provider = new ReplayProvider(config.recordingsPath);
   else if ((config.mode === "live" || config.mode === "record") && config.hasKey) {
-    const live = new AnthropicProvider(config.model, config.maxCalls);
+    const live = config.provider === "anthropic" ? new AnthropicProvider(config.model, config.maxCalls) : new OpenAIProvider(config.model, config.maxCalls);
     // Outermost: a remembered answer skips both the service and the recording write.
     provider = new CachingProvider(config.mode === "record" ? new RecordingProvider(live, config.recordingsPath) : live);
   }

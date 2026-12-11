@@ -35,7 +35,7 @@ export interface InboxResult {
 const DAY_MS = 86_400_000;
 const LABEL: Record<FieldName, string> = { customer: "customer", product: "product", volumeM3: "volume", neededBy: "needed-by date", reference: "reference" };
 
-export function processInbox(messages: InboxMessage[], known: KnownParty[], extract: Extractor = extractWithRules): InboxResult {
+export function processInbox(messages: InboxMessage[], known: KnownParty[], extract: Extractor = (m) => extractWithRules(m, known)): InboxResult {
   const ordered = [...messages].sort((a, b) => receivedMs(a) - receivedMs(b) || a.id.localeCompare(b.id));
   const seen: { key: string; messageId: string; at: number; reference: string | null }[] = [];
   const processed = new Map<string, ProcessedMessage>();

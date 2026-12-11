@@ -11,7 +11,7 @@ const { known } = loadCaptureInputs();
 
 describe("the reader evaluation", () => {
   it("the rules reader never marks an invented value confirmed on the samples, and agrees with the gold on the needs-a-person calls", async () => {
-    const r = await evaluate("Rules reader", extractWithRules, file.messages, known);
+    const r = await evaluate("Rules reader", (m) => extractWithRules(m, known), file.messages, known);
     expect(r.messages).toBe(22);
     expect(r.fields.every((f) => f.inventedConfirmed === 0)).toBe(true);
     expect(r.lineCountAgrees).toBe(22);
@@ -30,7 +30,7 @@ describe("the reader evaluation", () => {
         IntakeOutputSchema.parse({
           lines: [
             {
-              customer: { value: "Project Z", evidence: "Project Z", status: "stated", reason: "" },
+              customer: { value: "Quvana Park", evidence: "Quvana Park", status: "stated", reason: "" },
               product: { value: "AAC block 100 mm", evidence: "AAC", status: "stated", reason: "" },
               volumeM3: { value: 777, evidence: "777 m3", status: "stated", reason: "" },
               neededBy: { value: "2026-11-30", evidence: "30 Nov", status: "stated", reason: "" },
@@ -47,8 +47,8 @@ describe("the reader evaluation", () => {
 
   it("pairs lines by content, so a reader that lists the right lines in another order scores the same", async () => {
     expect(file.messages.some((m) => m.gold.lines.length > 1)).toBe(true); // the case below means something only with multi-line samples
-    const forward = await evaluate("Rules reader", extractWithRules, file.messages, known);
-    const reversed = await evaluate("Rules reader, reversed", (m) => [...extractWithRules(m)].reverse(), file.messages, known);
+    const forward = await evaluate("Rules reader", (m) => extractWithRules(m, known), file.messages, known);
+    const reversed = await evaluate("Rules reader, reversed", (m) => [...extractWithRules(m, known)].reverse(), file.messages, known);
     expect(reversed.fields).toEqual(forward.fields);
   });
 
@@ -59,7 +59,7 @@ describe("the reader evaluation", () => {
   });
 
   it("the report names the number to watch and states its limits", async () => {
-    const md = reportMarkdown(await evaluate("Rules reader", extractWithRules, file.messages, known));
+    const md = reportMarkdown(await evaluate("Rules reader", (m) => extractWithRules(m, known), file.messages, known));
     expect(md).toMatch(/Invented and confirmed/);
     expect(md).toMatch(/not accuracy on real ones/);
   });

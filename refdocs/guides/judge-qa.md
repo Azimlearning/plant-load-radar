@@ -16,7 +16,7 @@
 
 ## 4. "Can't a project director inflate their delay cost to jump the queue?"
 **Say:** "Yes, whoever owns an input can move the ranking. So the decision screen shows how far each input would have to move to change the call. A small change that flips it is the one to check. Each input has a proposed owner and a checker: project director and finance for delay, sales and finance for margin. Chin Hin would agree those owners in the pilot."
-**Backed by:** Decisions → "Could an input be gamed?" (ADR D-35): Project A keeps first place unless its ringgit falls by 95%; Contractor B would need 21.7 times its ringgit. Don't say "holds at 2.7× error": that was a noise level in the audit, not a flip point. Then open "Try your own numbers" and let the judge type a penalty.
+**Backed by:** Decisions → "Could an input be gamed?" (ADR D-35): Velquin keeps first place unless its ringgit falls by 95%; Pelvoro would need 21.7 times its ringgit. Don't say "holds at 2.7× error": that was a noise level in the audit, not a flip point. Then open "Try your own numbers" and let the judge type a penalty.
 
 ## 5. "One capacity number per week? Real AAC planning is more complex."
 **Say:** "Agreed. The MVP treats capacity as cubic metres per week after confirmed orders, which is enough to show the decision. Product mix (blocks vs panels), autoclave cycles and changeovers are the next layer, per product line, once real plant data is available."
@@ -35,12 +35,12 @@ The demo opens on a four-step path (Overview → Capacity & ranking → Review &
 **Say:** "The interface is in English. The message reader already understands Bahasa Malaysia number words in orders. A BM interface is translation work, not a design change." Be honest about the reader: on five mixed Malay-English sample messages the rules reader gets the customer every time but only 3 of 5 volumes and 1 of 3 references (`refdocs/evals/mixed-rules-reader.md`). That is the case for the model reader, which has not yet been run live.
 
 ## 10. "What if another plant has room?"
-**Say:** "Before anyone is told to wait, the decision card checks the sister plant. In the demo, Plant T has 800 m³ spare in week 43. Hauling Contractor B's 600 m³ costs RM15,000, less than the RM18,073 at stake, so the card suggests offering it from Plant T. The haul cost and Plant T's spare are illustrative, there is no transfer price, and the scheduler still decides."
+**Say:** "Before anyone is told to wait, the decision card checks the sister plant. In the demo, Tanjung Merbau plant has 800 m³ spare in week 43. Hauling Pelvoro's 600 m³ costs RM15,000, less than the RM18,073 at stake, so the card suggests offering it from Tanjung Merbau plant. The haul cost and Tanjung Merbau plant's spare are illustrative, there is no transfer price, and the scheduler still decides."
 **Backed by:** Decisions → "Before moving anyone: make, move or buy" (ADR D-37, D-39).
 
 ## 11. "Isn't this just a prioritisation tool? What's the bigger idea?"
 **Say:** "The brief prices the short week. The bigger number is the idle one. Chin Hin's new Serendah line adds over a million m³ a year; the last new line, Kota Tinggi, ran at about 25 to 35% for over a year against a 75% plan. On our illustrative margin, a repeat costs about RM11.3m a year, five times everything the short-week problem costs. So we don't forecast demand, we contract it: outside customers commit weekly volume with a deposit credited against deliveries and get a guaranteed week. That fills the line, brings cash in before production, and gives the plant one view of committed demand."
 **If pushed on the margin:** "It's the same RM28 per m³ placeholder the cost page uses, since no AAC price is public. Each utilisation point is worth about RM283,000 a year on it; plug in the real margin and the slider updates."
 **If pushed on customers refusing deposits:** "It's refundable against deliveries, so it costs them only the time value, and the pilot tests exactly that with three to five customers."
-**If asked why a developer would pay:** "Under the Housing Development Act they bill 10% of the price once the walls are up, and our blocks are the walls. On the decision card, Project A's 1,500 m³ unlocks about RM3.9m to RM5.6m of that billing (illustrative share). They're buying their billing date, not blocks."
+**If asked why a developer would pay:** "Under the Housing Development Act they bill 10% of the price once the walls are up, and our blocks are the walls. On the decision card, Velquin's 1,500 m³ unlocks about RM3.9m to RM5.6m of that billing (illustrative share). They're buying their billing date, not blocks."
 **Backed by:** Fill the line (`/fill`, ADR D-38); the decision card's walls line (ADR D-39); sources on the page.

@@ -59,7 +59,7 @@ describe("Supply Assurance contracts (ADR D-38)", () => {
   });
   it("prices the deposit from the customer's own price and shows it", () => {
     const m = loadFill(withContract, [signed.contract], { ok: true });
-    expect(m.assure.rows[0]).toMatchObject({ customer: "Contractor B (fictional)", volume: "1,200 m³", deposit: "RM33,400" });
+    expect(m.assure.rows[0]).toMatchObject({ customer: "Pelvoro Builders", volume: "1,200 m³", deposit: "RM33,400" });
     expect(m.assure.deposits).toBe("RM33,400");
   });
   it("refuses internal projects, near weeks, runs past the plan, too much volume and a second signing", () => {
@@ -79,7 +79,7 @@ describe("Supply Assurance contracts (ADR D-38)", () => {
 describe("who to offer the idle weeks to", () => {
   const m = loadFill(s, [], {});
   it("puts a long good record ahead of a short perfect one, and drafts for a person to send", () => {
-    expect(m.offers.rows[0]!.customer).toBe("Contractor B (fictional)");
+    expect(m.offers.rows[0]!.customer).toBe("Pelvoro Builders");
     expect(m.offers.rows.every((r) => /Reply to confirm/.test(r.draft))).toBe(true);
     expect(m.offers.note).toMatch(/nothing is sent/);
   });

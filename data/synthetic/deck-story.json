@@ -45,17 +45,17 @@
       }
     },
     "notes": [
-      "Synthetic. Not Chin Hin data. Every party is fictional.",
+      "Synthetic. Not Chin Hin data. Every party name is invented.",
       "Order sizes, prices and project dates are assumptions (see provenance in params.json); only the items under calibration are anchored to public data.",
       "There is no public AAC price per m3, so the price is a placeholder; test the demo at several prices.",
       "Demand tiers (firm / likely / possible) arrive with the intake agent in P2; this scenario holds firm orders and new requests only.",
       "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28; the calendar weeks 2026-W49 onward are labelled with the deck's numbers, week 41 onward, ADR D-36) and its headline figures. Illustrative, not Chin Hin data.",
-      "Project A is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states."
+      "Velquin is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states."
     ]
   },
   "plant": {
     "id": "plant-s",
-    "name": "Plant S (fictional)",
+    "name": "Bukit Selasih plant",
     "product": "AAC block"
   },
   "plannerSettings": {
@@ -144,7 +144,8 @@
       "bufferDays": 0,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.42857142857142855,
-      "name": "Project A (fictional)"
+      "name": "Velquin Residences",
+      "alias": "Velquin"
     },
     {
       "projectId": "project-b",
@@ -154,7 +155,8 @@
       "bufferDays": 45,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.523988,
-      "name": "Project B (fictional)"
+      "name": "Elvarra Park",
+      "alias": "Elvarra"
     },
     {
       "projectId": "project-c",
@@ -164,7 +166,8 @@
       "bufferDays": 28,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.776947,
-      "name": "Project C (fictional)"
+      "name": "Torvelle Heights",
+      "alias": "Torvelle"
     },
     {
       "projectId": "project-d",
@@ -174,7 +177,8 @@
       "bufferDays": 33,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.681017,
-      "name": "Project D (fictional)"
+      "name": "Zelvina Court",
+      "alias": "Zelvina"
     },
     {
       "projectId": "project-e",
@@ -184,7 +188,8 @@
       "bufferDays": 13,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.516609,
-      "name": "Project E (fictional)"
+      "name": "Sendora Gardens",
+      "alias": "Sendora"
     },
     {
       "projectId": "project-f",
@@ -194,7 +199,8 @@
       "bufferDays": 14,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.964792,
-      "name": "Project F (fictional)"
+      "name": "Tessavin Residences",
+      "alias": "Tessavin"
     },
     {
       "projectId": "project-g",
@@ -204,7 +210,8 @@
       "bufferDays": 29,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.655584,
-      "name": "Project G (fictional)"
+      "name": "Selvarin Park",
+      "alias": "Selvarin"
     },
     {
       "projectId": "project-h",
@@ -214,7 +221,8 @@
       "bufferDays": 45,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.710733,
-      "name": "Project H (fictional)"
+      "name": "Durvana Heights",
+      "alias": "Durvana"
     }
   ],
   "customers": [
@@ -224,7 +232,8 @@
       "variableCostPerM3RM": 241.440766,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor A (fictional)"
+      "name": "Zandrel Construction",
+      "alias": "Zandrel"
     },
     {
       "customerId": "contractor-b",
@@ -232,7 +241,8 @@
       "variableCostPerM3RM": 248.211821,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor B (fictional)"
+      "name": "Pelvoro Builders",
+      "alias": "Pelvoro"
     },
     {
       "customerId": "contractor-c",
@@ -240,7 +250,8 @@
       "variableCostPerM3RM": 216.161037,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor C (fictional)"
+      "name": "Mervandi Engineering",
+      "alias": "Mervandi"
     },
     {
       "customerId": "contractor-d",
@@ -248,7 +259,8 @@
       "variableCostPerM3RM": 239.035249,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor D (fictional)"
+      "name": "Trevondi Builders",
+      "alias": "Trevondi"
     },
     {
       "customerId": "contractor-e",
@@ -256,7 +268,8 @@
       "variableCostPerM3RM": 220.190175,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor E (fictional)"
+      "name": "Calvetta Construction",
+      "alias": "Calvetta"
     },
     {
       "customerId": "contractor-f",
@@ -264,7 +277,8 @@
       "variableCostPerM3RM": 224.213791,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor F (fictional)"
+      "name": "Bravento Builders",
+      "alias": "Bravento"
     },
     {
       "customerId": "contractor-g",
@@ -272,7 +286,8 @@
       "variableCostPerM3RM": 247.402589,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor G (fictional)"
+      "name": "Velorin Engineering",
+      "alias": "Velorin"
     },
     {
       "customerId": "contractor-h",
@@ -280,7 +295,8 @@
       "variableCostPerM3RM": 246.950906,
       "keyAccount": false,
       "lossRiskRM": 0,
-      "name": "Contractor H (fictional)"
+      "name": "Lunvaro Construction",
+      "alias": "Lunvaro"
     },
     {
       "customerId": "contractor-i",
@@ -288,7 +304,8 @@
       "variableCostPerM3RM": 223.830984,
       "keyAccount": true,
       "lossRiskRM": 20000,
-      "name": "Contractor I (fictional)"
+      "name": "Quorvane Builders",
+      "alias": "Quorvane"
     },
     {
       "customerId": "contractor-j",
@@ -296,7 +313,8 @@
       "variableCostPerM3RM": 221.406576,
       "keyAccount": true,
       "lossRiskRM": 20000,
-      "name": "Contractor J (fictional)"
+      "name": "Marvisa Engineering",
+      "alias": "Marvisa"
     }
   ],
   "firmOrders": [
@@ -711,7 +729,7 @@
   ],
   "asOf": "2026-12-07",
   "sisterPlant": {
-    "name": "Plant T (fictional)",
+    "name": "Tanjung Merbau plant",
     "haulCostPerM3RM": 25,
     "spare": [
       {

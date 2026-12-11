@@ -189,6 +189,7 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
   const projects = [
     {
       name: fp.name,
+      alias: params.projects.names[0]!.alias,
       projectId: "project-a",
       purchasePriceRM: fp.purchasePriceRM,
       projectedHandover: addDays(featuredDeadline, fp.projectedDaysAfterDeadline),
@@ -201,7 +202,8 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
   for (let i = 2; i <= params.projects.count; i++) {
     const deadline = addDays(first, rng.int(params.projects.deadlineOffsetDays.min, params.projects.deadlineOffsetDays.max));
     projects.push({
-      name: `Project ${LETTERS[i - 1] ?? i} (fictional)`,
+      name: params.projects.names[i - 1]?.name ?? `Project ${LETTERS[i - 1] ?? i}`,
+      alias: params.projects.names[i - 1]?.alias ?? `Project ${LETTERS[i - 1] ?? i}`,
       projectId: `project-${LETTERS[i - 1]!.toLowerCase()}`,
       purchasePriceRM: roundTo(
         cal.unbilledSalesRM * rng.float(params.projects.shareOfUnbilledSales.min, params.projects.shareOfUnbilledSales.max),
@@ -221,7 +223,8 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
     const ratio = cal.contributionMarginRatio + params.margin.customerNoise * rng.float(-1, 1);
     const keyAccount = i >= params.customers.count - params.customers.keyAccountCount;
     return {
-      name: `Contractor ${LETTERS[i] ?? i} (fictional)`,
+      name: params.customers.names[i]?.name ?? `Contractor ${LETTERS[i] ?? i}`,
+      alias: params.customers.names[i]?.alias ?? `Contractor ${LETTERS[i] ?? i}`,
       customerId: `contractor-${(LETTERS[i] ?? String(i)).toLowerCase()}`,
       pricePerM3RM: price,
       variableCostPerM3RM: round6(price * (1 - ratio)),
@@ -233,8 +236,8 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
   const externalIds = customers.map((c) => c.customerId);
   const contractorB = customers[1]!.customerId; // the deck's "Contractor B"
 
-  // The story week is built so the deck's example works by construction: free capacity fits Project A on its
-  // own but not Project A plus Contractor B, and total demand exceeds free capacity by exactly the shortfall.
+  // The story week is built so the deck's example works by construction: free capacity fits Velquin on its
+  // own but not Velquin plus Pelvoro, and total demand exceeds free capacity by exactly the shortfall.
   const storyFreeM3 = params.story.internalRequestM3 + roundTo(params.story.externalRequestM3 / 2, params.requests.volumeStepM3);
   const storyOtherDemandM3 = params.story.shortfallM3 + storyFreeM3 - params.story.internalRequestM3 - params.story.externalRequestM3;
   const storyCap = capacity.find((c) => c.week === params.story.week)!.capacityM3;
@@ -265,7 +268,7 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
     }
     if (week === params.story.week) {
       // Other demand makes up the rest of the shortfall (the deck's "2,000 m3 short" is total demand against
-      // free capacity, not Project A and Contractor B alone).
+      // free capacity, not Velquin and Pelvoro alone).
       const extras = splitVolume(rng, storyOtherDemandM3, rng.int(1, STORY_EXTRA_REQUESTS_MAX), params.requests.volumeStepM3);
       extras.forEach((volumeM3, k) => {
         const internal = rng.chance(params.demand.internalShare);
@@ -347,7 +350,7 @@ export function generateScenario(dir: string = dataDir(), seedOverride?: number)
         seasonalIndexQ4: { value: cal.seasonalIndex[4], from: "dosm-gdp-construction-quarterly p4 abs, years excluding calibrationExcludedYears" },
       },
       notes: [
-        "Synthetic. Not Chin Hin data. Every party is fictional.",
+        "Synthetic. Not Chin Hin data. Every party name is invented.",
         "Order sizes, prices and project dates are assumptions (see provenance in params.json); only the items under calibration are anchored to public data.",
         "There is no public AAC price per m3, so the price is a placeholder; test the demo at several prices.",
         "Demand tiers (firm / likely / possible) arrive with the intake agent in P2; this scenario holds firm orders and new requests only.",

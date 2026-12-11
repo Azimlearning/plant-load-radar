@@ -53,7 +53,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
         failures.push(r.reason);
         continue;
       }
-      const chosen = modelOrRules(r.lines, extractWithRules(m));
+      const chosen = modelOrRules(r.lines, extractWithRules(m, known));
       if (chosen.overridden) overridden += 1;
       read.set(m.id, chosen.lines);
     }
@@ -84,6 +84,6 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     }
   }
 
-  if (read.size > 0) ctx.extract = (m: InboxMessage) => read.get(m.id) ?? extractWithRules(m);
+  if (read.size > 0) ctx.extract = (m: InboxMessage) => read.get(m.id) ?? extractWithRules(m, known);
   return <TryIt counts={await loadNavCounts()} model={buildTry(scenario, known, samples, params, csv, ctx, chat)} />;
 }

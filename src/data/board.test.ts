@@ -64,14 +64,14 @@ describe("the board model for the committed scenario", () => {
     expect(rec.headline).toBe("Week 43 is 2,000 m³ short");
   });
 
-  it("serves Project A at a week of late-handover cost: 7 x the daily rate", () => {
+  it("serves Velquin at a week of late-handover cost: 7 x the daily rate", () => {
     const a = rec.served.find((l) => l.who === projectA.name)!;
     expect(a.value).toBe(`RM${group(7 * dailyDelayRateRM(projectA))}`);
     expect(a.volume).toBe("1,500 m³");
     expect(a.side).toBe("internal");
   });
 
-  it("moves Contractor B to week 44 and shows its margin at risk, computed independently", () => {
+  it("moves Pelvoro to week 44 and shows its margin at risk, computed independently", () => {
     const b = rec.moved.find((l) => l.who === contractorB.name)!;
     expect(b.value).toBe(`RM${group(contributionMarginRM(600, contractorB) + contractorB.lossRiskRM)}`);
     expect(b.to).toBe("Week 44");
@@ -165,10 +165,11 @@ describe("hygiene", () => {
     expect(model.banner).toMatch(/not Chin Hin data/);
   });
 
-  it("every party is labelled fictional wherever a name appears", () => {
+  it("every name shown is one of the dataset's invented parties (ADR D-40)", () => {
     const names = [...model.recommendations.flatMap((r) => [...r.served, ...r.moved]), ...(model.focus?.rows ?? [])].map((l) => l.who);
+    const known = new Set([...scenario.projects.map((p) => p.name), ...scenario.customers.map((c) => c.name)]);
     expect(names.length).toBeGreaterThan(0);
-    expect(names.every((n) => n.includes("fictional"))).toBe(true);
+    expect(names.every((n) => known.has(n))).toBe(true);
   });
 
   it("allowedFigures contains the headline numbers", () => {

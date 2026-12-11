@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // The money path: a scheduler decides week 43, edits the reply, approves and sends; the outbox, the finance view and the
 // board all show it. Each test is a fresh visitor (cookie mode), so nothing leaks between them.
 
-const EDITED_REPLY = "Hi Contractor B, sorry about the wait. We can do Mon 21 Dec instead. Please confirm. (edited in the e2e test)";
+const EDITED_REPLY = "Hi Pelvoro, sorry about the wait. We can do Mon 21 Dec instead. Please confirm. (edited in the e2e test)";
 
 test("approve and send: ledger, outbox, finance and the board agree", async ({ page }) => {
   await page.goto("/board");
@@ -13,7 +13,7 @@ test("approve and send: ledger, outbox, finance and the board agree", async ({ p
   await page.goto("/decisions");
   await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ })).toBeVisible();
   await page.getByLabel("Your name (required)").fill("Siti (e2e)");
-  const reply = page.getByLabel(/^Reply to Contractor B/);
+  const reply = page.getByLabel(/^Reply to Pelvoro/);
   await reply.fill(EDITED_REPLY);
   await page.getByRole("button", { name: "Approve and send" }).click();
 
@@ -74,7 +74,7 @@ test("a call-off reaches into 2027, shows on the board, and leaves the week-43 d
   await page.goto("/calloffs");
   const weeks = page.getByLabel("Week");
   await expect(weeks.locator("option")).toHaveCount(8); // the prompt plus the deck's weeks 46 to 52 (2027-W01 to W07)
-  await page.getByLabel("Project").selectOption({ label: "Project D (fictional)" });
+  await page.getByLabel("Project").selectOption({ label: "Zelvina Court" });
   await weeks.selectOption("2027-W05");
   await page.getByLabel("Volume, in cubic metres").fill("400");
   await page.getByLabel("Your name (required)").fill("Aina (e2e)");
@@ -94,7 +94,7 @@ test("Fill the line: the slider prices the idle line, and a signed contract hold
   await expect(page.getByText(/Utilisation of the new line: 35%/)).toBeVisible();
   await page.getByRole("slider").fill("15"); // index 15 = 75%
   await expect(page.getByText(/Utilisation of the new line: 75%/)).toBeVisible();
-  await page.getByLabel("Outside customer").selectOption({ label: "Contractor B (fictional)" });
+  await page.getByLabel("Outside customer").selectOption({ label: "Pelvoro Builders" });
   await page.getByLabel("First week").selectOption("2027-W03");
   await page.getByLabel("For how long").selectOption("4");
   await page.getByLabel("Cubic metres a week").fill("300");
@@ -124,7 +124,7 @@ test("try it: a pasted WhatsApp chat export becomes one result per order message
   await page.goto("/inbox/try");
   await page.getByRole("link", { name: "Read a sample WhatsApp chat export" }).click();
   await expect(page.getByText(/Read 4 messages from a WhatsApp chat export/)).toBeVisible();
-  await expect(page.getByText("Hakim (Project D)").first()).toBeVisible();
+  await expect(page.getByText("Hakim (Zelvina)").first()).toBeVisible();
   await expect(page.getByText(/quantity written in words/).first()).toBeVisible();
 });
 
@@ -148,10 +148,10 @@ test("a change needs a reason: the Change fields appear on demand, and the serve
   await expect(page.getByText("Reason: Delivery or logistics constraint")).toBeVisible();
 });
 
-test("your numbers: a lower late penalty for Project A changes the call, and nothing is recorded (L20)", async ({ page }) => {
+test("your numbers: a lower late penalty for Velquin changes the call, and nothing is recorded (L20)", async ({ page }) => {
   await page.goto("/decisions");
   await page.getByText("Try your own numbers").click();
-  const penalty = page.getByRole("group", { name: /Project A/ }).getByLabel("Late penalty a day (RM)");
+  const penalty = page.getByRole("group", { name: /Velquin/ }).getByLabel("Late penalty a day (RM)");
   await expect(penalty).toHaveValue(/^\d+$/);
   await expect(page.getByText("With your numbers the call")).toHaveCount(0);
   await penalty.fill("1000");
@@ -160,6 +160,6 @@ test("your numbers: a lower late penalty for Project A changes the call, and not
   await expect(page.getByText("With your numbers the call")).toHaveCount(0);
   await expect(page.getByText("Before moving anyone: make, move or buy")).toBeVisible();
   await expect(page.getByRole("heading", { name: "What these blocks unlock for the developer" })).toBeVisible();
-  await expect(page.getByLabel("Draft offer to Contractor B (fictional) (edit before sending)")).toHaveValue(/we will take RM635 off/);
+  await expect(page.getByLabel("Draft offer to Pelvoro Builders (edit before sending)")).toHaveValue(/we will take RM635 off/);
   await expect(page.getByText(/costs RM15,000, less than the RM18,073 at stake/)).toBeVisible();
 });

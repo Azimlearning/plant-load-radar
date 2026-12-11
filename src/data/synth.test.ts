@@ -41,8 +41,8 @@ describe("invariants that must hold for ANY seed", () => {
     const demand = reqs.reduce((sum, r) => sum + r.volumeM3, 0);
 
     expect(demand - free, "story week is short by exactly the configured amount").toBe(params.story.shortfallM3);
-    expect(free, "Project A fits on its own").toBeGreaterThanOrEqual(params.story.internalRequestM3);
-    expect(free, "Project A plus Contractor B do not both fit").toBeLessThan(params.story.internalRequestM3 + params.story.externalRequestM3);
+    expect(free, "Velquin fits on its own").toBeGreaterThanOrEqual(params.story.internalRequestM3);
+    expect(free, "Velquin plus Pelvoro do not both fit").toBeLessThan(params.story.internalRequestM3 + params.story.externalRequestM3);
     expect(reqs.some((r) => r.id === "req-story-internal" && r.partyId === "project-a")).toBe(true);
     expect(reqs.some((r) => r.id === "req-story-external")).toBe(true);
   });
@@ -64,7 +64,7 @@ describe("the committed scenario tells the deck's story end to end", () => {
     expect(result.weeks.filter((w) => w.contested).map((w) => w.week)).toEqual([params.story.week]);
   });
 
-  it("Project A is served in week 43 and Contractor B is moved to week 44, not refused", () => {
+  it("Velquin is served in week 43 and Pelvoro is moved to week 44, not refused", () => {
     expect(placement("req-story-internal")).toMatchObject({ servedWeek: "2026-W43", status: "served" });
     expect(placement("req-story-external")).toMatchObject({ servedWeek: "2026-W44", status: "moved", weeksDeferred: 1 });
   });
@@ -224,8 +224,9 @@ describe("provenance and honesty", () => {
   });
 
   it("every party is labelled fictional, and the file says it is not Chin Hin data", () => {
-    expect(committed.projects.every((p) => p.name.includes("fictional"))).toBe(true);
-    expect(committed.customers.every((c) => c.name.includes("fictional"))).toBe(true);
+    // Invented names from params, each with the short form people write (ADR D-40)
+    expect(committed.projects.map((p) => p.name)).toEqual(params.projects.names.map((n) => n.name));
+    expect(committed.customers.map((c) => c.name)).toEqual(params.customers.names.map((n) => n.name));
     expect(committed.meta.notes.join(" ")).toMatch(/Not Chin Hin data/);
   });
 });

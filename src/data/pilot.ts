@@ -105,7 +105,6 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
   const fig = new Figures(s.weekLabel);
   const rows = financeRows(s, history, ledger);
   const daysSeeded = history.entries.reduce((t, e) => t + e.daysAvoided, 0);
-  const huddle = s.huddle;
   const rate = Math.max(0, ...s.projects.map((p) => dailyDelayRateRM(p)));
 
   const measures: Measure[] = [
@@ -135,15 +134,6 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
       target: "Set against the baseline, not promised up front",
       demo: `Stock limit ${fig.m3(s.plannerSettings.stockCapM3)} (an assumption)`,
       demoNote: "The board shows when building ahead covers a short week; yard space and curing are not modelled.",
-    },
-    {
-      id: "huddle",
-      label: "Under 30 minutes a week for the decision huddle",
-      how: "Time from the huddle page's timer and the scheduler's own log.",
-      baseline: "Timed in month 1",
-      target: huddle ? `Under ${fig.n(huddle.minutes)} minutes` : "Under the agreed time",
-      demo: huddle ? `${fig.n(huddle.minutes)} minutes planned, in ${fig.n(huddle.blocks.length)} blocks` : "No frame in this scenario",
-      demoNote: "The weekly huddle page builds the agenda from what is open; the timer is a convenience, not a record.",
     },
   ];
 

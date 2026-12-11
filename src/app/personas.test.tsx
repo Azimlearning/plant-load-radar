@@ -45,7 +45,7 @@ describe("the overview page (slides 1, 2, 6, 7)", () => {
     const text = html.replace(/<[^>]+>/g, " ");
     expect(text).toContain("RM435,616");
     expect(text).toContain("RM18,073");
-    expect(model.story!.verdict).toBe("Serve Project A (fictional). Offer Contractor B (fictional) the next free week, Week 44.");
+    expect(model.story!.verdict).toBe("Serve Velquin Residences. Offer Pelvoro Builders the next free week, Week 44.");
   });
   it("the synthetic notice comes first, and there are five people with a route each", () => {
     expect(first(html)).toBeGreaterThan(-1);
@@ -112,7 +112,7 @@ describe("the simulated outbox (slide 8, slide 10)", () => {
     const rows = buildOutboxRows({ week: pending.week, approvedBy: "Siti (scheduler)", now: new Date("2026-12-07T02:00:00Z"), drafts: pending.drafts, edited: {} });
     const m = buildOutbox(rows);
     const html = renderToStaticMarkup(<Outbox model={m} />);
-    expect(m.messages.map((x) => x.to)).toEqual(["Plant manager (weekly huddle)", "Contractor B (fictional)"]);
+    expect(m.messages.map((x) => x.to)).toEqual(["Plant manager (weekly huddle)", "Pelvoro Builders"]);
     expect(html).toContain("Nothing was sent");
     expect(html).toContain("Mon 21 Dec");
     expect(html).toContain("approved by Siti (scheduler)");

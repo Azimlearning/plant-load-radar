@@ -35,15 +35,15 @@ describe("what the add-ons show on the deck-story data", () => {
     expect(model.warning.summary).toMatch(/heading short/);
   });
   it("tells the deck's story: the contested week was visible in a programme before the request", () => {
-    expect(model.warning.story).toMatch(/Project A.*Week 43.*weeks of warning/);
+    expect(model.warning.story).toMatch(/Velquin.*Week 43.*weeks of warning/);
   });
-  it("prices Contractor B from its record, narrower than the assumed range", () => {
-    const b = model.reliability.rows.find((r) => r.customer.startsWith("Contractor B"))!;
+  it("prices Pelvoro from its record, narrower than the assumed range", () => {
+    const b = model.reliability.rows.find((r) => r.customer.startsWith("Pelvoro"))!;
     expect(b.fromRecord).toBe(true);
     expect(b.tighter).toMatch(/narrower/);
   });
   it("falls back to the assumed range for a customer with no record", () => {
-    const h = model.reliability.rows.find((r) => r.customer.startsWith("Contractor H"))!;
+    const h = model.reliability.rows.find((r) => r.customer.startsWith("Lunvaro"))!;
     expect(h.fromRecord).toBe(false);
   });
   it("says it is not a forecasting model and does not change the ranking", () => {

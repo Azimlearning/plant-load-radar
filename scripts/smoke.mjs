@@ -10,15 +10,15 @@ const base = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, ""
 const pages = [
   ["/", ["Plant overview", "Synthetic demo data", "Available capacity", "Capacity shortfall", "RM435,616", "Needs attention", "Recent decisions"]],
   ["/about", ["Plant Load Radar", "Synthetic demo data", "+83%", "RM435,616", "The rule, on one example", "Group finance"]],
-  ["/requests", ["Capacity requests", "Project A (fictional)", "Decision needed"]],
+  ["/requests", ["Capacity requests", "Velquin Residences", "Decision needed"]],
   ["/scenarios", ["Dataset & what-if scenarios", "Not connected", "Run scenario"]],
   ["/settings", ["Settings", "Governance (proposed, illustrative)"]],
-  ["/board", ["Week 43 is 2,000 m³ short", "RM145,205 a day × 3 days of slip", "RM18,073", "Covered by build-ahead", "What if Project A (fictional) had 20 days of float?", "Decisions waiting", "Show 6 more weeks"]],
+  ["/board", ["Week 43 is 2,000 m³ short", "RM145,205 a day × 3 days of slip", "RM18,073", "Covered by build-ahead", "What if Velquin Residences had 20 days of float?", "Decisions waiting", "Show 6 more weeks"]],
   ["/board?weeks=all", ["Show the first weeks only", "Reserved slots", "Seeded for the demo"]],
   ["/inbox", ["Orders inbox", "22 messages"]],
   ["/inbox/try?sample=msg-01", ["What each step did", "1,800 m³ free after confirmed orders, 3,800 m³ already requested", "Hi project planner"]],
-  ["/inbox/try?chat=sample", ["Read 4 messages from a WhatsApp chat export", "Hakim (Project D)", "quantity written in words"]],
-  ["/inbox/try?csv=sample", ["Contractor F", "What each step did"]],
+  ["/inbox/try?chat=sample", ["Read 4 messages from a WhatsApp chat export", "Hakim (Zelvina)", "quantity written in words"]],
+  ["/inbox/try?csv=sample", ["Bravento", "What each step did"]],
   ["/decisions", ["Approve and send", "Send to the huddle", "Mon 21 Dec", "make, move or buy", "walls-stage billing", "Offer the later week"]],
   ["/huddle", ["Weekly huddle", "Start the huddle", "Build-ahead plan to confirm", "Reserved slots"]],
   ["/ask?q=Can+we+take+800+m3+for+Johor+next+week%3F", ["Yes in Week 44 (4,100 m³ free). Week 43 would go 2,800 m³ short.", "Draft reply for the customer"]],
@@ -64,7 +64,7 @@ else console.log("ok   /do-image/do-01");
 if ((await fetch(`${base}/do-image/..%2F..%2Fsecret`)).status < 400) fail("/do-image accepted an id it should refuse");
 else console.log("ok   /do-image refuses an unknown id");
 
-const secrets = ["ANTHROPIC_API_KEY", "sk-ant-"];
+const secrets = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "sk-ant-", "sk-proj-"];
 for (const [path] of pages) {
   const body = await (await fetch(base + path)).text();
   const leaked = secrets.filter((s) => body.includes(s));

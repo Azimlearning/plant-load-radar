@@ -56,7 +56,7 @@ describe("the deck story is what the revised deck shows (slides 3, 7, 9, 10; ADR
     expect(recommend(planned, reqs).map((r) => r.week)).toEqual(["2026-W51"]);
   });
 
-  it("slide 7: Project A costs RM145k a day, and 3 days of slip is RM435k", () => {
+  it("slide 7: Velquin costs RM145k a day, and 3 days of slip is RM435k", () => {
     const a = deck.projects.find((p) => p.projectId === "project-a")!;
     expect(dailyDelayRateRM(a)).toBeCloseTo(145205.48, 2);
     const rec = recommend(planned, reqs)[0]!;
@@ -65,7 +65,7 @@ describe("the deck story is what the revised deck shows (slides 3, 7, 9, 10; ADR
     expect(Math.round(served.valueRM)).toBe(435616);
   });
 
-  it("slide 7: Contractor B's order is worth about RM18k and moves to week 44; Project A is served", () => {
+  it("slide 7: Pelvoro's order is worth about RM18k and moves to week 44; Velquin is served", () => {
     const rec = recommend(planned, reqs)[0]!;
     expect(rec.served.map((s) => s.requestId)).toEqual(["req-story-internal"]);
     const b = rec.deferred.find((d) => d.requestId === "req-story-external")!;
@@ -109,16 +109,16 @@ describe("what the screens say", () => {
     expect(text).toContain("RM145,205 a day × 3 days of slip");
   });
 
-  it("the float what-if serves Contractor B and prices Project A at RM0 (slide 7, second example)", () => {
+  it("the float what-if serves Pelvoro and prices Velquin at RM0 (slide 7, second example)", () => {
     const w = board.whatIf!;
     expect(w.title).toContain("20 days of float");
-    expect(w.served.map((l) => l.who)).toContain("Contractor B (fictional)");
-    expect(w.served.find((l) => l.who.startsWith("Contractor B"))!.value).toBe("RM18,073");
-    expect(w.moved.find((l) => l.who.startsWith("Project A"))!.value).toBe("RM0");
+    expect(w.served.map((l) => l.who)).toContain("Pelvoro Builders");
+    expect(w.served.find((l) => l.who.startsWith("Pelvoro"))!.value).toBe("RM18,073");
+    expect(w.moved.find((l) => l.who.startsWith("Velquin"))!.value).toBe("RM0");
   });
 
-  it("the what-if changes nothing: the real decision is still to serve Project A", () => {
-    expect(board.recommendations[0]!.served.map((l) => l.who)).toEqual(["Project A (fictional)"]);
+  it("the what-if changes nothing: the real decision is still to serve Velquin", () => {
+    expect(board.recommendations[0]!.served.map((l) => l.who)).toEqual(["Velquin Residences"]);
   });
 
   it("every figure on the rendered board is in the model's allowed list", () => {
@@ -128,9 +128,9 @@ describe("what the screens say", () => {
     expect(stray).toEqual([]);
   });
 
-  it("the reply to Contractor B promises a calendar date, as slide 10 does", () => {
+  it("the reply to Pelvoro promises a calendar date, as slide 10 does", () => {
     const d = buildDecisions(deck, [], null);
-    const reply = d.pending[0]!.drafts.replies.find((r) => r.to.startsWith("Contractor B"))!;
+    const reply = d.pending[0]!.drafts.replies.find((r) => r.to.startsWith("Pelvoro"))!;
     expect(reply.text).toContain("We can deliver from Mon 21 Dec (Week 44). Shall I lock that in?");
     expect(reply.text).not.toMatch(/RM\d/);
     expect(d.allowedFigures).toContain("21");
@@ -165,8 +165,8 @@ describe("the board's horizon and reserved slots (L3)", () => {
   it("lists the two seeded slots with their release dates, and marks a visitor's own call-off", () => {
     const b = buildBoard(deck);
     expect(b.slots!.rows.map((r) => [r.project, r.weekName, r.volume, r.releases, r.source])).toEqual([
-      ["Project E (fictional)", "Week 45", "800 m³", "Mon 21 Dec", "Seeded for the demo"],
-      ["Project H (fictional)", "Week 46", "500 m³", "Mon 28 Dec", "Seeded for the demo"],
+      ["Sendora Gardens", "Week 45", "800 m³", "Mon 21 Dec", "Seeded for the demo"],
+      ["Durvana Heights", "Week 46", "500 m³", "Mon 28 Dec", "Seeded for the demo"],
     ]);
     const r = checkCallOff(deck, { projectId: "project-d", week: "2027-W01", volumeM3: "300", requestedBy: "Hakim" }, []);
     if (!r.ok) throw new Error("setup");
@@ -229,24 +229,24 @@ describe("deck-story parameters carry provenance", () => {
   it("the file says it is synthetic, fictional and not Chin Hin data", () => {
     expect(deck.meta.kind).toBe("synthetic");
     expect(deck.meta.notes.join(" ")).toMatch(/Not Chin Hin data/);
-    expect(deck.projects.every((p) => p.name.includes("fictional"))).toBe(true);
+    expect(deck.projects.every((p) => !/fictional|Project [A-Z]\b/.test(p.name) && p.alias)).toBe(true);
   });
 });
 
 describe("the sister plant: move before refuse (ADR D-37)", () => {
   const p = buildDecisions(deck, [], null).pending[0]!;
-  it("offers Contractor B from Plant T: hauling costs less than its margin, and the projects that wait for free stay put", () => {
+  it("offers Pelvoro from Tanjung Merbau plant: hauling costs less than its margin, and the projects that wait for free stay put", () => {
     expect(p.sister!.rows.map((r) => [r.who, r.worthIt])).toEqual([
-      ["Contractor B (fictional)", true],
-      ["Project D (fictional)", false],
-      ["Project C (fictional)", false],
+      ["Pelvoro Builders", true],
+      ["Zelvina Court", false],
+      ["Torvelle Heights", false],
     ]);
     expect(p.sister!.rows[0]!.text).toContain("Hauling 600 m³ from there costs RM15,000, less than the RM18,073 at stake");
   });
   it("no request is confirmed after the planning date", () => {
     expect(deck.requests.filter((r) => r.confirmedOn >= deck.asOf!)).toEqual([]);
   });
-  it("no project still taking blocks hands over before the planning date; Project A is on its deadline", () => {
+  it("no project still taking blocks hands over before the planning date; Velquin is on its deadline", () => {
     expect(deck.projects.filter((c) => c.projectedHandover <= deck.asOf!)).toEqual([]);
     const a = deck.projects.find((c) => c.projectId === "project-a")!;
     expect([a.projectedHandover, a.handoverDeadline, a.bufferDays]).toEqual(["2027-03-31", "2027-03-31", 0]);
