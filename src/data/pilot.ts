@@ -127,6 +127,16 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
       demoNote: "By construction: the rule only decides new requests and confirmed orders are committed capacity it never takes back. A test asserts it.",
     },
     {
+      // Deck slide A9 measures it; added 2026-12-11 so the app matches the deck.
+      id: "lost",
+      label: "Outside orders lost after a wait offer",
+      how: "Orders cancelled after the plant offered a later week, counted by Sales against the decision ledger.",
+      baseline: "Counted in month 1 from sales records",
+      target: "Set against the baseline, not promised up front",
+      demo: `${fig.n(rows.filter((r) => r.servedSide === "internal").length)} of ${fig.n(rows.length)} decisions offered an outside order a later week`,
+      demoNote: "The demo counts the wait offers only. Whether a customer cancels is not simulated, so no order is shown as lost.",
+    },
+    {
       id: "stock",
       label: "Lower days of finished AAC held, with planned pre-build",
       how: "Stock levels by week from the plant, before and after, against the month-1 baseline.",

@@ -532,6 +532,11 @@ adoption". Meeting time is a process measure. Found in the brief analysis of 202
 **Trade-off:** deck slide 11 still states the under-30-minutes target; the app no longer measures it. Say so in the demo
 notes until the deck is updated.
 
+**Amendment (2026-12-11, same day):** a fourth measure added to match deck slide A9: "Outside orders lost after a wait
+offer", counted by Sales. A business outcome, so it fits this ADR. The demo column counts only the wait offers in the
+seeded history ("3 of 5 decisions offered an outside order a later week"); cancellations are not simulated, so no order
+is ever shown as lost.
+
 ## D-42 — OpenAI is the default model provider (2026-12-11)
 
 **Decision:** the model layer calls OpenAI by default: `src/llm/openai.ts`, Chat Completions with a strict JSON schema

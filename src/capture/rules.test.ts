@@ -4,6 +4,7 @@ import { loadJsonDataset } from "@/data/loaders";
 import { InboxFileSchema } from "@/data/schema";
 import { loadCaptureInputs } from "@/data/inbox";
 import { extractWithRules, detectFlags } from "./rules";
+import { findProduct } from "./normalise";
 
 const { known } = loadCaptureInputs();
 import type { ExtractedLine } from "./types";
@@ -146,5 +147,16 @@ describe("the rules reader on the authored samples", () => {
         }
       }
     }
+  });
+});
+
+describe("a thickness with no \"AAC\" written", () => {
+  it("reads as AAC, only inferred, with the reason", () => {
+    expect(findProduct("order 2 lori blok 100mm esok pagi")).toMatchObject({ value: "AAC block 100 mm", confidence: "inferred" });
+    expect(findProduct("boleh supply 300 kubik 100mm untuk 18hb")).toMatchObject({ value: "AAC block 100 mm", confidence: "inferred" });
+    expect(findProduct("panel 75mm please")).toMatchObject({ value: "AAC panel 75 mm", confidence: "inferred" });
+    expect(findProduct("need 300 m3 by Friday")).toMatchObject({ value: null, confidence: "missing" });
+    // "AAC" written still wins, confirmed
+    expect(findProduct("AAC 100mm")).toMatchObject({ value: "AAC block 100 mm", confidence: "confirmed" });
   });
 });

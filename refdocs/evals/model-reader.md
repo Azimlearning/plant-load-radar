@@ -17,4 +17,4 @@ On the 22 invented sample messages with hand-written gold readings. The gold sha
 **Invented and confirmed** is the number to watch: a value the gold says is missing or conflicting that the reader still marked Confirmed after grounding. It should be zero.
 
 - Model: gpt-4o-mini. Run on 2026-12-11. Calls that failed and were scored as no lines: 0.
-- Tokens: 12749 in, 2873 out. Cost: about US$0.0036 at the published price (see PRICES_USD_PER_MTOK in src/llm/eval.ts for the source and date).
+- Tokens: 12749 in, 2891 out. Cost: about US$0.0036 at the published price (see PRICES_USD_PER_MTOK in src/llm/eval.ts for the source and date).

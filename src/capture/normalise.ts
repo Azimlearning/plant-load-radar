@@ -53,9 +53,19 @@ export function findParties(text: string, names: readonly string[]): { name: str
 
 // ---- product ----------------------------------------------------------------------------------------
 
+// "blok 100mm" or "300 kubik 100mm": a thickness with no "AAC". The plant makes only AAC, so it is read as AAC, but only
+// as inferred, with the reason shown, for a person to check (seen in the mixed Malay-English samples, L20).
+function bareThickness(text: string, offset: number): Found<string | null> {
+  const m = /\b(?:(block|blok|panel)\s+)?(\d{2,3})\s?mm\b/i.exec(text);
+  if (!m) return { value: null, confidence: "missing", source: null, reason: "no product named" };
+  const kind = /panel/i.test(m[1] ?? "") ? "panel" : "block";
+  const start = m.index + offset;
+  return { value: `AAC ${kind} ${m[2]} mm`, confidence: "inferred", source: { start, end: start + m[0].length }, reason: `"AAC" not written; read from the thickness` };
+}
+
 export function findProduct(text: string, offset = 0): Found<string | null> {
   const aac = /\bAAC\b(?:\s+(block|blok|panel))?/i.exec(text);
-  if (!aac) return { value: null, confidence: "missing", source: null, reason: "no product named" };
+  if (!aac) return bareThickness(text, offset);
   const kind = /panel/i.test(aac[1] ?? "") ? "panel" : "block";
   const thickness = /\b(\d{2,3})\s?mm\b/i.exec(text);
   const start = aac.index + offset;

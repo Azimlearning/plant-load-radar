@@ -9,7 +9,7 @@ On the 5 invented sample messages with hand-written gold readings. The gold shar
 | Field | Right | Wrong | Value accuracy | Invented and confirmed | Correctly left unsure |
 |---|---|---|---|---|---|
 | customer | 5 | 0 | 100% | 0 | 0 |
-| product | 3 | 2 | 60% | 0 | 0 |
+| product | 5 | 0 | 100% | 0 | 0 |
 | volumeM3 | 3 | 2 | 60% | 0 | 0 |
 | neededBy | 4 | 1 | 80% | 0 | 0 |
 | reference | 1 | 2 | 33% | 0 | 2 |
