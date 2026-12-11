@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Kota Tinggi AAC line ramp-up (2018\u20132020)",
+    "retrieved": "2026-12-11",
+    "licence": "Press reports recorded as facts with citation; no text reproduced.",
+    "caveats": [
+      "Analyst and press figures, not Chin Hin's own disclosure of utilisation.",
+      "Used only as a precedent for a new line's ramp-up, never as a forecast for the Serendah line."
+    ]
+  },
+  "facts": [
+    {
+      "key": "kotatinggi.capacity_added_m3_year",
+      "label": "AAC capacity added by the Kota Tinggi line",
+      "value": 600000,
+      "unit": "m3 per year",
+      "period": "2018",
+      "sourceName": "The Edge Financial Daily, 8 Oct 2018",
+      "sourceUrl": "https://www.theedgemarkets.com/article/1h19-production-rampup-expected-chin-hin",
+      "reliability": "secondary"
+    },
+    {
+      "key": "kotatinggi.utilisation_2018_10",
+      "label": "Kota Tinggi line utilisation, October 2018",
+      "value": 0.25,
+      "unit": "fraction",
+      "period": "2018-10",
+      "sourceName": "The Edge Financial Daily, 8 Oct 2018 (research note)",
+      "sourceUrl": "https://www.theedgemarkets.com/article/1h19-production-rampup-expected-chin-hin",
+      "reliability": "secondary"
+    },
+    {
+      "key": "kotatinggi.utilisation_plan_fy2019",
+      "label": "Utilisation the same note assumed for FY2019",
+      "value": 0.75,
+      "unit": "fraction",
+      "period": "FY2019",
+      "sourceName": "The Edge Financial Daily, 8 Oct 2018 (research note)",
+      "sourceUrl": "https://www.theedgemarkets.com/article/1h19-production-rampup-expected-chin-hin",
+      "reliability": "secondary"
+    },
+    {
+      "key": "kotatinggi.utilisation_2020_01",
+      "label": "Kota Tinggi line utilisation, January 2020",
+      "value": 0.35,
+      "unit": "fraction",
+      "period": "2020-01",
+      "sourceName": "Focus Malaysia, Jan 2020 (TA Securities)",
+      "sourceUrl": "https://focusmalaysia.my/chin-hins-earnings-seen-flattish-going-forward-says-ta/",
+      "reliability": "secondary"
+    }
+  ]
+}

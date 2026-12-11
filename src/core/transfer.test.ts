@@ -24,3 +24,17 @@ describe("move before refuse (ADR D-37)", () => {
     expect(c!.fits).toBe(false);
   });
 });
+
+describe("make, move or buy (ADR D-39)", () => {
+  it("offers buying in only when the sister plant cannot take it and buying costs less than waiting", () => {
+    const out = moveBeforeRefuse(rec([entry("moved", 600, 30_000), entry("big", 900, 50_000), entry("cheap", 300, 1_000)]), sister, { premiumPerM3RM: 45 });
+    expect(out.map((c) => [c.requestId, c.worthIt, c.buyInCostRM, c.buyWorthIt])).toEqual([
+      ["big", false, 40_500, true],
+      ["moved", true, null, false],
+      ["cheap", false, 13_500, false],
+    ]);
+  });
+  it("without a buy-in option, never suggests one", () => {
+    expect(moveBeforeRefuse(rec([entry("big", 900, 50_000)]), sister)[0]).toMatchObject({ buyInCostRM: null, buyWorthIt: false });
+  });
+});

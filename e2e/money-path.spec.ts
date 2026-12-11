@@ -89,6 +89,26 @@ test("a call-off reaches into 2027, shows on the board, and leaves the week-43 d
   await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ }).first()).toBeVisible();
 });
 
+test("Fill the line: the slider prices the idle line, and a signed contract holds its weeks without touching week 43 (D-38)", async ({ page }) => {
+  await page.goto("/fill");
+  await expect(page.getByText(/Utilisation of the new line: 35%/)).toBeVisible();
+  await page.getByRole("slider").fill("15"); // index 15 = 75%
+  await expect(page.getByText(/Utilisation of the new line: 75%/)).toBeVisible();
+  await page.getByLabel("Outside customer").selectOption({ label: "Contractor B (fictional)" });
+  await page.getByLabel("First week").selectOption("2027-W03");
+  await page.getByLabel("For how long").selectOption("4");
+  await page.getByLabel("Cubic metres a week").fill("300");
+  await page.getByLabel("Your name (required)").fill("Aina (e2e)");
+  await page.getByRole("button", { name: "Sign the contract" }).click();
+  await expect(page.getByText(/Contract signed/)).toBeVisible();
+  const signed = page.getByRole("group", { name: "Signed contracts" });
+  await expect(signed.getByText("RM33,400")).toBeVisible();
+  await expect(signed.getByText("Week 48 to Week 51")).toBeVisible();
+
+  await page.goto("/decisions");
+  await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ }).first()).toBeVisible();
+});
+
 test("the board shows slide 9's six weeks, and twelve on request", async ({ page }) => {
   await page.goto("/board");
   const bars = page.locator("svg.chart-svg path.bar-short, svg.chart-svg path.bar-spare");
@@ -138,6 +158,8 @@ test("your numbers: a lower late penalty for Project A changes the call, and not
   await expect(page.getByText("With your numbers the call changes")).toBeVisible();
   await page.getByRole("button", { name: "Back to the dataset's numbers" }).click();
   await expect(page.getByText("With your numbers the call")).toHaveCount(0);
-  await expect(page.getByText("Before moving anyone: can Plant T (fictional) make it?")).toBeVisible();
+  await expect(page.getByText("Before moving anyone: make, move or buy")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What these blocks unlock for the developer" })).toBeVisible();
+  await expect(page.getByLabel("Draft offer to Contractor B (fictional) (edit before sending)")).toHaveValue(/we will take RM635 off/);
   await expect(page.getByText(/costs RM15,000, less than the RM18,073 at stake/)).toBeVisible();
 });

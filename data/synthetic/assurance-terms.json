@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "note": "Illustrative commercial terms for Supply Assurance contracts (ADR D-38) and the decision card's buy-in and walls-billing lines (ADR D-39). Invented for the demo; Chin Hin has published no such terms."
+  },
+  "depositShare": {
+    "value": 0.1,
+    "why": "ILLUSTRATIVE: 10% of the order value paid up front, credited back against deliveries. A round figure in the range of construction-supply deposits; the pilot would test what customers accept."
+  },
+  "creditPerM3RM": {
+    "value": 25,
+    "why": "ILLUSTRATIVE: what the plant owes per m³ of a guaranteed week it misses. Set equal to the sister plant's haul cost per m³ (deck-story params), the cost of the plant's own fallback, so the plant never promises more than it can make good."
+  },
+  "maxWeeks": {
+    "value": 12,
+    "why": "JUDGEMENT: no contract longer than the plan's horizon, so every week it covers is on the board."
+  },
+  "utilisationSteps": {
+    "value": 5,
+    "why": "MECHANICAL: the utilisation slider moves in 5-point steps."
+  },
+  "aacShareOfPrice": {
+    "low": 0.007,
+    "high": 0.01,
+    "why": "ILLUSTRATIVE: share of a home's selling price that its AAC wall blocks cost. Worked from an assumed 15–22 m³ of blocks a unit at about RM278/m³ (RM4,200–6,100) against a RM629,000 unit (RM530m GDV over 842 units, property-portal figures, low authority). Sets how much walls-stage billing a cubic metre unlocks."
+  },
+  "buyInPremiumPerM3RM": {
+    "value": 45,
+    "why": "ILLUSTRATIVE: extra cost per m³ of buying equivalent blocks from another maker through the group's distribution arm instead of making them. Above the sister plant's RM25/m³ haul, so moving between plants is tried first."
+  }
+}

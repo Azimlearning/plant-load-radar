@@ -82,7 +82,7 @@ function Pending({ p, action, huddleAction, approverNote, scenario }: { p: Pendi
       {p.sister ? (
         <section className="sister" aria-labelledby={`sister-${p.week}`}>
           <h3 id={`sister-${p.week}`} className="section-title">
-            Before moving anyone: can {p.sister.plant} make it?
+            Before moving anyone: make, move or buy
           </h3>
           <ul className="lines">
             {p.sister.rows.map((r) => (
@@ -91,7 +91,41 @@ function Pending({ p, action, huddleAction, approverNote, scenario }: { p: Pendi
               </li>
             ))}
           </ul>
-          <p className="muted">Advice only: the haul cost and the sister plant&apos;s spare are illustrative inputs, and no transfer price is charged between plants. Approve or change below as usual.</p>
+          <p className="muted">Advice only: the haul cost, the sister plant&apos;s spare and the buy-in premium are illustrative inputs, and no transfer price is charged between plants. Approve or change below as usual.</p>
+        </section>
+      ) : null}
+      {p.walls && p.walls.rows.length > 0 ? (
+        <section className="sister" aria-labelledby={`walls-${p.week}`}>
+          <h3 id={`walls-${p.week}`} className="section-title">
+            What these blocks unlock for the developer
+          </h3>
+          <ul className="lines">
+            {p.walls.rows.map((r) => (
+              <li key={r.who}>
+                <strong>{r.who}</strong> {r.text}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">{p.walls.note}</p>
+        </section>
+      ) : null}
+      {p.offPeak && p.offPeak.rows.length > 0 ? (
+        <section className="sister" aria-labelledby={`offpeak-${p.week}`}>
+          <h3 id={`offpeak-${p.week}`} className="section-title">
+            Offer the later week
+          </h3>
+          <ul className="lines">
+            {p.offPeak.rows.map((r) => (
+              <li key={r.who}>
+                <strong>{r.who}</strong> {r.text}
+                <label className="offpeak-draft">
+                  Draft offer to {r.who} (edit before sending)
+                  <textarea defaultValue={r.draft} rows={3} />
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p className="muted">{p.offPeak.note}</p>
         </section>
       ) : null}
       <form className="form" action={action}>

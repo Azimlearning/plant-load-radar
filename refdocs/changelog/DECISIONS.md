@@ -459,6 +459,47 @@ with no public source. A move is advice only: recording it is the next step if t
 
 ---
 
+## D-38 — Supply Assurance contracts and the "Fill the line" page (2026-12-11)
+
+**Decision:** an outside customer can commit m³ a week for a run of weeks that starts at least as far ahead as a
+reserved slot. It pays a deposit (a share of the order value, credited against deliveries) and gets a guaranteed week;
+if the plant misses, it owes an agreed credit per m³. The committed volume is held exactly like a reserved slot
+(committed volume the rule never takes back), so no rule changes. The page also shows the new line's utilisation and
+payback and an idle-week offer list. Deposit share, credit and margin are illustrative inputs; capacity, capex and the
+Kota Tinggi ramp-up are public.
+
+**Why:** the brief's demand-planning half asks for one view of committed demand; contracting it is cheaper and more
+honest than forecasting it (D-02). Forward volume fills the new line, deposits bring cash in early (the brief's success
+measure), and a customer who commits money is not inflating urgency.
+
+**Rejected:** raising the price in a short week (anti-profiteering optics, and it punishes loyal customers); offering
+contracts to internal projects (a transfer price, which the brief rules out); folding the credit into the rule's
+ringgit at stake (unnecessary once the volume is held as committed).
+
+**Trade-off:** contracts compete with walk-in orders for the same weeks; the minimum lead time and the spare-capacity
+check keep them out of weeks that are already short. Customers may refuse a deposit; the pilot tests that.
+
+---
+
+## D-39 — Walls-stage billing, buy-in and off-peak offers on the decision card (2026-12-11)
+
+**Decision:** three advice-only additions to each short week's decision card. (1) For internal deliveries, the
+walls-stage progress billing the blocks unlock (HDA Schedules G/H: 10% of the price), as a band from an illustrative
+share of a project's price that AAC makes up. (2) After the sister plant, a buy-in option through the distribution arm
+at an illustrative premium per m³, suggested only when it costs less than the ringgit at stake. (3) For an outside
+customer moved to a later week, a drafted off-peak offer capped by the price of patience (D-33). None changes the rule
+or what is recorded.
+
+**Why:** walls billing shows a developer why a guaranteed week matters (the pricing anchor for D-38); buy-in makes
+"never refuse" true at group level; the off-peak draft turns an existing figure into an action a person can send.
+
+**Rejected:** adding walls billing to the ringgit at stake (a week's delay of a progress claim costs interest, not a
+penalty, so it would double-count against the late-handover cost); buying in automatically (a person decides).
+
+**Trade-off:** three more blocks on an already long card; each is one short list.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

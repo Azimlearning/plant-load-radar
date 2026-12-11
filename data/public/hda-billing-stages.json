@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "title": "HDA progress billing: the walls stage",
+    "retrieved": "2026-12-11",
+    "licence": "Statutory schedules recorded as facts with citation; no text reproduced.",
+    "caveats": [
+      "Schedule G (landed) and Schedule H (strata) both set a 10% stage for walls; the exact wording differs."
+    ]
+  },
+  "facts": [
+    {
+      "key": "hda.stage.walls_share",
+      "label": "Progress billing when the walls are up, with door and window frames in place (HDA Schedules G and H)",
+      "value": 0.1,
+      "unit": "fraction of the purchase price",
+      "period": "Housing Development (Control and Licensing) Regulations 1989, as amended",
+      "sourceName": "Housing Development Act Schedule H, via HBA",
+      "sourceUrl": "https://www.hba.org.my/laws/housing_reg/2002/schedule_h.htm",
+      "reliability": "primary"
+    }
+  ]
+}

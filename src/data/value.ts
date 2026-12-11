@@ -156,8 +156,7 @@ export function buildValue(s: SyntheticScenario, assumed: ValueInputs, carrying:
 
 const pick = (b: { why: string; replaceWith: string }): { why: string; replaceWith: string } => ({ why: b.why, replaceWith: b.replaceWith });
 
-/** Server-side: read the scenario, the assumed bands and the public carrying-cost range through the manifest-enforcing loader. */
-export function loadValue(): ValueModel {
+function loadValueParts(): { s: SyntheticScenario; assumed: ValueInputs; carrying: { low: number; high: number; source: string } } {
   const s = loadJsonDataset(ACTIVE_SCENARIO_FILE, SyntheticScenarioSchema).data;
   const assumed = loadJsonDataset(VALUE_INPUTS_FILE, ValueInputsSchema).data;
   const facts = loadJsonDataset(CARRYING_FILE, PublicFactsFileSchema).data.facts;
@@ -168,5 +167,17 @@ export function loadValue(): ValueModel {
   };
   const low = get("carrying.total.low");
   const high = get("carrying.total.high");
-  return buildValue(s, assumed, { low: low.value, high: high.value, source: low.sourceName });
+  return { s, assumed, carrying: { low: low.value, high: high.value, source: low.sourceName } };
+}
+
+/** Server-side: read the scenario, the assumed bands and the public carrying-cost range through the manifest-enforcing loader. */
+export function loadValue(): ValueModel {
+  const { s, assumed, carrying } = loadValueParts();
+  return buildValue(s, assumed, carrying);
+}
+
+/** Server-side: the worked example's base total a year (the figure `/value` shows), for comparison on other pages. */
+export function todayCostBaseRM(): number {
+  const { s, assumed, carrying } = loadValueParts();
+  return totalOf(valueCase(resolveInputs(s, assumed, carrying))).base;
 }

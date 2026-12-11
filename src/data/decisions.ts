@@ -3,6 +3,7 @@
 
 import { flipPoints } from "@/core/flip";
 import { moveBeforeRefuse } from "@/core/transfer";
+import { wallsBillingRM } from "@/core/walls";
 import { recommend } from "@/core/planner";
 import { CHANGE_REASONS, type Refusal } from "@/ledger/decide";
 import { receivedLocalDate } from "@/capture/normalise";
@@ -12,7 +13,11 @@ import { Figures, lineFormatter, type Line, type RecommendationView } from "./bo
 import { buildStrip, type Strip } from "./load";
 import { toPlannedWeekCapacities, toPricedRequests } from "./scenario";
 import { HUDDLE_FLAG_REFUSAL_TEXT } from "./huddle-flags";
-import type { DemoHistory, HuddleFlag, LedgerLine, LedgerRow, SyntheticScenario } from "./schema";
+import { ASSURANCE_TERMS_FILE } from "./fill";
+import { patienceFor } from "./levers";
+import { RECORDS_FILE } from "./addons";
+import { loadJsonDataset } from "./loaders";
+import { AssuranceTermsFileSchema, CustomerRecordsFileSchema, PublicFactsFileSchema, type AssuranceTermsFile, type CustomerRecordsFile, type DemoHistory, type HuddleFlag, type LedgerLine, type LedgerRow, type SyntheticScenario } from "./schema";
 import { financeRows } from "./finance";
 
 /** Fixed messages by refusal code. The page never prints text taken from the address bar. */
@@ -51,8 +56,28 @@ export interface PendingView {
   flagged: { by: string; when: string } | null;
   /** How far each request's ringgit would have to move to change the call, and who should own that input (ADR D-35). */
   inputs: InputCheck[];
-  /** Before a request is pushed back: could the sister plant make it that week for less (ADR D-37)? */
+  /** Before a request is pushed back: could the sister plant make it, or could it be bought in, for less (ADR D-37, D-39)? */
   sister: SisterView | null;
+  /** Walls-stage billing internal deliveries unlock for the developer (ADR D-39). Shown only. */
+  walls: { rows: { who: string; text: string }[]; note: string } | null;
+  /** Drafted off-peak offers for outside customers moved to a later week, capped by the price of patience (ADR D-39). */
+  offPeak: { rows: { who: string; text: string; draft: string }[]; note: string } | null;
+}
+
+/** Inputs for the decision card's walls, buy-in and off-peak lines (ADR D-39). Absent: those lines are not shown. */
+export interface DecisionExtras {
+  terms: AssuranceTermsFile;
+  records: CustomerRecordsFile;
+  wallsStageShare: number;
+}
+
+const HDA_FILE = "public/hda-billing-stages.json";
+
+/** Server-side: the illustrative terms, customer records and the HDA walls stage, through the manifest-enforcing loader. */
+export function loadDecisionExtras(): DecisionExtras {
+  const walls = loadJsonDataset(HDA_FILE, PublicFactsFileSchema).data.facts.find((f) => f.key === "hda.stage.walls_share");
+  if (!walls || typeof walls.value !== "number") throw new Error("Public fact hda.stage.walls_share is missing or not a number");
+  return { terms: loadJsonDataset(ASSURANCE_TERMS_FILE, AssuranceTermsFileSchema).data, records: loadJsonDataset(RECORDS_FILE, CustomerRecordsFileSchema).data, wallsStageShare: walls.value };
 }
 export interface SisterView {
   plant: string;
@@ -91,8 +116,12 @@ export function flaggedView(f: HuddleFlag | undefined, fig: Figures): { by: stri
   return f ? { by: fig.text(f.flaggedBy), when: fig.text(formatDayShort(receivedLocalDate(f.flaggedAt))) } : null;
 }
 
-export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[], error: string | null, drafter: Drafter = templateDrafter, flags: readonly HuddleFlag[] = []): DecisionsModel {
+export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[], error: string | null, drafter: Drafter = templateDrafter, flags: readonly HuddleFlag[] = [], extras?: DecisionExtras): DecisionsModel {
   const fig = new Figures(s.weekLabel);
+  const avgPrice = s.customers.reduce((t, c) => t + c.pricePerM3RM, 0) / s.customers.length;
+  const buyIn = extras ? { premiumPerM3RM: extras.terms.buyInPremiumPerM3RM.value } : undefined;
+  const ROUND = 10_000;
+  const k = (x: number) => Math.round(x / ROUND) * ROUND;
   const weeks = toPlannedWeekCapacities(s);
   const reqs = toPricedRequests(s);
   const decided = new Set(ledger.map((r) => r.week));
@@ -101,6 +130,7 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
   const pending: PendingView[] = recommend(weeks, reqs)
     .filter((r) => !decided.has(r.week))
     .map((r) => {
+      const sisterIds = new Set(s.sisterPlant ? moveBeforeRefuse(r, s.sisterPlant).filter((c) => c.worthIt).map((c) => c.requestId) : []);
       const view: RecommendationView = {
         week: r.week,
         weekName: fig.week(r.week),
@@ -140,16 +170,51 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
         sister: s.sisterPlant
           ? {
               plant: fig.text(s.sisterPlant.name),
-              rows: moveBeforeRefuse(r, s.sisterPlant).map((c) => {
+              rows: moveBeforeRefuse(r, s.sisterPlant, buyIn).map((c) => {
                 const who = fmt.who(c.requestId);
                 const room = `${fig.text(s.sisterPlant!.name)} has ${fig.m3(c.spareM3)} spare in ${fig.week(r.week)}`;
+                const buy =
+                  c.buyInCostRM === null
+                    ? "Move it to a later week."
+                    : c.atStakeRM <= 0
+                      ? "Waiting costs it nothing, so buying it in is not worth paying for either: move it to a later week."
+                      : c.buyWorthIt
+                        ? `Buying it in through the distribution arm costs about ${fig.rm(c.buyInCostRM)} more than making it, less than the ${fig.rm(c.atStakeRM)} at stake: buy it in for this week.`
+                        : `Buying it in would cost about ${fig.rm(c.buyInCostRM)} more, above the ${fig.rm(c.atStakeRM)} at stake: move it to a later week.`;
                 const text = !c.fits
-                  ? `${room}: not enough for ${fig.m3(c.volumeM3)}. Move it to a later week.`
+                  ? `${room}: not enough for ${fig.m3(c.volumeM3)}. ${buy}`
                   : c.worthIt
                     ? `${room}. Hauling ${fig.m3(c.volumeM3)} from there costs ${fig.rm(c.haulCostRM)}, less than the ${fig.rm(c.atStakeRM)} at stake: offer it from ${fig.text(s.sisterPlant!.name)} this week instead of a later week.`
                     : `${room}, but waiting costs ${fig.rm(c.atStakeRM)} and hauling costs ${fig.rm(c.haulCostRM)}: let it wait.`;
-                return { who, worthIt: c.worthIt, text };
+                return { who, worthIt: c.worthIt || c.buyWorthIt, text };
               }),
+            }
+          : null,
+        walls: extras
+          ? {
+              rows: [...r.served, ...r.deferred]
+                .filter((e) => e.side === "internal")
+                .map((e) => {
+                  const b = wallsBillingRM(e.volumeM3, avgPrice, extras.wallsStageShare, extras.terms.aacShareOfPrice);
+                  return { who: fmt.who(e.requestId), text: `${fig.m3(e.volumeM3)} of blocks unlocks about ${fig.rm(k(b.low))}–${fig.n(k(b.high))} of walls-stage billing for the developer.` };
+                }),
+              note: `Under the Housing Development Act a developer bills ${fig.n(extras.wallsStageShare * PERCENT)}% of the price once the walls are up, and these blocks are the walls. Not added to the ringgit at stake: a week's delay of that billing costs the developer interest, not a penalty. It is why a developer would pay for a guaranteed week (Fill the line). Illustrative: blocks assumed ${fig.dec(extras.terms.aacShareOfPrice.low * PERCENT, 1)}–${fig.dec(extras.terms.aacShareOfPrice.high * PERCENT, 1)}% of a home's price at the dataset's average price per m³.`,
+            }
+          : null,
+        offPeak: extras
+          ? {
+              rows: patienceFor(s, extras.records, r)
+                .filter((p) => p.offer.high > 0 && p.movedTo)
+                .map((p) => {
+                  const who = fmt.who(p.requestId);
+                  const off = Math.floor(p.offer.low);
+                  return {
+                    who,
+                    text: `${sisterIds.has(p.requestId) ? `If ${fig.text(s.sisterPlant!.name)} cannot ship it: ` : ""}moved to ${fig.week(p.movedTo!)}, the plant can offer between ${fig.rm(p.offer.low)} and ${fig.rm(p.offer.high)} off to take the later week and still come out ahead.`,
+                    draft: `Hello, this is ${fig.text(s.plant.name)}. ${fig.week(r.week)} is full, so we cannot make your ${fig.m3(p.volumeM3)} that week. If you can take it in ${fig.week(p.movedTo!)}, we will take ${fig.rm(off)} off the order. Reply to confirm.`,
+                  };
+                }),
+              note: "The offer is capped by the price of patience on Commercial levers: never more than the expected loss if the customer walks, nor more than the rule's choice saves. The draft uses the low end. A person edits and sends it; nothing is sent from here. Internal projects are never offered money.",
             }
           : null,
       };

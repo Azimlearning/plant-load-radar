@@ -47,6 +47,7 @@ const SECTIONS = [
       { href: "/decisions", label: "Review & decide" },
       { href: "/addons", label: "Early warning & reliability" },
       { href: "/levers", label: "Commercial levers" },
+      { href: "/fill", label: "Fill the line" },
       { href: "/huddle", label: "Weekly huddle" },
       { href: "/ask", label: "Ask the board" },
     ],
@@ -82,12 +83,13 @@ const SECONDARY = [
 ] as const satisfies readonly { href: PageHref; label: string; icon: IconName }[];
 
 /** The demo path (ADR D-35): the pages a first-time viewer sees in the sidebar, and the order "Next" walks them. */
-const CORE = new Set<PageHref>(["/", "/requests", "/board", "/decisions", "/ledger"]);
+const CORE = new Set<PageHref>(["/", "/requests", "/board", "/decisions", "/ledger", "/fill"]);
 const STORY: readonly { href: PageHref; label: string }[] = [
   { href: "/", label: "Plant overview" },
   { href: "/board", label: "Capacity & ranking" },
   { href: "/decisions", label: "Review & decide" },
   { href: "/ledger", label: "Decision log" },
+  { href: "/fill", label: "Fill the line" },
 ];
 const extra = (core: boolean) => (core ? undefined : "");
 

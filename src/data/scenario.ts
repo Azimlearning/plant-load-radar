@@ -13,10 +13,11 @@ const DAYS_PER_WEEK = 7;
 /** Date used when a scenario has no `asOf`: early enough that every unconfirmed reservation is still active. */
 const BEFORE_ANY_RELEASE = "1970-01-01";
 
-/** Capacity per week with firm orders and still-active reservations taken out as committed volume (slide 7, guardrail 2). */
+/** Capacity per week with firm orders, still-active reservations and assured contract volume (D-38) taken out as committed volume (slide 7, guardrail 2). */
 export function toWeekCapacities(s: SyntheticScenario): WeekCapacity[] {
   const asOf = s.asOf ?? BEFORE_ANY_RELEASE;
-  return s.capacity.map((c) => ({ week: c.week, capacityM3: c.capacityM3, committedM3: committedForWeek(s.firmOrders, s.reservations ?? [], c.week, asOf) }));
+  const assured = (week: string) => (s.assured ?? []).filter((a) => a.week === week).reduce((t, a) => t + a.m3, 0);
+  return s.capacity.map((c) => ({ week: c.week, capacityM3: c.capacityM3, committedM3: committedForWeek(s.firmOrders, s.reservations ?? [], c.week, asOf) + assured(c.week) }));
 }
 
 /**

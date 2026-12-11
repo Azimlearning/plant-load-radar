@@ -5,7 +5,7 @@
 import { DAYS_PER_YEAR, externalValueRM } from "@/core/costs";
 import { recommendationWithChoice } from "@/core/decision";
 import { expectedDemand } from "@/core/earlywarning";
-import { patienceOffer, sellableWeeks, termsCostRM } from "@/core/levers";
+import { patienceOffer, sellableWeeks, termsCostRM, type SellableWeek } from "@/core/levers";
 import { recommend, type Recommendation } from "@/core/planner";
 import { walkChance, type Band } from "@/core/reliability";
 import { decide } from "@/core/rule";
@@ -62,6 +62,63 @@ export interface LeversModel {
 
 const costOf = (r: Recommendation) => r.deferred.reduce((sum, d) => sum + d.valueRM, 0);
 
+export interface PatienceOffer {
+  requestId: string;
+  customerId: string;
+  volumeM3: number;
+  movedTo: Week | null;
+  atRiskRM: number;
+  walk: Band & { fromRecord: boolean };
+  /** How far the rule's choice beats serving this customer first; infinite when it cannot be served first. */
+  advantageRM: number;
+  offer: Band;
+}
+
+/** The price of patience (D-33) for each outside customer the rule moves out of `rec.week`. Internal projects are never offered money. */
+export function patienceFor(s: SyntheticScenario, records: CustomerRecordsFile, rec: Recommendation): PatienceOffer[] {
+  const weeks = toPlannedWeekCapacities(s);
+  const requests = toPricedRequests(s);
+  const partyOf = new Map(s.requests.map((r) => [r.id, r.partyId] as const));
+  const customers = new Map(s.customers.map((c) => [c.customerId, c] as const));
+  const assumed = { low: records.assumedWalkChance.low, high: records.assumedWalkChance.high };
+  const recordOf = new Map(records.records.map((r) => [r.customerId, r] as const));
+  const out: PatienceOffer[] = [];
+  for (const d of rec.deferred) {
+    const c = customers.get(partyOf.get(d.requestId) ?? "");
+    if (d.side !== "external" || !c) continue; // no transfer pricing
+    const r = recordOf.get(c.customerId);
+    const walk = walkChance(r?.waitOffersDeclined ?? 0, r?.waitOffers ?? 0, records.confidenceZ.value, assumed);
+    const atRiskRM = externalValueRM(d.volumeM3, c);
+    let advantageRM = Number.POSITIVE_INFINITY;
+    try {
+      advantageRM = Math.max(0, costOf(recommendationWithChoice(weeks, requests, rec.week, d.requestId)) - costOf(rec));
+    } catch {
+      // It cannot be served first (it does not fit the week), so only the expected loss bounds the offer.
+    }
+    out.push({ requestId: d.requestId, customerId: c.customerId, volumeM3: d.volumeM3, movedTo: d.movedTo ?? null, atRiskRM, walk, advantageRM, offer: patienceOffer(walk, atRiskRM, advantageRM) });
+  }
+  return out;
+}
+
+/** Capacity nobody is going to ask for, per week from today: free − placed by the rule − programme demand (D-33). */
+export function sellableFor(s: SyntheticScenario, programmes: ProgrammesFile): SellableWeek[] {
+  const today = s.asOf ? weekOfDate(s.asOf) : s.capacity[0]!.week;
+  const weeks = toPlannedWeekCapacities(s);
+  const requests = toPricedRequests(s);
+  const decision = decide(weeks, requests);
+  const volumeOf = new Map(requests.map((r) => [r.id, r.volumeM3] as const));
+  const placed = new Map<Week, number>();
+  for (const p of decision.placements) if (p.servedWeek) placed.set(p.servedWeek, (placed.get(p.servedWeek) ?? 0) + (volumeOf.get(p.requestId) ?? 0));
+  const expected = new Map<Week, number>();
+  for (const e of expectedDemand(stagesOf(programmes), knownDemand(s, true))) expected.set(e.week, (expected.get(e.week) ?? 0) + e.expectedM3);
+  return sellableWeeks(
+    [...weeks]
+      .sort((a, b) => a.week.localeCompare(b.week))
+      .filter((w) => w.week >= today)
+      .map((w) => ({ week: w.week, freeM3: Math.max(0, w.capacityM3 - w.committedM3), placedM3: placed.get(w.week) ?? 0, expectedM3: expected.get(w.week) ?? 0 })),
+  );
+}
+
 export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, records: CustomerRecordsFile, capital: { low: number; high: number; source: string }): LeversModel {
   const fig = new Figures(s.weekLabel);
   const names = new Map<string, string>([...s.projects.map((p) => [p.projectId, p.name] as const), ...s.customers.map((c) => [c.customerId, c.name] as const)]);
@@ -74,24 +131,12 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
 
   const weeks = toPlannedWeekCapacities(s);
   const requests = toPricedRequests(s);
-  const partyOf = new Map(s.requests.map((r) => [r.id, r.partyId] as const));
   const customers = new Map(s.customers.map((c) => [c.customerId, c] as const));
   const unitMargins = s.customers.map((c) => c.pricePerM3RM - c.variableCostPerM3RM);
   const unitMargin = { low: Math.min(...unitMargins), high: Math.max(...unitMargins) };
 
   // ---- 1. Spare capacity to sell -------------------------------------------------------------------------------
-  const decision = decide(weeks, requests);
-  const volumeOf = new Map(requests.map((r) => [r.id, r.volumeM3] as const));
-  const placed = new Map<Week, number>();
-  for (const p of decision.placements) if (p.servedWeek) placed.set(p.servedWeek, (placed.get(p.servedWeek) ?? 0) + (volumeOf.get(p.requestId) ?? 0));
-  const expected = new Map<Week, number>();
-  for (const e of expectedDemand(stagesOf(programmes), knownDemand(s, true))) expected.set(e.week, (expected.get(e.week) ?? 0) + e.expectedM3);
-  const sell = sellableWeeks(
-    [...weeks]
-      .sort((a, b) => a.week.localeCompare(b.week))
-      .filter((w) => w.week >= today)
-      .map((w) => ({ week: w.week, freeM3: Math.max(0, w.capacityM3 - w.committedM3), placedM3: placed.get(w.week) ?? 0, expectedM3: expected.get(w.week) ?? 0 })),
-  );
+  const sell = sellableFor(s, programmes);
   const sellRows: SellRow[] = sell.map((w) => ({
     week: wk(w.week),
     free: fig.m3(w.freeM3),
@@ -120,36 +165,19 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
   const totalSellable = openWeeks.reduce((sum, w) => sum + w.sellableM3, 0);
 
   // ---- 2. Price of patience ------------------------------------------------------------------------------------
-  const assumed = { low: records.assumedWalkChance.low, high: records.assumedWalkChance.high };
-  const recordOf = new Map(records.records.map((r) => [r.customerId, r] as const));
-  const patienceRows: PatienceRow[] = [];
-  for (const rec of recommend(weeks, requests)) {
-    for (const d of rec.deferred) {
-      const c = customers.get(partyOf.get(d.requestId) ?? "");
-      if (d.side !== "external" || !c) continue; // internal projects are never offered money: no transfer pricing
-      const r = recordOf.get(c.customerId);
-      const walk = walkChance(r?.waitOffersDeclined ?? 0, r?.waitOffers ?? 0, records.confidenceZ.value, assumed);
-      const atRisk = externalValueRM(d.volumeM3, c);
-      let advantage = Number.POSITIVE_INFINITY;
-      try {
-        advantage = Math.max(0, costOf(recommendationWithChoice(weeks, requests, rec.week, d.requestId)) - costOf(rec));
-      } catch {
-        // It cannot be served first (it does not fit the week), so only the expected loss bounds the offer.
-      }
-      const offer = patienceOffer(walk, atRisk, advantage);
-      patienceRows.push({
-        customer: name(c.customerId),
-        request: `${fig.m3(d.volumeM3)} for ${wk(rec.week)}`,
-        movedTo: d.movedTo ? wk(d.movedTo) : "No week with room yet",
-        atRisk: fig.rm(atRisk),
-        walk: `${pct(walk.low)}–${pct(walk.high)}`,
-        fromRecord: walk.fromRecord,
-        offer: rmBand(offer),
-        perM3: `RM${per(offer.low / d.volumeM3)}–${per(offer.high / d.volumeM3)}`,
-        advantage: Number.isFinite(advantage) ? fig.rm(advantage) : "Cannot be served first",
-      });
-    }
-  }
+  const patienceRows: PatienceRow[] = recommend(weeks, requests).flatMap((rec) =>
+    patienceFor(s, records, rec).map((p) => ({
+      customer: name(p.customerId),
+      request: `${fig.m3(p.volumeM3)} for ${wk(rec.week)}`,
+      movedTo: p.movedTo ? wk(p.movedTo) : "No week with room yet",
+      atRisk: fig.rm(p.atRiskRM),
+      walk: `${pct(p.walk.low)}–${pct(p.walk.high)}`,
+      fromRecord: p.walk.fromRecord,
+      offer: rmBand(p.offer),
+      perM3: `RM${per(p.offer.low / p.volumeM3)}–${per(p.offer.high / p.volumeM3)}`,
+      advantage: Number.isFinite(p.advantageRM) ? fig.rm(p.advantageRM) : "Cannot be served first",
+    })),
+  );
   const lead = patienceRows[0];
 
   // ---- 3. Margin after payment terms ---------------------------------------------------------------------------
@@ -207,7 +235,7 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
       summary: lead ? `${lead.customer} waits: offer up to ${lead.offer} (${lead.perM3} per m³) and the plant is still ahead.` : "",
       rows: patienceRows,
       empty: "No outside customer is being asked to wait right now.",
-      method: `Break-even offer = chance the customer walks if asked to wait (its record, or the assumed ${pct(assumed.low)}–${pct(assumed.high)}) × what the plant loses if it walks (order margin + account value). Never more than how far the rule's choice beats serving that customer first, so following the rule and paying the offer still costs less. A ceiling for a person to use, not a Chin Hin discount policy. Internal projects are never offered money.`,
+      method: `Break-even offer = chance the customer walks if asked to wait (its record, or the assumed ${pct(records.assumedWalkChance.low)}–${pct(records.assumedWalkChance.high)}) × what the plant loses if it walks (order margin + account value). Never more than how far the rule's choice beats serving that customer first, so following the rule and paying the offer still costs less. A ceiling for a person to use, not a Chin Hin discount policy. Internal projects are never offered money.`,
     },
     terms: {
       summary: slowest ? `${slowest.customer} pays in ${slowest.days}: financing eats ${slowest.eaten} of its margin.` : "",

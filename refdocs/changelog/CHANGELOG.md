@@ -28,6 +28,23 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-11 — L22 walls billing, make/move/buy, off-peak offer (ADR D-39)
+- **Reported:** user: "build 4-6 too".
+- **Changed:** three advice-only blocks on each short week's decision card. (1) "What these blocks unlock for the developer": walls-stage billing per internal delivery (`src/core/walls.ts`; HDA 10% stage in new `public/hda-billing-stages.json`; AAC share of a home's price 0.7–1%, illustrative). Week 43: Project A's 1,500 m³ unlocks about RM3.92m–5.6m; not added to the ringgit at stake. (2) "Make, move or buy": after the sister plant, buying in through the distribution arm at an illustrative RM45/m³ premium (`moveBeforeRefuse` gains an optional `buyIn`). In week 43 it is not worth it (C and D wait for free) and the card says why. (3) "Offer the later week": a drafted discount for Contractor B (RM635, the low end of the RM635–3,342 price of patience), via `patienceFor` extracted from levers. `buildDecisions` takes the inputs as an optional argument; inputs added to `assurance-terms.json` (manifest updated). Docs: plan, execution, ADR D-39, feature inventory 31–33, judge Q&A #10–11.
+- **Verified:** `npm test` 685/685; typecheck, lint, check:literals (88 files) clean; `npm run build` then `npm run e2e:run` 125 passed, 1 skipped (phone demo path); local smoke passed; Decisions viewed in the browser. The first build failed type check on a new test file (missing `action` prop); fixed and rerun.
+
+### 2026-12-11 — L21 Fill the line (ADR D-38)
+- **Reported:** user: "Yes, build 1–3" (new-line utilisation and payback, Supply Assurance contracts, idle-week offer list).
+- **Changed:** new page `/fill`, fifth stop on the demo path. `src/core/utilisation.ts`, `src/core/assurance.ts` (+ tests); `src/data/assurance.ts` (check, apply), `src/data/fill.ts` (view-model); `assured` on the scenario schema, held as committed volume in `toWeekCapacities`; visitor store `assurance` (cleared on demo reset); `sellableFor` extracted from levers; `todayCostBaseRM` in value. Data: `public/kota-tinggi-rampup.json` (The Edge 2018, Focus Malaysia 2020), `synthetic/assurance-terms.json` (illustrative), manifest rows. Docs: plan, execution, ADR D-38, feature inventory 28–30, judge Q&A #11.
+- **Numbers (illustrative margin RM28/m³):** a utilisation point on the new line is about RM283,000 a year; 35% instead of 75% leaves about RM11,305,000 a year; payback 8.1 years at 35%, 3.8 at 75%; today's short-week cost RM2,087,000 a year for comparison.
+- **Verified:** `npm test` 676/676; typecheck, lint, check:literals (87 files) clean; `npm run build` then `npm run e2e:run` 125 passed, 1 skipped (phone demo path); local smoke passed; `/fill` viewed in the browser.
+
+### 2026-12-11 — Research: beyond the brief (no code)
+- **Reported:** user wants an added advantage beyond completing the brief (the ExxonMobil CCS/valuation pattern).
+- **Changed:** `refdocs/research/2026-12-11-beyond-the-brief.md`: ranked ideas with sources. Finding: Chin Hin's new Serendah line adds over 1M m³ a year; the 2018 Kota Tinggi line ran at about 25–35% against a 75% plan; on the app's placeholder margin a repeat costs about RM11.2m a year, about 5x the app's whole short-week cost (RM2.09m). Top idea: "Don't forecast demand, contract it" (Supply Assurance contracts), with the HDA walls stage (10% of price) as the developer pricing anchor.
+- **Decided:** nothing yet; building it (L21) needs the user's choice and an ADR.
+- **Verified:** sources checked by web search today; numbers worked out in the session (illustrative, labelled).
+
 ### 2026-12-11 — L20 your numbers, a sister plant, mixed-language messages (D-37)
 - **Reported:** user picked "do 1,2,3,7" from the suggestion list (7 is L19 above).
 - **Changed:** (1) Decisions has "Try your own numbers": a project's late penalty a day, slip days and float, and a customer's margin per m³; the same calculator reruns in the browser and says whether the call changes; nothing is recorded. (2) Plant T (fictional), data only: spare m³ in weeks 42–44 and RM25/m³ haul (both illustrative); `src/core/transfer.ts` checks each request the rule pushes back, and the decision card says whether to offer it from Plant T. Week 43: Contractor B's 600 m³ costs RM15,000 to haul, less than RM18,073, so it is offered from Plant T. (3) `inbox-samples-mixed.json`: 5 Malay-English messages with gold written before the reader ran; `npm run eval:mixed:rules` / `eval:mixed:model`; listed on the try page. Also: requests confirmed after the planning date now sit on the day before it. `DAYS_PER_WEEK` is exported from `src/core/weeks.ts`. Judge Q&A: fixed the robustness answer (95% / 21.7×, not "2.7×"), added the BM reader numbers and a sister-plant answer.
@@ -35,7 +52,7 @@ Rules that make this file worth keeping:
 - **Diagnosed:** mixed-language baseline for the rules reader: customer 5/5, product 3/5, volume 3/5, needed-by 4/5, reference 1/3 (`refdocs/evals/mixed-rules-reader.md`). That gap is what the live model run should close.
 - **Deviations:** none from the L20 plan.
 - **Verified:** `npm test` 662/662; typecheck, lint, `check:literals` clean; `npm run build` then `npm run e2e:run` 120 passed, 1 skipped (phone demo-path test); `npm run smoke` all passed; Your numbers checked in the browser (Project A at RM1,000 a day: Contractor B goes first, Project A RM3,000).
-- **Known issues / next steps:** the live model run on the mixed messages needs `ANTHROPIC_API_KEY`. A move to Plant T is advice only; it is not recorded in the decision log. Not committed.
+- **Known issues / next steps:** the live model run on the mixed messages needs `ANTHROPIC_API_KEY`. A move to Plant T is advice only; it is not recorded in the decision log. Committed with L19 as `02e90ad` and pushed on the user's go-ahead; Vercel deployed it and the live smoke passed.
 
 ### 2026-12-11 — L19 deck v27: week 43 in the app, and no project hands over in the past (D-36)
 - **Reported:** deck v27 hand-off: "Make the app show deck weeks (week 43 rather than W51)" and "the scenario date fixes still apply"; user: "update from the deck", then "follow the deck".
@@ -44,7 +61,7 @@ Rules that make this file worth keeping:
 - **Diagnosed:** the late-handover cost depends only on projected handover minus (deadline + buffer), so moving both dates together leaves every ringgit unchanged; Project A on its deadline still gives 3 late days for a week's wait.
 - **Deviations:** see the L19 execution doc (docs after code; request ids keep ISO weeks).
 - **Verified:** `npm test` 653/653 (RM435,616 and RM18,073 asserted unchanged); typecheck, lint, `check:literals` clean; `npm run e2e:run` after `npm run build` 119 passed, 1 skipped; `npm run smoke` all passed; a scan of 19 routes' page text finds no ISO week label outside request ids and the dataset notes.
-- **Known issues / next steps:** the last "W51" line on deck slide 6 can now be deleted. Not committed.
+- **Known issues / next steps:** the last "W51" line on deck slide 6 can now be deleted. Committed in `02e90ad` (with L20) and pushed.
 
 ### 2026-12-08 — Pushed to GitHub; the live site deploys from it
 - **Changed:** `origin` is now https://github.com/Azimlearning/plant-load-radar (the local repo's history was joined to GitHub's with a merge that keeps the local files; no force push). L11–L18 pushed.

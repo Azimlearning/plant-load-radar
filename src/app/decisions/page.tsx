@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { loadNavCounts } from "@/ledger/nav-session";
-import { buildDecisions, refusalText } from "@/data/decisions";
+import { buildDecisions, loadDecisionExtras, refusalText } from "@/data/decisions";
 import { loadScenario } from "@/ledger/scenario-session";
 import { ledgerMode, loadRows } from "@/ledger/session";
 import { getProvider } from "@/llm";
@@ -16,7 +16,7 @@ export default async function DecisionsPage({ searchParams }: PageProps<"/decisi
   await connection();
   const { error } = await searchParams;
   const scenario = await loadScenario();
-  const model = buildDecisions(scenario, await loadRows(scenario), refusalText(typeof error === "string" ? error : undefined), undefined, await huddleFlagStore.read());
+  const model = buildDecisions(scenario, await loadRows(scenario), refusalText(typeof error === "string" ? error : undefined), undefined, await huddleFlagStore.read(), loadDecisionExtras());
 
   // With the model writer on, polish each draft; every text is checked to add no number of its own, else the template stays.
   const provider = getProvider();

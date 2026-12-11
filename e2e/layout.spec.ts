@@ -25,6 +25,7 @@ const ROUTES = [
   "/sources",
   "/addons",
   "/levers",
+  "/fill",
   "/inbox/try?sample=msg-04",
   "/requests",
   "/scenarios",

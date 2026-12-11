@@ -36,4 +36,11 @@ The demo opens on a four-step path (Overview → Capacity & ranking → Review &
 
 ## 10. "What if another plant has room?"
 **Say:** "Before anyone is told to wait, the decision card checks the sister plant. In the demo, Plant T has 800 m³ spare in week 43. Hauling Contractor B's 600 m³ costs RM15,000, less than the RM18,073 at stake, so the card suggests offering it from Plant T. The haul cost and Plant T's spare are illustrative, there is no transfer price, and the scheduler still decides."
-**Backed by:** Decisions → "Before moving anyone" (ADR D-37).
+**Backed by:** Decisions → "Before moving anyone: make, move or buy" (ADR D-37, D-39).
+
+## 11. "Isn't this just a prioritisation tool? What's the bigger idea?"
+**Say:** "The brief prices the short week. The bigger number is the idle one. Chin Hin's new Serendah line adds over a million m³ a year; the last new line, Kota Tinggi, ran at about 25 to 35% for over a year against a 75% plan. On our illustrative margin, a repeat costs about RM11.3m a year, five times everything the short-week problem costs. So we don't forecast demand, we contract it: outside customers commit weekly volume with a deposit credited against deliveries and get a guaranteed week. That fills the line, brings cash in before production, and gives the plant one view of committed demand."
+**If pushed on the margin:** "It's the same RM28 per m³ placeholder the cost page uses, since no AAC price is public. Each utilisation point is worth about RM283,000 a year on it; plug in the real margin and the slider updates."
+**If pushed on customers refusing deposits:** "It's refundable against deliveries, so it costs them only the time value, and the pilot tests exactly that with three to five customers."
+**If asked why a developer would pay:** "Under the Housing Development Act they bill 10% of the price once the walls are up, and our blocks are the walls. On the decision card, Project A's 1,500 m³ unlocks about RM3.9m to RM5.6m of that billing (illustrative share). They're buying their billing date, not blocks."
+**Backed by:** Fill the line (`/fill`, ADR D-38); the decision card's walls line (ADR D-39); sources on the page.

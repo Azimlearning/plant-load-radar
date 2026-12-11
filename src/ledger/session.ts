@@ -9,7 +9,7 @@ import type { LedgerRow, SyntheticScenario } from "@/data/schema";
 import { COOKIE_NAME, decodeRows, encodeRows, MAX_COOKIE_CHARS } from "./cookie-ledger";
 import { recordDecision, type DecisionInput, type Outcome } from "./decide";
 import { fileStore } from "./store";
-import { callOffStore, capturedStore, huddleFlagStore, outboxStore } from "./visitor";
+import { assuranceStore, callOffStore, capturedStore, huddleFlagStore, outboxStore } from "./visitor";
 
 import { ledgerMode } from "./mode";
 export { ledgerMode };
@@ -43,5 +43,6 @@ export async function resetDemo(): Promise<boolean> {
   await outboxStore.clear();
   await huddleFlagStore.clear();
   await capturedStore.clear();
+  await assuranceStore.clear();
   return true;
 }

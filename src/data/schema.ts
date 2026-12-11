@@ -316,6 +316,8 @@ export const SyntheticScenarioSchema = z
     reservations: z
       .array(z.object({ id: z.string().min(1), projectId: z.string().min(1), week: WeekSchema, reservedM3: z.number().positive(), releaseOn: IsoDateSchema, callOffConfirmed: z.boolean() }))
       .optional(),
+    /** Volume outside customers committed under Supply Assurance contracts (ADR D-38): held like a reserved slot. */
+    assured: z.array(z.object({ id: z.string().min(1), customerId: z.string().min(1), week: WeekSchema, m3: z.number().positive() })).optional(),
     /** Slide 7: call-offs confirmed `aheadWeeks` ahead earn a slot; an unused slot is released `releaseDaysBefore` days before the week. */
     reservationPolicy: z.object({ aheadWeeks: z.number().int().positive(), releaseDaysBefore: z.number().int().nonnegative() }).optional(),
     /** The weekly huddle's time frame and agenda blocks (slide 11: under 30 minutes). */
@@ -329,6 +331,10 @@ export const SyntheticScenarioSchema = z
     (s.reservations ?? []).forEach((r, i) => {
       if (!s.projects.some((p) => p.projectId === r.projectId)) ctx.addIssue({ code: "custom", path: ["reservations", i, "projectId"], message: `Unknown project ${r.projectId}` });
       if (!s.capacity.some((c) => c.week === r.week)) ctx.addIssue({ code: "custom", path: ["reservations", i, "week"], message: `Unknown week ${r.week}` });
+    });
+    (s.assured ?? []).forEach((a, i) => {
+      if (!s.customers.some((c) => c.customerId === a.customerId)) ctx.addIssue({ code: "custom", path: ["assured", i, "customerId"], message: `Unknown customer ${a.customerId}` });
+      if (!s.capacity.some((c) => c.week === a.week)) ctx.addIssue({ code: "custom", path: ["assured", i, "week"], message: `Unknown week ${a.week}` });
     });
     if (s.huddle && s.huddle.blocks.reduce((t, b) => t + b.minutes, 0) > s.huddle.minutes) {
       ctx.addIssue({ code: "custom", path: ["huddle", "blocks"], message: "Huddle blocks exceed the huddle's minutes" });
@@ -427,6 +433,31 @@ export const CallOffSchema = z.object({
   requestedBy: z.string().trim().min(1).max(80),
 });
 export type CallOff = z.output<typeof CallOffSchema>;
+
+/** A Supply Assurance contract an outside customer signed (ADR D-38). Figures are recomputed from the scenario, never stored from the form. */
+export const AssuranceContractSchema = z.object({
+  id: z.string().min(1),
+  createdAt: z.iso.datetime(),
+  customerId: z.string().min(1),
+  startWeek: WeekSchema,
+  weeks: z.number().int().positive(),
+  m3PerWeek: z.number().int().positive(),
+  signedBy: z.string().trim().min(1).max(80),
+});
+export type AssuranceContract = z.output<typeof AssuranceContractSchema>;
+
+const Note = z.string().min(1);
+/** Terms and the new-line facts the Fill the line page uses (ADR D-38). Every value carries why. */
+export const AssuranceTermsFileSchema = z.object({
+  meta: z.object({ kind: z.literal("synthetic"), note: Note }),
+  depositShare: z.object({ value: z.number().min(0).max(1), why: Note }),
+  creditPerM3RM: z.object({ value: z.number().nonnegative(), why: Note }),
+  maxWeeks: z.object({ value: z.number().int().positive(), why: Note }),
+  utilisationSteps: z.object({ value: z.number().int().positive(), why: Note }),
+  aacShareOfPrice: z.object({ low: z.number().gt(0).max(1), high: z.number().gt(0).max(1), why: Note }).refine((b) => b.low <= b.high, "low must not exceed high"),
+  buyInPremiumPerM3RM: z.object({ value: z.number().nonnegative(), why: Note }),
+});
+export type AssuranceTermsFile = z.output<typeof AssuranceTermsFileSchema>;
 
 /** An order line a named person added to the board from a read message (L14). The server re-read the message; no figure came from the form. */
 export const CapturedRequestSchema = z.object({

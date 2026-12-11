@@ -19,7 +19,7 @@ const pages = [
   ["/inbox/try?sample=msg-01", ["What each step did", "1,800 m³ free after confirmed orders, 3,800 m³ already requested", "Hi project planner"]],
   ["/inbox/try?chat=sample", ["Read 4 messages from a WhatsApp chat export", "Hakim (Project D)", "quantity written in words"]],
   ["/inbox/try?csv=sample", ["Contractor F", "What each step did"]],
-  ["/decisions", ["Approve and send", "Send to the huddle", "Mon 21 Dec"]],
+  ["/decisions", ["Approve and send", "Send to the huddle", "Mon 21 Dec", "make, move or buy", "walls-stage billing", "Offer the later week"]],
   ["/huddle", ["Weekly huddle", "Start the huddle", "Build-ahead plan to confirm", "Reserved slots"]],
   ["/ask?q=Can+we+take+800+m3+for+Johor+next+week%3F", ["Yes in Week 44 (4,100 m³ free). Week 43 would go 2,800 m³ short.", "Draft reply for the customer"]],
   ["/calloffs", ["Confirm a call-off", "Reserved slots", "Seeded for the demo"]],
@@ -31,6 +31,7 @@ const pages = [
   ["/sources", ["Sources and assumptions", "Every data file the app can load", "References cited in the pitch"]],
   ["/addons", ["Demand early warning", "Customer reliability profile", "not a forecasting model"]],
   ["/levers", ["Spare capacity to sell", "Price of patience", "Margin after payment terms"]],
+  ["/fill", ["The new line: what an empty week costs", "Supply Assurance", "Who to offer the idle weeks to", "Kota Tinggi"]],
 ];
 
 let failed = 0;
