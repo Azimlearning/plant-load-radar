@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoWeeksInYear, weekOfDate, weekSequence, weekStart } from "./weeks";
+import { isoWeeksInYear, weekNumberOf, weekOfDate, weekOfNumber, weekSequence, weeksBetween, weekStart } from "./weeks";
 
 describe("ISO weeks", () => {
   it("week 1 of 2026 starts on Monday 29 Dec 2025", () => {
@@ -44,5 +44,21 @@ describe("ISO weeks", () => {
     expect(() => weekStart("2026-43")).toThrow();
     expect(() => weekStart("2027-W53")).toThrow(/no week 53/);
     expect(() => weekSequence("2026-W01", 0)).toThrow();
+  });
+});
+
+describe("a plan's own week numbering (ADR D-36)", () => {
+  const anchor = { iso: "2026-W51", label: 43 } as const;
+  it("names weeks from the anchor and runs on across a 53-week year end", () => {
+    expect(weekNumberOf("2026-W51", anchor)).toBe(43);
+    expect(weekNumberOf("2026-W49", anchor)).toBe(41);
+    expect(weekNumberOf("2026-W53", anchor)).toBe(45);
+    expect(weekNumberOf("2027-W01", anchor)).toBe(46);
+    expect(weekNumberOf("2026-W51")).toBe(51);
+  });
+  it("turns a plan week back into its ISO week", () => {
+    expect(weekOfNumber(43, anchor)).toBe("2026-W51");
+    expect(weekOfNumber(46, anchor)).toBe("2027-W01");
+    expect(weeksBetween("2026-W53", "2027-W01")).toBe(1);
   });
 });

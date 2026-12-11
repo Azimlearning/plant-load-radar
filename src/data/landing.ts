@@ -53,7 +53,7 @@ export function loadFacts(dir?: string): PublicFact[] {
 }
 
 export function buildLanding(s: SyntheticScenario, facts: readonly PublicFact[]): LandingModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const existing = factOf(facts, "chinhin.aac.capacity.existing_m3_year");
   const total = factOf(facts, "chinhin.aac.capacity.total_after_third_m3_year");
   const pipeline = factOf(facts, "chinhin.pipeline.total_rm_billion");

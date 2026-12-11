@@ -14,10 +14,12 @@ import type { DecisionsModel, PendingView } from "@/data/decisions";
 import { CHANGE_REASONS, MAX_NAME, MAX_NOTE } from "@/ledger/decide";
 import { MAX_DRAFT_CHARS } from "@/ledger/outbox";
 import { Shell, type NavCounts } from "../shell";
+import type { SyntheticScenario } from "@/data/schema";
+import { YourNumbers } from "./your-numbers";
 
 type FormAction = (formData: FormData) => void | Promise<void>;
 
-function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; action: FormAction; huddleAction?: FormAction; approverNote: string }) {
+function Pending({ p, action, huddleAction, approverNote, scenario }: { p: PendingView; action: FormAction; huddleAction?: FormAction; approverNote: string; scenario?: SyntheticScenario }) {
   return (
     <section className="card" aria-labelledby={`pending-${p.week}`}>
       <p className="eyebrow">Decision needed</p>
@@ -75,6 +77,22 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
           </div>
           <p className="muted">A small change that flips the call deserves a second look at the input behind it before approving.</p>
         </details>
+      ) : null}
+      {scenario ? <YourNumbers scenario={scenario} week={p.week} /> : null}
+      {p.sister ? (
+        <section className="sister" aria-labelledby={`sister-${p.week}`}>
+          <h3 id={`sister-${p.week}`} className="section-title">
+            Before moving anyone: can {p.sister.plant} make it?
+          </h3>
+          <ul className="lines">
+            {p.sister.rows.map((r) => (
+              <li key={r.who} className={r.worthIt ? "sister-yes" : undefined}>
+                <strong>{r.who}</strong> {r.text}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">Advice only: the haul cost and the sister plant&apos;s spare are illustrative inputs, and no transfer price is charged between plants. Approve or change below as usual.</p>
+        </section>
       ) : null}
       <form className="form" action={action}>
         <input type="hidden" name="week" value={p.week} />
@@ -182,7 +200,7 @@ function Pending({ p, action, huddleAction, approverNote }: { p: PendingView; ac
   );
 }
 
-export function Decisions({ model, action, huddleAction, resetAction, counts }: { model: DecisionsModel; action: FormAction; huddleAction?: FormAction; resetAction?: () => void | Promise<void>; counts?: NavCounts }) {
+export function Decisions({ model, action, huddleAction, resetAction, counts, scenario }: { model: DecisionsModel; action: FormAction; huddleAction?: FormAction; resetAction?: () => void | Promise<void>; counts?: NavCounts; scenario?: SyntheticScenario }) {
   return (
     <Shell counts={counts} current="/decisions" banner={model.banner} title={model.title} lede={<>
         <Intro text={model.intro} />
@@ -198,7 +216,7 @@ export function Decisions({ model, action, huddleAction, resetAction, counts }: 
           <p className="muted">{model.emptyNote}</p>
         </section>
       ) : (
-        model.pending.map((p) => <Pending key={p.week} p={p} action={action} huddleAction={huddleAction} approverNote={model.approverNote} />)
+        model.pending.map((p) => <Pending key={p.week} p={p} action={action} huddleAction={huddleAction} approverNote={model.approverNote} scenario={scenario} />)
       )}
       {resetAction ? (
         <form className="form" action={resetAction}>

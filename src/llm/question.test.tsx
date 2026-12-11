@@ -116,9 +116,9 @@ describe("Ask the board with a model reading", () => {
   it("answers from the calculator and says which reader read the words", () => {
     const parsed = questionFromModel(honestQ3, Q3, deck.asOf!);
     const model = buildAsk(deck, { q: Q3 }, { parsed, readBy: "scripted reader 5" });
-    const rules = buildAsk(deck, { q: "800 m3 for Johor week 52" });
+    const rules = buildAsk(deck, { q: "800 m3 for Johor week 44" });
     expect(model.answer?.headline).toBe(rules.answer?.headline); // same question, same calculator answer
-    expect(model.answer?.detail[0]).toMatch(/^Read as: 800 m³ in Week 52 for Johor \("the week after next", counted from the as-of date\)\. Read by scripted reader 5; the answer is the calculator's\.$/);
+    expect(model.answer?.detail[0]).toMatch(/^Read as: 800 m³ in Week 44 for Johor \("the week after next", counted from the as-of date\)\. Read by scripted reader 5; the answer is the calculator's\.$/);
   });
 
   it("every figure on the rendered page is accounted for, including the reader's name and quoted words", () => {

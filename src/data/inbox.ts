@@ -189,6 +189,13 @@ export function loadCaptureInputs(): { known: KnownParty[]; samples: InboxMessag
   return { known, samples };
 }
 
+export const MIXED_INBOX_FILE = "synthetic/inbox-samples-mixed.json";
+
+/** The five mixed Malay-English messages (L20): offered on the try page, scored apart from the 22-message baseline. */
+export function loadMixedSamples(): InboxMessage[] {
+  return loadJsonDataset(MIXED_INBOX_FILE, InboxFileSchema).data.messages.map(({ id, channel, receivedAt, sender, text }) => ({ id, channel, receivedAt, sender, text }));
+}
+
 /** Server-side: read the committed samples and scenario and run the pipeline. */
 export function loadCapture(): { result: InboxResult; known: KnownParty[] } {
   const { known, samples } = loadCaptureInputs();

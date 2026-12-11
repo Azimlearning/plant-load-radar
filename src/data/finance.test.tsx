@@ -47,13 +47,13 @@ describe("finance's view", () => {
 
   it("adds this visitor's week-43 decision to the table and the credit tile", () => {
     const m = buildFinance(deck, history, ledger, undefined);
-    expect(m.rows.at(-1)).toMatchObject({ week: "Week 51", servedValue: "RM435,616", pushedValue: "RM18,073", source: "Your decision" });
+    expect(m.rows.at(-1)).toMatchObject({ week: "Week 43", servedValue: "RM435,616", pushedValue: "RM18,073", source: "Your decision" });
     expect(m.tiles.find((t) => t.id === "decisions")!.value).toBe("6");
   });
 
   it("filters by month and says nothing is a saving", () => {
     const oct = buildFinance(deck, history, ledger, "2026-12");
-    expect(oct.rows.map((r) => r.week)).toEqual(["Week 49", "Week 51"]);
+    expect(oct.rows.map((r) => r.week)).toEqual(["Week 41", "Week 43"]);
     expect(oct.tiles.find((t) => t.id === "at-stake")!.note).toMatch(/not a saving/);
   });
 

@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 import { addDays } from "@/core/dates";
-import { weekOfDate } from "@/core/weeks";
+import { weekOfDate, weekOfNumber, type WeekLabel } from "@/core/weeks";
 import { MAX_QUESTION_CHARS, parseQuestion, type ParsedQuestion } from "@/capture/question";
 import type { LlmProvider, Usage } from "./provider";
 
@@ -64,7 +64,7 @@ export function dateMatchesWords(iso: string, words: string): boolean {
 const OTHER_UNIT = /\d[\d,.]*\s*(?:pallets?|lorr(?:y|ies)|trucks?|tonnes?|tons?\b|bags?|pieces?|pcs|units?|blocks?|panels?|loads?)/i;
 
 /** Pure: the model's structured reading into the app's own ParsedQuestion, with every guard applied. */
-export function questionFromModel(out: QuestionOutput, question: string, asOf: string): ParsedQuestion {
+export function questionFromModel(out: QuestionOutput, question: string, asOf: string, weekLabel?: WeekLabel): ParsedQuestion {
   const q = question.slice(0, MAX_QUESTION_CHARS);
   const problems: string[] = [];
 
@@ -90,8 +90,8 @@ export function questionFromModel(out: QuestionOutput, question: string, asOf: s
       week = weekOfDate(addDays(asOf, w.weeksFromNow * DAYS_PER_WEEK));
       weekHow = `${said}, counted from the as-of date`;
     } else if (w.kind === "week-number" && w.weekNumber !== null && w.weekNumber >= 1 && w.weekNumber <= MAX_WEEK_NUMBER && digitsWritten(q, w.weekNumber)) {
-      week = `${year}-W${String(w.weekNumber).padStart(2, "0")}`;
-      weekHow = `${said}, a week of the as-of year`;
+      week = weekLabel ? weekOfNumber(w.weekNumber, weekLabel) : `${year}-W${String(w.weekNumber).padStart(2, "0")}`;
+      weekHow = weekLabel ? `${said}, a week of the plan` : `${said}, a week of the as-of year`;
     } else if (w.kind === "date" && w.date !== null && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && dateMatchesWords(w.date, w.evidence!)) {
       week = weekOfDate(w.date);
       weekHow = `the week containing ${said}`;
@@ -117,15 +117,15 @@ export const questionInput = (question: string, asOf: string): string => `As-of 
  * What the page does, in one place so the eval measures the same thing: the rules reader first; the model reader
  * only when the rules reader cannot read the words and a model is configured. Returns the shape buildAsk takes.
  */
-export async function readQuestion(text: string, asOf: string, provider: LlmProvider | null): Promise<{ parsed: ParsedQuestion; readBy?: string; note?: string; usage?: Usage }> {
-  const rules = parseQuestion(text, asOf);
+export async function readQuestion(text: string, asOf: string, provider: LlmProvider | null, weekLabel?: WeekLabel): Promise<{ parsed: ParsedQuestion; readBy?: string; note?: string; usage?: Usage }> {
+  const rules = parseQuestion(text, asOf, weekLabel);
   if (rules.problems.length === 0 || !provider) return { parsed: rules };
-  const r = await readQuestionWithModel(provider, text, asOf);
+  const r = await readQuestionWithModel(provider, text, asOf, weekLabel);
   return r.ok ? { parsed: r.parsed, readBy: provider.name, usage: r.usage } : { parsed: rules, note: `The model reader could not read it either (${r.reason}).` };
 }
 
-export async function readQuestionWithModel(provider: LlmProvider, question: string, asOf: string): Promise<QuestionRead> {
+export async function readQuestionWithModel(provider: LlmProvider, question: string, asOf: string, weekLabel?: WeekLabel): Promise<QuestionRead> {
   const q = question.slice(0, MAX_QUESTION_CHARS);
   const r = await provider.structured({ purpose: "question", system: QUESTION_SYSTEM, text: questionInput(q, asOf), schema: QuestionOutputSchema, maxTokens: MAX_TOKENS });
-  return r.ok ? { ok: true, parsed: questionFromModel(r.value, q, asOf), usage: r.usage } : { ok: false, reason: r.message };
+  return r.ok ? { ok: true, parsed: questionFromModel(r.value, q, asOf, weekLabel), usage: r.usage } : { ok: false, reason: r.message };
 }

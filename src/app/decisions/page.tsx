@@ -33,5 +33,5 @@ export default async function DecisionsPage({ searchParams }: PageProps<"/decisi
     });
     model.draftNote = `${byModel} of ${total} drafts were reworded by a language model (${provider.name}); each was checked to add no number the calculator did not give, and a text that failed the check stayed as the template. Nothing is sent: this demo has no WhatsApp or email connection. A person edits, approves and sends.`;
   }
-  return <Decisions counts={await loadNavCounts()} model={model} action={decide} huddleAction={sendToHuddle} resetAction={ledgerMode() === "cookie" ? startAgain : undefined} />;
+  return <Decisions counts={await loadNavCounts()} model={model} scenario={scenario} action={decide} huddleAction={sendToHuddle} resetAction={ledgerMode() === "cookie" ? startAgain : undefined} />;
 }

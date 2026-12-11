@@ -57,7 +57,7 @@ export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?:
   const bookError = isCaptureRefusal(params.bookError) ? CAPTURE_REFUSAL_TEXT[params.bookError] : null;
   if (!m.answer || m.form.week === "" || m.form.volume === "") return { ...m, booking: null, bookError, chart: [] };
   const a = canTake(toWeekCapacities(s), toPricedRequests(s), m.form.week, Number(m.form.volume));
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const whole = Math.max(a.freeM3, a.requestedM3 + a.volumeM3);
   const chart: SegmentDatum[] = [
     { name: "Already requested", pct: pctOf(a.requestedM3, whole), tone: "s1", value: fig.m3(a.requestedM3) },
@@ -75,7 +75,7 @@ export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?:
 }
 
 function answer(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string }, reading: QuestionReading): Omit<AskModel, "booking" | "bookError" | "chart"> {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
   const weekOptions = [...weeks].sort((a, b) => a.week.localeCompare(b.week)).map((w) => ({ value: w.week, label: fig.week(w.week) }));
@@ -93,7 +93,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
   const q = (params.q ?? "").trim();
   if (q !== "") {
     if (!s.asOf) return { ...base, ...none, question: q, form: { week: "", volume: "" }, error: "This scenario has no as-of date, so \"next week\" cannot be read. Use the form.", answer: null, allowedFigures: fig.all() };
-    const parsed = reading.parsed ?? parseQuestion(q, s.asOf);
+    const parsed = reading.parsed ?? parseQuestion(q, s.asOf, s.weekLabel);
     if (parsed.problems.length > 0 || parsed.volumeM3 === null || parsed.week === null) {
       const error = [...parsed.problems, ...(reading.note ? [fig.text(reading.note)] : [])].join(" ");
       return { ...base, ...none, question: q, form: { week: "", volume: "" }, error, answer: null, allowedFigures: fig.all() };

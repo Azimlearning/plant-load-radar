@@ -197,7 +197,7 @@ export function resolveMessages(s: SyntheticScenario, samples: InboxMessage[], p
 export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: InboxMessage[], params: TryParams, csvText: string, ctx: TryContext = {}, chatText = ""): TryModel {
   const extract = ctx.extract ?? extractWithRules;
   const readerName = ctx.readerName ?? "Rules reader";
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const names = new Map(known.map((k) => [k.id, k.name] as const));
   const sampleOptions = samples.map((m) => ({ id: m.id, label: `${m.sender}: ${fig.text(m.text.length > 70 ? `${m.text.slice(0, 67)}...` : m.text)}` }));
   const base = {

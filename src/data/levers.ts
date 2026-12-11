@@ -63,11 +63,11 @@ export interface LeversModel {
 const costOf = (r: Recommendation) => r.deferred.reduce((sum, d) => sum + d.valueRM, 0);
 
 export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, records: CustomerRecordsFile, capital: { low: number; high: number; source: string }): LeversModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const names = new Map<string, string>([...s.projects.map((p) => [p.projectId, p.name] as const), ...s.customers.map((c) => [c.customerId, c.name] as const)]);
   const name = (id: string) => names.get(id) ?? id;
   const today = s.asOf ? weekOfDate(s.asOf) : s.capacity[0]!.week;
-  const wk = (w: Week): string => (w.slice(0, 4) === today.slice(0, 4) ? fig.week(w) : `${fig.week(w)} (${fig.text(w.slice(0, 4))})`);
+  const wk = (w: Week): string => (s.weekLabel || w.slice(0, 4) === today.slice(0, 4) ? fig.week(w) : `${fig.week(w)} (${fig.text(w.slice(0, 4))})`);
   const pct = (x: number) => `${fig.n(x * PERCENT)}%`;
   const rmBand = (b: Band) => (Math.round(b.low) === Math.round(b.high) ? fig.rm(b.low) : `${fig.rm(b.low)}–${fig.n(b.high)}`);
   const per = (x: number) => fig.text(x.toFixed(PER_M3_DIGITS));

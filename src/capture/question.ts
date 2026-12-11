@@ -3,7 +3,7 @@
 // The answer itself comes from the calculator (src/core/ask.ts), never from this file.
 
 import { addDays } from "@/core/dates";
-import { weekOfDate } from "@/core/weeks";
+import { weekOfDate, weekOfNumber, type WeekLabel } from "@/core/weeks";
 
 export interface ParsedQuestion {
   volumeM3: number | null;
@@ -23,7 +23,7 @@ const DAYS_PER_WEEK = 7;
 const VOLUME = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?:m\s?3|m³|cu\.?\s?m|cubic\s+met(?:re|er)s?)/i;
 const PLACE = /\bfor\s+((?:[A-Z][\w'-]*)(?:\s+[A-Z][\w'-]*){0,2})/;
 
-function readWeek(text: string, asOf: string): { week: string | null; how: string } {
+function readWeek(text: string, asOf: string, weekLabel?: WeekLabel): { week: string | null; how: string } {
   const today = weekOfDate(asOf);
   const lower = text.toLowerCase();
   if (/\bnext\s+week\b/.test(lower)) return { week: weekOfDate(addDays(asOf, DAYS_PER_WEEK)), how: "\"next week\", counted from the as-of date" };
@@ -31,6 +31,8 @@ function readWeek(text: string, asOf: string): { week: string | null; how: strin
   const wk = /\b(?:week|wk)\s*(\d{1,2})\b/.exec(lower) ?? /\bw(\d{2})\b/.exec(lower);
   if (wk) {
     const n = Number(wk[1]);
+    // A plan with its own numbering (ADR D-36) means its week n, as the deck says it; otherwise the ISO week of the year.
+    if (weekLabel && n >= 1 && n <= 53) return { week: weekOfNumber(n, weekLabel), how: `week ${n} of the plan` };
     if (n >= 1 && n <= 53) return { week: `${today.slice(0, 4)}-W${String(n).padStart(2, "0")}`, how: `week ${n} of the as-of year` };
   }
   const date = /\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\b/.exec(lower);
@@ -45,11 +47,11 @@ function readWeek(text: string, asOf: string): { week: string | null; how: strin
   return { week: null, how: "" };
 }
 
-export function parseQuestion(text: string, asOf: string): ParsedQuestion {
+export function parseQuestion(text: string, asOf: string, weekLabel?: WeekLabel): ParsedQuestion {
   const t = text.slice(0, MAX_QUESTION_CHARS);
   const v = VOLUME.exec(t);
   const volumeM3 = v ? Number(v[1]!.replace(/,/g, "")) : null;
-  const { week, how } = readWeek(t, asOf);
+  const { week, how } = readWeek(t, asOf, weekLabel);
   const place = PLACE.exec(t)?.[1] ?? null;
   const problems: string[] = [];
   if (volumeM3 === null || !Number.isFinite(volumeM3) || volumeM3 <= 0 || !Number.isInteger(volumeM3)) problems.push("I could not read a volume. Write it in cubic metres, for example \"800 m3\".");

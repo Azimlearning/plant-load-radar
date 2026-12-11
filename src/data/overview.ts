@@ -72,7 +72,7 @@ const RECENT_COUNT = 5;
 const year = (iso: string): string => iso.slice(0, 4);
 
 export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[], history: DemoHistory, capture?: { needsPerson: number }, earlyWarning: readonly string[] = []): OverviewModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const board = buildBoard(s, undefined, ledger);
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
@@ -96,7 +96,8 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
   const planningDate = s.asOf ? `${formatDayShort(s.asOf)} ${year(s.asOf)}` : "not set";
   const lastDay = s.asOf ? addDays(s.asOf, -1) : null;
   const historyTo = lastDay ? `${formatDayShort(lastDay)} ${year(lastDay)}` : "not set";
-  const weekYear = (w: string) => `${fig.week(w)}, ${w.slice(0, 4)}`;
+  // The plan's own week numbers (ADR D-36) run on across the year end, so they carry no year.
+  const weekYear = (w: string) => (s.weekLabel ? fig.week(w) : `${fig.week(w)}, ${w.slice(0, 4)}`);
   const range = `${weekYear(shown[0]!.week)} to ${weekYear(shown.at(-1)!.week)}`;
 
   const kpis: OverviewKpi[] = [
@@ -158,7 +159,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
           {
             tone: "warning" as const,
             title: `${fig.n(earlyWarning.length)} week${earlyWarning.length === 1 ? " is" : "s are"} heading short`,
-            detail: `Project programmes show walls not yet ordered in ${earlyWarning.map((w) => (w.slice(0, 4) === (s.asOf ?? s.capacity[0]!.week).slice(0, 4) ? fig.week(w as Week) : `${fig.week(w as Week)} (${fig.text(w.slice(0, 4))})`)).join(", ")}. Build ahead or ask the project early.`,
+            detail: `Project programmes show walls not yet ordered in ${earlyWarning.map((w) => (s.weekLabel || w.slice(0, 4) === (s.asOf ?? s.capacity[0]!.week).slice(0, 4) ? fig.week(w as Week) : `${fig.week(w as Week)} (${fig.text(w.slice(0, 4))})`)).join(", ")}. Build ahead or ask the project early.`,
             href: "/addons",
             cta: "Open early warning",
           },

@@ -5,7 +5,7 @@
 // Contractor B's order and every outside margin follow slides 3, 7, 9 and 10. Pure function of its two inputs, so the
 // committed file can be checked for staleness exactly as scenario.json is.
 
-import { addDays } from "@/core/dates";
+import { addDays, daysBetween } from "@/core/dates";
 import { activeReservedM3 } from "@/core/fairness";
 import { weekSequence, weekStart } from "@/core/weeks";
 import { dataDir, loadJsonDataset } from "./loaders";
@@ -76,10 +76,27 @@ export function buildDeckStory(unshifted: SyntheticScenario, p: DeckStoryParams)
   if (margin === undefined) throw new Error("Base scenario has no aacPrecastPbtMargin calibration");
 
   // Party cards ---------------------------------------------------------------------------------------------
+  // Handover dates (L19): no project hands over before the planning date while it still takes blocks. A project whose
+  // projected handover is too close or already past moves later, deadline with it, so its float (and so every ringgit
+  // the rule computes) is unchanged. The featured project sits exactly on its deadline: not late yet, no float left,
+  // so a week's wait costs its slip days, as the deck says.
+  const earliest = addDays(p.asOf, p.minHandoverLeadDays);
+  const later = (c: (typeof base.projects)[number]) => {
+    const gap = Math.max(0, daysBetween(c.projectedHandover, earliest));
+    const by = Math.ceil(gap / DAYS_PER_WEEK) * DAYS_PER_WEEK;
+    return { ...c, projectedHandover: addDays(c.projectedHandover, by), handoverDeadline: addDays(c.handoverDeadline, by) };
+  };
   const projects = base.projects.map((c) =>
     c.projectId === p.featuredProject.projectId
-      ? { ...c, purchasePriceRM: p.featuredProject.purchasePriceRM, scheduleSensitivity: p.featuredProject.slipDaysPerWeekOfDelay / DAYS_PER_WEEK }
-      : c,
+      ? {
+          ...c,
+          purchasePriceRM: p.featuredProject.purchasePriceRM,
+          scheduleSensitivity: p.featuredProject.slipDaysPerWeekOfDelay / DAYS_PER_WEEK,
+          projectedHandover: p.featuredProject.handoverDeadline,
+          handoverDeadline: p.featuredProject.handoverDeadline,
+          bufferDays: 0,
+        }
+      : later(c),
   );
   if (!projects.some((c) => c.projectId === p.featuredProject.projectId)) throw new Error(`Unknown project ${p.featuredProject.projectId}`);
 
@@ -142,7 +159,7 @@ export function buildDeckStory(unshifted: SyntheticScenario, p: DeckStoryParams)
       generator: DECK_GENERATOR,
       notes: [
         ...base.meta.notes,
-        "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28: weeks 49 to 53 of 2026 and week 1 of 2027) and its headline figures. Illustrative, not Chin Hin data.",
+        "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28; the calendar weeks 2026-W49 onward are labelled with the deck's numbers, week 41 onward, ADR D-36) and its headline figures. Illustrative, not Chin Hin data.",
         "Project A is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states.",
       ],
     },
@@ -152,10 +169,13 @@ export function buildDeckStory(unshifted: SyntheticScenario, p: DeckStoryParams)
     projects,
     customers,
     firmOrders,
-    requests,
+    // No request is confirmed after the planning date (L20): a later date moves to the day before, keeping the order.
+    requests: requests.map((r) => (r.confirmedOn >= p.asOf ? { ...r, confirmedOn: addDays(p.asOf, -1) } : r)),
     displayWeeks: p.displayWeeks,
     whatIf: p.whatIf,
     asOf: p.asOf,
+    weekLabel: p.weekLabel,
+    sisterPlant: p.sisterPlant,
     reservations: p.reservations,
     reservationPolicy: p.reservationPolicy,
     huddle: p.huddle,

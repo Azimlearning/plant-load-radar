@@ -3,6 +3,7 @@
  *   npx tsx scripts/eval-llm.ts rules             offline: the rules reader (the baseline any model must beat)
  *   npx tsx scripts/eval-llm.ts model             live: needs ANTHROPIC_API_KEY and PLR_LLM_MODE=live (or record); spends real money
  *   npx tsx scripts/eval-llm.ts rules --write refdocs/evals/rules-reader.md
+ *   add --set mixed to score the five mixed Malay-English messages instead (L20)
  * The model run costs a few cents with the default model and is capped by PLR_LLM_MAX_CALLS. It has not been run in this
  * environment (there is no key here); run it locally and keep the report with the date and the model id.
  */
@@ -24,7 +25,9 @@ import { evaluateQuestions, questionReportMarkdown } from "../src/llm/question-e
 async function main(): Promise<void> {
   const which = process.argv[2] ?? "rules";
   const writeAt = process.argv.includes("--write") ? process.argv[process.argv.indexOf("--write") + 1] : undefined;
-  const file = loadJsonDataset("synthetic/inbox-samples.json", InboxFileSchema).data;
+  // --set mixed: the five mixed Malay-English messages (L20), scored apart from the 22-message baseline.
+  const mixed = process.argv.includes("--set") && process.argv[process.argv.indexOf("--set") + 1] === "mixed";
+  const file = loadJsonDataset(mixed ? "synthetic/inbox-samples-mixed.json" : "synthetic/inbox-samples.json", InboxFileSchema).data;
   const { known } = loadCaptureInputs();
 
   let report: string;

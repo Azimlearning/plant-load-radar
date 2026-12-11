@@ -8,15 +8,15 @@ import { REPLAY_QUESTION } from "../src/llm/replay-fixture";
 test("Ask the board: the model reads what the rules cannot, and the calculator answers", async ({ page }) => {
   await page.goto(`/ask?q=${encodeURIComponent(REPLAY_QUESTION)}`);
   const answer = page.getByRole("status");
-  await expect(answer).toContainText("Read as: 800 m³ in Week 52 for Johor");
+  await expect(answer).toContainText("Read as: 800 m³ in Week 44 for Johor");
   await expect(answer).toContainText("Read by Model reader (replaying recorded answers); the answer is the calculator's.");
-  await expect(answer).toContainText(/Week 52/);
+  await expect(answer).toContainText(/Week 44/);
 });
 
 test("Ask the board: a question the rules reader can read never reaches the model", async ({ page }) => {
   await page.goto(`/ask?q=${encodeURIComponent("Can we take 800 m3 for Johor next week?")}`);
   const answer = page.getByRole("status");
-  await expect(answer).toContainText("Read as: 800 m³ in Week 51 for Johor");
+  await expect(answer).toContainText("Read as: 800 m³ in Week 43 for Johor");
   await expect(answer).not.toContainText("Read by");
 });
 

@@ -32,6 +32,10 @@ Legend: **Live** = computed and/or persisted for real · **Live (no write)** = c
 | 20 | Customer reliability profile `/addons` | `src/core/reliability.ts` over `customer-records.json` | **Live, L14** | Narrows the walk-chance range; does not change the rank (D-31) |
 | 22 | Commercial levers `/levers` | `src/core/levers.ts` over the scenario, records, programmes and the public cost-of-capital range | **Live, L16** | Spare capacity to sell, price of patience, margin after payment terms; shown only (D-33) |
 | 23 | Demo path | `CORE`/`STORY` in `shell.tsx`, `view-toggle.tsx` | **Live, L18** | Sidebar shows the four-step story by default; "Show all pages" per browser; "Next" walks the story (D-35) |
+| 24 | Deck week numbers | `weekLabel` anchor, `Figures(weekLabel)`, `weekNumberOf` | **Live, L19** | The short week reads "Week 43" as in deck v27; dates stay December 2026 (D-36) |
+| 25 | Try your own numbers | `src/app/decisions/your-numbers.tsx` | **Live, L20** | Late penalty, slip, float, margin; the call recomputes in the browser; nothing recorded |
+| 26 | Sister plant: move before refuse | `src/core/transfer.ts`, `sisterPlant` in the deck params | **Live, L20** | Plant T (fictional) checked before anyone is moved; advice only (D-37) |
+| 27 | Mixed Malay-English samples | `inbox-samples-mixed.json`, `eval:mixed:*` | **Live, L20** | Rules baseline in `refdocs/evals/mixed-rules-reader.md`; live model run needs a key |
 | 21 | Hosting | Vercel, `npm run deploy` | Needs user | Redeploy needs the user's go-ahead |
 
 ## Still not live, and why

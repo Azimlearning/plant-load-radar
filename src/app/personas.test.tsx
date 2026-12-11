@@ -45,7 +45,7 @@ describe("the overview page (slides 1, 2, 6, 7)", () => {
     const text = html.replace(/<[^>]+>/g, " ");
     expect(text).toContain("RM435,616");
     expect(text).toContain("RM18,073");
-    expect(model.story!.verdict).toBe("Serve Project A (fictional). Offer Contractor B (fictional) the next free week, Week 52.");
+    expect(model.story!.verdict).toBe("Serve Project A (fictional). Offer Contractor B (fictional) the next free week, Week 44.");
   });
   it("the synthetic notice comes first, and there are five people with a route each", () => {
     expect(first(html)).toBeGreaterThan(-1);
@@ -60,7 +60,7 @@ describe("the weekly huddle (slide 6, slide 11)", () => {
   const open = buildHuddle(deck, [], { needsPerson: 18, lines: 21 });
 
   it("builds the agenda from what is open: one decision, one covered week, two slots, 30 minutes in four blocks", () => {
-    expect(open.decisions.map((d) => d.headline)).toEqual(["Week 51 is 2,000 m³ short"]);
+    expect(open.decisions.map((d) => d.headline)).toEqual(["Week 43 is 2,000 m³ short"]);
     expect(open.covered).toHaveLength(1);
     expect(open.slots).toHaveLength(2);
     expect(open.frame.minutes).toBe("30");
@@ -86,8 +86,8 @@ describe("call-offs and reserved slots (slide 6, slide 7)", () => {
     const m = buildCallOffs(deck, [], {});
     const html = renderToStaticMarkup(<CallOffs model={m} action={async () => {}} />);
     expect(stray(html, m.allowedFigures)).toEqual([]);
-    expect(m.weekOptions.map((o) => o.label.split(" (")[0])).toEqual(["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7"]);
-    expect(m.weekOptions[0]!.label).toBe("Week 1 (1,000 m³ spare)");
+    expect(m.weekOptions.map((o) => o.label.split(" (")[0])).toEqual(["Week 46", "Week 47", "Week 48", "Week 49", "Week 50", "Week 51", "Week 52"]);
+    expect(m.weekOptions[0]!.label).toBe("Week 46 (1,000 m³ spare)");
     expect(m.slots.map((s) => s.status)).toEqual(["Held until the call-off is confirmed", "Held until the call-off is confirmed"]);
     expect(m.policy).toContain("4 or more weeks ahead");
   });
@@ -97,7 +97,7 @@ describe("call-offs and reserved slots (slide 6, slide 7)", () => {
     const merged = applyCallOffs(deck, [ok.callOff]);
     const m = buildCallOffs(merged, [ok.callOff], { ok: true });
     expect(m.slots.map((s) => s.source)).toContain("Your call-off");
-    expect(m.weekOptions[0]!.label).toBe("Week 1 (800 m³ spare)");
+    expect(m.weekOptions[0]!.label).toBe("Week 46 (800 m³ spare)");
     expect(m.confirmed).toBe(true);
   });
   it("a refusal prints fixed text, never text from the address", () => {
@@ -121,7 +121,7 @@ describe("the simulated outbox (slide 8, slide 10)", () => {
     expect(renderToStaticMarkup(<Outbox model={buildOutbox([])} />)).toContain("Nothing is in the outbox yet");
   });
   it("text in a message is rendered as text, not markup", () => {
-    const rows = buildOutboxRows({ week: "2026-W51", approvedBy: "S", now: new Date("2026-12-07T02:00:00Z"), drafts: templateDrafter("P", { week: "2026-W51", weekName: "Week 51", decided: null, headline: "h", freeText: "f", wantedText: "w", served: [], moved: [], prebuild: { stockCap: "", covers: "", stillShort: "", moves: [], possible: false, dissolves: false, served: [], moved: [] } }), edited: { brief: "<img src=x onerror=alert(1)>" } });
+    const rows = buildOutboxRows({ week: "2026-W51", approvedBy: "S", now: new Date("2026-12-07T02:00:00Z"), drafts: templateDrafter("P", { week: "2026-W51", weekName: "Week 43", decided: null, headline: "h", freeText: "f", wantedText: "w", served: [], moved: [], prebuild: { stockCap: "", covers: "", stillShort: "", moves: [], possible: false, dissolves: false, served: [], moved: [] } }), edited: { brief: "<img src=x onerror=alert(1)>" } });
     const html = renderToStaticMarkup(<Outbox model={buildOutbox(rows)} />);
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");

@@ -9,7 +9,7 @@ import { dailyDelayRateRM } from "@/core/costs";
 import { formatDayShort } from "@/core/dates";
 import { coveredByPrebuild, prebuildAlternative, recommend, weekBalances, type Recommendation, type WeekBalance } from "@/core/planner";
 import type { Week } from "@/core/types";
-import { weekStart } from "@/core/weeks";
+import { weekNumberOf, weekStart, type WeekLabel } from "@/core/weeks";
 import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities, withProjectFloat } from "./scenario";
 import type { CallOff, SyntheticScenario } from "./schema";
 import { slotViews, type SlotView } from "./slots";
@@ -21,6 +21,9 @@ const TICK_TARGET = 4; // roughly how many gridlines per side
 /** Formats numbers and remembers every one it formats. */
 export class Figures {
   private readonly seen = new Set<string>();
+
+  /** `weekLabel`: the plan's own week numbering (ADR D-36); without it, weeks are named by their ISO number. */
+  constructor(private readonly weekLabel?: WeekLabel) {}
 
   /** A whole number with thousands separators. Signs are not part of the recorded figure. */
   n(x: number): string {
@@ -42,9 +45,13 @@ export class Figures {
   signed(x: number): string {
     return `${x < 0 ? MINUS : ""}${this.n(x)}`;
   }
-  /** "Week 43" from "2026-W43". */
+  /** "Week 43" from "2026-W43", or from the plan's own numbering when it has one. */
   week(w: Week): string {
-    return `Week ${this.n(Number(w.slice(-2)))}`;
+    return `Week ${this.n(weekNumberOf(w, this.weekLabel))}`;
+  }
+  /** The "W43" form used on chart axes (pattern-stripped by the honesty test as a week label). */
+  shortWeek(w: Week): string {
+    return `W${String(weekNumberOf(w, this.weekLabel)).padStart(2, "0")}`;
   }
   /** Text read out of a message (a quantity, a PO number, a thickness). These are data we quoted, not calculator
    *  output; registering them lets the honesty test tell them apart from a number nobody can account for. */
@@ -57,8 +64,6 @@ export class Figures {
   }
 }
 
-/** The "W43" form used on chart axes (pattern-stripped by the honesty test as a week label). */
-export const shortWeek = (w: Week): string => `W${w.slice(-2)}`;
 
 export interface Kpi {
   id: string;
@@ -272,7 +277,7 @@ export interface BoardView {
 }
 
 export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledger: LedgerSummaryInput["rows"] = [], history?: HistoryInput, view: BoardView = {}): BoardModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
   const allBalances = weekBalances(weeks, reqs);
@@ -302,7 +307,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
     const isShort = b.spareM3 < 0;
     return {
       week: b.week,
-      short: shortWeek(b.week),
+      short: fig.shortWeek(b.week),
       spareM3: b.spareM3,
       kind: isShort ? "short" : "spare",
       contested: contestedWeeks.has(b.week),
@@ -409,7 +414,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
 
   // Table twin of the chart ---------------------------------------------------------------------------
   const weekTable = balances.map((b) => ({
-    week: b.week,
+    week: s.weekLabel ? fig.week(b.week) : b.week,
     capacity: fig.m3(b.capacityM3),
     committed: fig.m3(b.committedM3),
     free: fig.m3(b.freeM3),
@@ -423,7 +428,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
     title: "Plant Load Radar",
     plant: s.plant.name,
     product: s.plant.product,
-    range: `${first} to ${last}`,
+    range: s.weekLabel ? `${fig.week(first)} to ${fig.week(last)}` : `${first} to ${last}`,
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     kpis,
     chart,

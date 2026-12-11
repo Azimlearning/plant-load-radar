@@ -49,7 +49,7 @@
       "Order sizes, prices and project dates are assumptions (see provenance in params.json); only the items under calibration are anchored to public data.",
       "There is no public AAC price per m3, so the price is a placeholder; test the demo at several prices.",
       "Demand tiers (firm / likely / possible) arrive with the intake agent in P2; this scenario holds firm orders and new requests only.",
-      "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28: weeks 49 to 53 of 2026 and week 1 of 2027) and its headline figures. Illustrative, not Chin Hin data.",
+      "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28; the calendar weeks 2026-W49 onward are labelled with the deck's numbers, week 41 onward, ADR D-36) and its headline figures. Illustrative, not Chin Hin data.",
       "Project A is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states."
     ]
   },
@@ -139,8 +139,8 @@
     {
       "projectId": "project-a",
       "purchasePriceRM": 530000000,
-      "projectedHandover": "2026-12-07",
-      "handoverDeadline": "2026-11-23",
+      "projectedHandover": "2027-03-31",
+      "handoverDeadline": "2027-03-31",
       "bufferDays": 0,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.42857142857142855,
@@ -149,8 +149,8 @@
     {
       "projectId": "project-b",
       "purchasePriceRM": 118500000,
-      "projectedHandover": "2026-08-16",
-      "handoverDeadline": "2026-11-07",
+      "projectedHandover": "2027-02-07",
+      "handoverDeadline": "2027-05-01",
       "bufferDays": 45,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.523988,
@@ -189,8 +189,8 @@
     {
       "projectId": "project-f",
       "purchasePriceRM": 49000000,
-      "projectedHandover": "2026-09-30",
-      "handoverDeadline": "2026-10-27",
+      "projectedHandover": "2027-02-03",
+      "handoverDeadline": "2027-03-02",
       "bufferDays": 14,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.964792,
@@ -199,8 +199,8 @@
     {
       "projectId": "project-g",
       "purchasePriceRM": 172300000,
-      "projectedHandover": "2026-10-23",
-      "handoverDeadline": "2026-12-07",
+      "projectedHandover": "2027-02-05",
+      "handoverDeadline": "2027-03-22",
       "bufferDays": 29,
       "idleSiteCostPerDayRM": 0,
       "scheduleSensitivity": 0.655584,
@@ -674,7 +674,7 @@
       "side": "internal",
       "partyId": "project-a",
       "volumeM3": 1500,
-      "confirmedOn": "2026-12-11"
+      "confirmedOn": "2026-12-06"
     },
     {
       "id": "req-story-external",
@@ -698,7 +698,7 @@
       "side": "internal",
       "partyId": "project-c",
       "volumeM3": 1050,
-      "confirmedOn": "2026-12-10"
+      "confirmedOn": "2026-12-06"
     },
     {
       "id": "req-2026-W52-01",
@@ -706,10 +706,32 @@
       "side": "external",
       "partyId": "contractor-c",
       "volumeM3": 600,
-      "confirmedOn": "2026-12-15"
+      "confirmedOn": "2026-12-06"
     }
   ],
   "asOf": "2026-12-07",
+  "sisterPlant": {
+    "name": "Plant T (fictional)",
+    "haulCostPerM3RM": 25,
+    "spare": [
+      {
+        "week": "2026-W50",
+        "spareM3": 400
+      },
+      {
+        "week": "2026-W51",
+        "spareM3": 800
+      },
+      {
+        "week": "2026-W52",
+        "spareM3": 1200
+      }
+    ]
+  },
+  "weekLabel": {
+    "iso": "2026-W51",
+    "label": 43
+  },
   "reservations": [
     {
       "id": "res-project-e-w53",

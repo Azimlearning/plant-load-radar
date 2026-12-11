@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { extractWithRules } from "@/capture/rules";
 import type { ExtractedLine, InboxMessage } from "@/capture/types";
-import { loadCaptureInputs } from "@/data/inbox";
+import { loadCaptureInputs, loadMixedSamples } from "@/data/inbox";
 import { loadTextDataset } from "@/data/loaders";
 import { DO_IMAGE_IDS, doImageLabel, isDoImageId, loadDoImage } from "@/data/photos";
 import { buildTry, demoReceivedAt, resolveMessages } from "@/data/try";
@@ -31,7 +31,8 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   const one = (v: string | string[] | undefined): string | undefined => (typeof v === "string" ? v : undefined);
   const params = { text: one(q.text), channel: one(q.channel), sample: one(q.sample), csv: one(q.csv), chat: one(q.chat), reader: one(q.reader), photo: one(q.photo), addError: one(q.addError) };
   const scenario = await loadScenario();
-  const { known, samples } = loadCaptureInputs();
+  const { known, samples: base } = loadCaptureInputs();
+  const samples = [...base, ...loadMixedSamples()];
   const csv = params.csv === "sample" ? loadTextDataset(CSV_FILE).text : "";
   const chat = params.chat === "sample" ? loadTextDataset(CHAT_FILE).text : "";
 

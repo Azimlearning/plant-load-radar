@@ -16,7 +16,7 @@
 
 ## 4. "Can't a project director inflate their delay cost to jump the queue?"
 **Say:** "Yes, whoever owns an input can move the ranking. So the decision screen shows how far each input would have to move to change the call. A small change that flips it is the one to check. Each input has a proposed owner and a checker: project director and finance for delay, sales and finance for margin. Chin Hin would agree those owners in the pilot."
-**Backed by:** Decisions → "Could an input be gamed?" (ADR D-35).
+**Backed by:** Decisions → "Could an input be gamed?" (ADR D-35): Project A keeps first place unless its ringgit falls by 95%; Contractor B would need 21.7 times its ringgit. Don't say "holds at 2.7× error": that was a noise level in the audit, not a flip point. Then open "Try your own numbers" and let the judge type a penalty.
 
 ## 5. "One capacity number per week? Real AAC planning is more complex."
 **Say:** "Agreed. The MVP treats capacity as cubic metres per week after confirmed orders, which is enough to show the decision. Product mix (blocks vs panels), autoclave cycles and changeovers are the next layer, per product line, once real plant data is available."
@@ -32,4 +32,8 @@ The demo opens on a four-step path (Overview → Capacity & ranking → Review &
 **Say:** "They prove the app is consistent: every displayed figure comes from the calculator, and nothing is sent without a person. They don't prove accuracy on real messages. The reader scores 22 of 22 on messages we wrote ourselves, which shows behaviour, not real-world accuracy. Real messages from the pilot are the test that matters."
 
 ## 9. "Is this in Bahasa Malaysia?"
-**Say:** "The interface is in English. The message reader already understands Bahasa Malaysia number words in orders. A BM interface is translation work, not a design change."
+**Say:** "The interface is in English. The message reader already understands Bahasa Malaysia number words in orders. A BM interface is translation work, not a design change." Be honest about the reader: on five mixed Malay-English sample messages the rules reader gets the customer every time but only 3 of 5 volumes and 1 of 3 references (`refdocs/evals/mixed-rules-reader.md`). That is the case for the model reader, which has not yet been run live.
+
+## 10. "What if another plant has room?"
+**Say:** "Before anyone is told to wait, the decision card checks the sister plant. In the demo, Plant T has 800 m³ spare in week 43. Hauling Contractor B's 600 m³ costs RM15,000, less than the RM18,073 at stake, so the card suggests offering it from Plant T. The haul cost and Plant T's spare are illustrative, there is no transfer price, and the scheduler still decides."
+**Backed by:** Decisions → "Before moving anyone" (ADR D-37).

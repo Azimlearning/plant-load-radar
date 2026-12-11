@@ -167,3 +167,17 @@ describe("the sample set agrees with the board's scenario", () => {
 
 // keep the type import used in a way tsc cannot elide it
 export type _Msg = InboxMessageRecord;
+
+describe("the mixed Malay-English samples (L20)", () => {
+  const mixed = loadJsonDataset("synthetic/inbox-samples-mixed.json", InboxFileSchema, dir).data.messages;
+  it("is valid, in the manifest as 'synthetic', and every gold party exists in the scenario the app shows", () => {
+    expect(mixed).toHaveLength(5);
+    expect(loadManifest(dir).find((e) => e.file === "synthetic/inbox-samples-mixed.json")?.kind).toBe("synthetic");
+    const ids = new Set([...deck.projects.map((p) => p.projectId), ...deck.customers.map((c) => c.customerId)]);
+    for (const m of mixed) for (const l of m.gold.lines) expect(ids.has(l.partyId!), m.id).toBe(true);
+  });
+  it("mixes Malay and English in every message", () => {
+    for (const m of mixed) expect(m.text, m.id).toMatch(/\b(kubik|nak|perlu|hantar|boleh|tambah|lori|minggu|esok|sini|tanya)\b/i);
+    for (const m of mixed) expect(m.text, m.id).toMatch(/\b(PO|order|supply|same site|confirm|each|send|Hi)\b/);
+  });
+});

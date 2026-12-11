@@ -35,7 +35,7 @@ describe("what the add-ons show on the deck-story data", () => {
     expect(model.warning.summary).toMatch(/heading short/);
   });
   it("tells the deck's story: the contested week was visible in a programme before the request", () => {
-    expect(model.warning.story).toMatch(/Project A.*Week 51.*weeks of warning/);
+    expect(model.warning.story).toMatch(/Project A.*Week 43.*weeks of warning/);
   });
   it("prices Contractor B from its record, narrower than the assumed range", () => {
     const b = model.reliability.rows.find((r) => r.customer.startsWith("Contractor B"))!;
@@ -53,8 +53,9 @@ describe("what the add-ons show on the deck-story data", () => {
 });
 
 describe("usability fixes on the add-ons page (L15)", () => {
-  it("a week in the next year carries its year, so Week 1 is not read as last January", () => {
-    expect(model.warning.summary).toMatch(/Week 1 \(2027\)/);
+  it("weeks use the deck's numbering, which runs on across the year end, so no week needs a year (D-36)", () => {
+    expect(model.warning.summary).toMatch(/Week 4\d/);
+    expect(model.warning.summary).not.toMatch(/\(20\d\d\)/);
     expect(model.warningWeeks.length).toBeGreaterThan(0);
   });
 });

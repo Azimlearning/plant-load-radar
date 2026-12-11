@@ -46,7 +46,7 @@ export interface HuddleModel {
 const LAPSE_WINDOW_DAYS = 14; // a slot is "about to lapse" when its release date is within two weeks of the as-of date
 
 export function buildHuddle(s: SyntheticScenario, ledger: readonly LedgerRow[], capture: { needsPerson: number; lines: number } | null, mine: readonly CallOff[] = [], flags: readonly HuddleFlag[] = []): HuddleModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const weeks = toWeekCapacities(s);
   const planned = toPlannedWeekCapacities(s);
   const reqs = toPricedRequests(s);

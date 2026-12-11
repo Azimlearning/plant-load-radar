@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "note": "Five invented WhatsApp messages in the Malay-English mix site and sales staff write in (L20). Every party is fictional; no real customer message. The expected readings were written by a person reading each message as a scheduler would, before the rules reader was run on them, and were not changed to match it. Kept apart from the 22-message baseline so that baseline stays comparable."
+  },
+  "messages": [
+    {
+      "id": "mix-01",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Contractor D office (fictional)",
+      "text": "Salam Siti, Contractor D sini. Nak 60 kubik AAC 150mm, hantar Khamis ni boleh? PO nanti I send petang",
+      "gold": {
+        "lines": [
+          {
+            "customer": [
+              "Contractor D",
+              "confirmed"
+            ],
+            "product": [
+              "AAC block 150 mm",
+              "confirmed"
+            ],
+            "volumeM3": [
+              60,
+              "confirmed"
+            ],
+            "neededBy": [
+              "2026-12-10",
+              "inferred"
+            ],
+            "reference": [
+              null,
+              "missing"
+            ],
+            "tier": "likely",
+            "tierReasonIncludes": "no PO or call-off number yet",
+            "partyId": "contractor-d"
+          }
+        ],
+        "needsPerson": true
+      }
+    },
+    {
+      "id": "mix-02",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-08T03:15:00Z",
+      "sender": "Projek E tapak (fictional)",
+      "text": "Assalamualaikum. Projek E perlu 1.2k m3 blok AAC 100mm minggu depan. PO-E-2291 dah issue, tq",
+      "gold": {
+        "lines": [
+          {
+            "customer": [
+              "Projek E",
+              "confirmed"
+            ],
+            "product": [
+              "AAC block 100 mm",
+              "confirmed"
+            ],
+            "volumeM3": [
+              1200,
+              "inferred"
+            ],
+            "neededBy": [
+              "2026-12-14",
+              "inferred"
+            ],
+            "reference": [
+              "PO-E-2291",
+              "confirmed"
+            ],
+            "tier": "firm",
+            "tierReasonIncludes": "PO or call-off number given",
+            "partyId": "project-e"
+          }
+        ],
+        "needsPerson": true
+      }
+    },
+    {
+      "id": "mix-03",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-08T05:40:00Z",
+      "sender": "Contractor F sales (fictional)",
+      "text": "Hi, Contractor F tanya, boleh supply 300 kubik 100mm untuk 18hb? Kalau ok I confirm esok",
+      "gold": {
+        "lines": [
+          {
+            "customer": [
+              "Contractor F",
+              "confirmed"
+            ],
+            "product": [
+              "AAC block 100 mm",
+              "confirmed"
+            ],
+            "volumeM3": [
+              300,
+              "confirmed"
+            ],
+            "neededBy": [
+              "2026-12-18",
+              "inferred"
+            ],
+            "reference": [
+              null,
+              "missing"
+            ],
+            "tier": "possible",
+            "tierReasonIncludes": "reads as an enquiry",
+            "partyId": "contractor-f"
+          }
+        ],
+        "needsPerson": true
+      }
+    },
+    {
+      "id": "mix-04",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-08T07:05:00Z",
+      "sender": "Projek D tapak (fictional)",
+      "text": "Projek D tambah lagi lapan ratus kubik AAC 100mm, same site, hantar Selasa depan. Call-off CO-D-118",
+      "gold": {
+        "lines": [
+          {
+            "customer": [
+              "Projek D",
+              "confirmed"
+            ],
+            "product": [
+              "AAC block 100 mm",
+              "confirmed"
+            ],
+            "volumeM3": [
+              800,
+              "inferred"
+            ],
+            "neededBy": [
+              "2026-12-15",
+              "inferred"
+            ],
+            "reference": [
+              "CO-D-118",
+              "confirmed"
+            ],
+            "tier": "firm",
+            "tierReasonIncludes": "PO or call-off number given",
+            "partyId": "project-d"
+          }
+        ],
+        "needsPerson": true
+      }
+    },
+    {
+      "id": "mix-05",
+      "channel": "whatsapp",
+      "receivedAt": "2026-12-08T08:30:00Z",
+      "sender": "Contractor H office (fictional)",
+      "text": "Contractor H: order 2 lori blok 100mm esok pagi, PO 5530. Lori 30 kubik each",
+      "gold": {
+        "lines": [
+          {
+            "customer": [
+              "Contractor H",
+              "confirmed"
+            ],
+            "product": [
+              "AAC block 100 mm",
+              "confirmed"
+            ],
+            "volumeM3": [
+              60,
+              "inferred"
+            ],
+            "neededBy": [
+              "2026-12-09",
+              "inferred"
+            ],
+            "reference": [
+              "PO 5530",
+              "confirmed"
+            ],
+            "tier": "firm",
+            "tierReasonIncludes": "PO or call-off number given",
+            "partyId": "contractor-h"
+          }
+        ],
+        "needsPerson": true
+      }
+    }
+  ]
+}

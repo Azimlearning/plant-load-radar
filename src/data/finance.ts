@@ -103,7 +103,7 @@ export interface FinanceModel {
 const WATCH_STREAK = 3;
 
 export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger: readonly LedgerRow[], month: string | undefined): FinanceModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const all = financeRows(s, history, ledger);
   const monthsPresent = [...new Set(all.map((r) => r.month))].sort();
   const chosen = month && monthsPresent.includes(month) ? month : "all";

@@ -9,10 +9,11 @@ import { SyntheticScenarioSchema } from "./schema";
 const s = loadJsonDataset(ACTIVE_SCENARIO_FILE, SyntheticScenarioSchema).data;
 
 describe("the overview's Needs attention queue (usability #2)", () => {
-  it("links the demand early warning when programmes show a week heading short, with the year on next year's weeks", () => {
+  it("links the demand early warning when programmes show a week heading short, in the deck's week numbers (D-36)", () => {
     const item = buildOverview(s, [], loadHistory(), undefined, loadAddons(s).warningWeeks).attention.find((a) => a.href === "/addons");
     expect(item?.title).toMatch(/heading short/);
-    expect(item?.detail).toMatch(/Week 1 \(2027\)/);
+    expect(item?.detail).toMatch(/Week 4\d/);
+    expect(item?.detail).not.toMatch(/\(20\d\d\)/);
   });
   it("shows no early-warning item when there is none", () => {
     expect(buildOverview(s, [], loadHistory()).attention.some((a) => a.href === "/addons")).toBe(false);

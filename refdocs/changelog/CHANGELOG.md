@@ -28,6 +28,29 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-11 — L20 your numbers, a sister plant, mixed-language messages (D-37)
+- **Reported:** user picked "do 1,2,3,7" from the suggestion list (7 is L19 above).
+- **Changed:** (1) Decisions has "Try your own numbers": a project's late penalty a day, slip days and float, and a customer's margin per m³; the same calculator reruns in the browser and says whether the call changes; nothing is recorded. (2) Plant T (fictional), data only: spare m³ in weeks 42–44 and RM25/m³ haul (both illustrative); `src/core/transfer.ts` checks each request the rule pushes back, and the decision card says whether to offer it from Plant T. Week 43: Contractor B's 600 m³ costs RM15,000 to haul, less than RM18,073, so it is offered from Plant T. (3) `inbox-samples-mixed.json`: 5 Malay-English messages with gold written before the reader ran; `npm run eval:mixed:rules` / `eval:mixed:model`; listed on the try page. Also: requests confirmed after the planning date now sit on the day before it. `DAYS_PER_WEEK` is exported from `src/core/weeks.ts`. Judge Q&A: fixed the robustness answer (95% / 21.7×, not "2.7×"), added the BM reader numbers and a sister-plant answer.
+- **Decided:** ADR D-37 (a sister plant as one input; advice only; no transfer price).
+- **Diagnosed:** mixed-language baseline for the rules reader: customer 5/5, product 3/5, volume 3/5, needed-by 4/5, reference 1/3 (`refdocs/evals/mixed-rules-reader.md`). That gap is what the live model run should close.
+- **Deviations:** none from the L20 plan.
+- **Verified:** `npm test` 662/662; typecheck, lint, `check:literals` clean; `npm run build` then `npm run e2e:run` 120 passed, 1 skipped (phone demo-path test); `npm run smoke` all passed; Your numbers checked in the browser (Project A at RM1,000 a day: Contractor B goes first, Project A RM3,000).
+- **Known issues / next steps:** the live model run on the mixed messages needs `ANTHROPIC_API_KEY`. A move to Plant T is advice only; it is not recorded in the decision log. Not committed.
+
+### 2026-12-11 — L19 deck v27: week 43 in the app, and no project hands over in the past (D-36)
+- **Reported:** deck v27 hand-off: "Make the app show deck weeks (week 43 rather than W51)" and "the scenario date fixes still apply"; user: "update from the deck", then "follow the deck".
+- **Changed:** week labels follow the deck: `weekLabel` anchor in `deck-story-params.json` (2026-W51 = week 43), `Figures(weekLabel)` and `fig.shortWeek`, every view-model passes it, year suffixes dropped, the board's range and table use deck weeks. Both question readers read "week 43" as the deck's week. Project dates: Project A now sits on its 31 Mar 2027 deadline with no float (it was already 14 days late); projects projected to hand over within 8 weeks of the planning date (B, F, G were in the past) move later with their deadlines. Manifest note updated.
+- **Decided:** ADR D-36.
+- **Diagnosed:** the late-handover cost depends only on projected handover minus (deadline + buffer), so moving both dates together leaves every ringgit unchanged; Project A on its deadline still gives 3 late days for a week's wait.
+- **Deviations:** see the L19 execution doc (docs after code; request ids keep ISO weeks).
+- **Verified:** `npm test` 653/653 (RM435,616 and RM18,073 asserted unchanged); typecheck, lint, `check:literals` clean; `npm run e2e:run` after `npm run build` 119 passed, 1 skipped; `npm run smoke` all passed; a scan of 19 routes' page text finds no ISO week label outside request ids and the dataset notes.
+- **Known issues / next steps:** the last "W51" line on deck slide 6 can now be deleted. Not committed.
+
+### 2026-12-08 — Pushed to GitHub; the live site deploys from it
+- **Changed:** `origin` is now https://github.com/Azimlearning/plant-load-radar (the local repo's history was joined to GitHub's with a merge that keeps the local files; no force push). L11–L18 pushed.
+- **Diagnosed:** `npm run deploy` cannot work from this machine: the Vercel project behind plant-load-radar.vercel.app is not in this Vercel account and the folder is not linked. It does not need to: Vercel deploys `main` from the GitHub repo on every push (GitHub deployments list Production for each pushed commit).
+- **Verified:** deployment for `8708c8d` reported success; `BASE_URL=https://plant-load-radar.vercel.app npm run smoke` all passed.
+
 ### 2026-12-08 — L18 close the gaps: demo path, gamed-input check, usability #1 #3 #8 #9, contrast, judge Q&A (D-35)
 - **Reported:** "judge honestly, what is the gap in this project", then "fix all".
 - **Changed:** the sidebar opens on the demo path (Overview, Requests, Capacity & ranking, Review & decide, Decision log); "Show all pages" reveals the rest and lists every section's pages (`view-toggle.tsx`, pre-paint script in `layout.tsx`, CSS on `data-extra`). A "Next" button walks the four story pages. The Overview folds the queue, recent decisions, spare capacity and the dataset panel under "More detail". New `src/core/flip.ts` (+3 tests): how far one request's ringgit must move to change the call, by re-running the rule. Decisions shows it per request with a proposed owner and checker for each input. Labels are now sentence case at 12-13px (pills stay uppercase). "Terms used here" glossary on Board, Decisions, Early warning, Call-offs. Light chart series `#1f6fd1` / `#00957a` (validator: all checks pass, 3:1 against white). Board lede cut to one line; the approver note says plainly there is no sign-in. New `refdocs/guides/judge-qa.md` with honest answers for the gaps code cannot close.

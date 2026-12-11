@@ -30,11 +30,11 @@ describe("slide 10's message, traced", () => {
     expect(r!.trace[1]!.lines[0]).toContain("matched to Project A (fictional); likely: no PO or call-off number yet");
   });
 
-  it("the planner step is the calculator: 1,800 m3 free, 3,800 already requested, next room in week 52", () => {
+  it("the planner step is the calculator: 1,800 m3 free, 3,800 already requested, next room in week 44", () => {
     const planner = r!.trace.find((t) => t.id === "planner")!.lines[0]!;
-    expect(planner).toContain("1,500 m³ for Week 51 (from Mon 14 Dec)");
+    expect(planner).toContain("1,500 m³ for Week 43 (from Mon 14 Dec)");
     expect(planner).toContain("1,800 m³ free after confirmed orders, 3,800 m³ already requested");
-    expect(planner).toContain("The next week with room is Week 52");
+    expect(planner).toContain("The next week with room is Week 44");
   });
 
   it("the writer drafts a question for the planner about the missing firm/likely status, in words only", () => {

@@ -880,3 +880,11 @@ html[data-sidebar="collapsed"] .view-button { display: none; }
 .glossary dt { font-weight: 700; color: var(--heading); font-size: 0.875rem; }
 .glossary dd { margin: 0; color: var(--ink-2); font-size: 0.875rem; }
 .wrap-cells td { white-space: normal; min-width: 12rem; }
+
+/* L20: your numbers, sister plant */
+.your-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+.your-grid fieldset { display: grid; gap: 0.5rem; min-width: 0; align-content: start; }
+.your-grid label { display: grid; gap: 0.25rem; font-size: 0.8125rem; }
+.sister { margin-top: 1rem; }
+.sister .lines li { padding: 0.5rem 0; }
+.sister-yes strong { color: var(--ok, inherit); }

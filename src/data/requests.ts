@@ -52,7 +52,7 @@ export interface RequestsModel {
 const DASH = "—";
 
 export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]): RequestsModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const priced = new Map(toPricedRequests(s).map((r) => [r.id, r] as const));
   const recs = recommend(toPlannedWeekCapacities(s), [...priced.values()]);
   const covered = new Set(coveredByPrebuild(toWeekCapacities(s), [...priced.values()], s.plannerSettings.stockCapM3).map((c) => c.week));
@@ -128,7 +128,7 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
     const v = requestRows.filter((r) => r.status === status).reduce((t, r) => t + r.volumeM3, 0);
     return { name: status, pct: pctOf(v, totalNew), tone, value: fig.m3(v) };
   }).filter((x) => x.pct > 0);
-  const weeks = [...new Set([...requestRows, ...confirmedRows].map((r) => r.weekKey))].sort().map((k) => ({ key: k, label: `${fig.week(k)} (${k.slice(0, 4)})` }));
+  const weeks = [...new Set([...requestRows, ...confirmedRows].map((r) => r.weekKey))].sort().map((k) => ({ key: k, label: s.weekLabel ? fig.week(k) : `${fig.week(k)} (${k.slice(0, 4)})` }));
   return {
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     title: "Capacity requests",

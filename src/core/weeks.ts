@@ -4,7 +4,7 @@ import type { Week } from "./types";
 // ISO 8601 weeks (Monday start; week 1 contains 4 January), computed in UTC. Labels look like "2026-W43".
 
 const MS_PER_DAY = 86_400_000;
-const DAYS_PER_WEEK = 7;
+export const DAYS_PER_WEEK = 7;
 const WEEK_LABEL = /^(\d{4})-W(\d{2})$/;
 
 function parseWeek(week: Week): { year: number; n: number } {
@@ -58,4 +58,25 @@ export function weekSequence(start: Week, count: number): Week[] {
     monday = addDays(monday, DAYS_PER_WEEK);
   }
   return out;
+}
+
+/** Whole weeks from `a` to `b` (negative if `b` is earlier). */
+export function weeksBetween(a: Week, b: Week): number {
+  return Math.round((parseIsoDate(weekStart(b)) - parseIsoDate(weekStart(a))) / (DAYS_PER_WEEK * MS_PER_DAY));
+}
+
+/** A plan's own week numbering (ADR D-36): `iso` is called week `label`, and the weeks around it count on from there. */
+export interface WeekLabel {
+  iso: Week;
+  label: number;
+}
+
+/** The number people call `week` by: the plan's numbering when there is one, otherwise the ISO week number. */
+export function weekNumberOf(week: Week, anchor?: WeekLabel): number {
+  return anchor ? anchor.label + weeksBetween(anchor.iso, week) : Number(week.slice(-2));
+}
+
+/** The ISO week a plan calls week `n`. */
+export function weekOfNumber(n: number, anchor: WeekLabel): Week {
+  return weekOfDate(addDays(weekStart(anchor.iso), (n - anchor.label) * DAYS_PER_WEEK));
 }

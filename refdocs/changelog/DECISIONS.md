@@ -422,6 +422,43 @@ screen exists to log).
 
 ---
 
+## D-36 — Weeks are named as the deck names them; the calendar stays in December 2026 (2026-12-11)
+
+**Decision:** the deck story carries an anchor (`weekLabel: { iso: "2026-W51", label: 43 }`). Every page names weeks
+from it: the short week is "Week 43", and weeks count on across the year end (2026-W53 is 45, 2027-W01 is 46), so no
+week needs a year. A typed "week 43" means the deck's week 43. Dates, data keys and ids stay on the real calendar.
+
+**Why:** deck v27 tells the story in weeks 41–46 and asks the app to match it; the user chose "follow the deck". The
+December calendar (D-28) keeps the planning date current for a December pitch.
+
+**Rejected:** moving the data back to October 2026 (planning date in the past, undoes D-28); moving it to October 2027
+(the deck says December 2026); relabelling only the headline (labels would disagree between pages).
+
+**Trade-off:** someone who checks an ISO calendar will see that week 43 falls in October. The Sources page says the
+week numbers are the deck's.
+
+---
+
+## D-37 — A sister plant as one input: "move before refuse" (2026-12-11)
+
+**Decision:** the demo gets a second fictional plant (Plant T) as data only: its spare m³ per week and an illustrative
+haul cost per m³. Before a request is pushed to a later week, `src/core/transfer.ts` checks whether Plant T has room in
+the same week and whether hauling it costs less than its ringgit at stake. The decision card shows the result as advice;
+the scheduler decides, and the ledger is unchanged. Plant T's spare is handed out in the rule's own order (most ringgit
+at stake first).
+
+**Why:** the brief is about capacity across a group; telling a customer "wait a week" when a sister plant has room is
+the costliest miss. CLAUDE.md says multi-plant needs an ADR (constraint 7); this is the smallest form that shows the idea.
+
+**Rejected:** a full second board with its own orders and requests (schema, board and rule all assume one plant; weeks
+of work); a transfer price between plants (the brief rules out head-office transfer pricing, so only the haul cost
+counts); naming it after a real Chin Hin plant.
+
+**Trade-off:** Plant T's spare is a stated input, not computed from its own orders, and the haul cost is illustrative
+with no public source. A move is advice only: recording it is the next step if the pilot wants it.
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

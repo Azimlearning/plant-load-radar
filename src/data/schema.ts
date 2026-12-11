@@ -8,6 +8,13 @@ export const WeekSchema = z.string().regex(/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/, '
 export const IsoDateSchema = z.iso.date();
 export const IsoDateTimeSchema = z.iso.datetime();
 
+/** A sister plant, as data only (ADR D-37): its spare m³ in some weeks and what hauling a cubic metre from it costs. */
+export const SisterPlantSchema = z.object({
+  name: z.string().min(1),
+  haulCostPerM3RM: z.number().positive(),
+  spare: z.array(z.object({ week: WeekSchema, spareM3: z.number().nonnegative() })),
+});
+
 export const TierSchema = z.enum(["firm", "likely", "possible"]);
 export const SideSchema = z.enum(["internal", "external"]);
 export const ChannelSchema = z.enum(["whatsapp", "paper", "excel"]);
@@ -301,6 +308,10 @@ export const SyntheticScenarioSchema = z
     requests: z.array(RequestSchema),
     /** The demo's "today" (ISO date): what "next week" means, and which reservations are still active (ADR D-22). */
     asOf: IsoDateSchema.optional(),
+    /** A sister plant checked before a request is pushed to a later week (ADR D-37). */
+    sisterPlant: SisterPlantSchema.optional(),
+    /** The plan's own week numbering (ADR D-36): this ISO week is called week `label`, as the deck does. */
+    weekLabel: z.object({ iso: WeekSchema, label: z.number().int().min(1) }).optional(),
     /** Capacity held for projects that confirmed call-offs ahead; unused ones are released on `releaseOn` (slide 7). */
     reservations: z
       .array(z.object({ id: z.string().min(1), projectId: z.string().min(1), week: WeekSchema, reservedM3: z.number().positive(), releaseOn: IsoDateSchema, callOffConfirmed: z.boolean() }))
@@ -358,6 +369,10 @@ export const DeckStoryParamsSchema = z.object({
   displayWeeks: z.number().int().min(1),
   /** Weeks copied unchanged from the base scenario (the story week keeps its requests and committed orders). */
   keepWeeks: z.array(WeekSchema),
+  /** The deck's week numbering (ADR D-36): this ISO week is the deck's week `label`. */
+  weekLabel: z.object({ iso: WeekSchema, label: z.number().int().min(1) }),
+  /** A sister plant (ADR D-37). */
+  sisterPlant: SisterPlantSchema.optional(),
   /** Weeks authored here: free capacity after confirmed orders, and the new requests asking for the week. */
   scriptedWeeks: z.array(
     z.object({
@@ -377,10 +392,14 @@ export const DeckStoryParamsSchema = z.object({
     purchasePriceRM: z.number().positive(),
     /** Days of handover slip caused by one week of material delay (slide 7: 3 days). */
     slipDaysPerWeekOfDelay: z.number().positive().max(7),
+    /** Its handover deadline, which it is projected to meet with no float left (L19). */
+    handoverDeadline: IsoDateSchema,
   }),
   featuredCustomer: z.object({ customerId: z.string().min(1), orderValueRM: z.number().positive() }),
   whatIf: z.object({ projectId: z.string().min(1), floatDays: z.number().int().positive() }),
   asOf: IsoDateSchema,
+  /** No project still taking blocks is projected to hand over sooner than this many days after `asOf` (L19). */
+  minHandoverLeadDays: z.number().int().nonnegative(),
   reservations: z.array(z.object({ id: z.string().min(1), projectId: z.string().min(1), week: WeekSchema, reservedM3: z.number().positive(), releaseOn: IsoDateSchema, callOffConfirmed: z.boolean() })),
   reservationPolicy: z.object({ aheadWeeks: z.number().int().positive(), releaseDaysBefore: z.number().int().nonnegative() }),
   huddle: z.object({ minutes: z.number().int().positive(), blocks: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), minutes: z.number().int().positive() })).min(1) }),

@@ -28,7 +28,7 @@ export interface CallOffsModel {
 }
 
 export function buildCallOffs(s: SyntheticScenario, mine: readonly CallOff[], params: { error?: string; ok?: boolean }): CallOffsModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const earliest = earliestReservableWeek(s);
   const policy = s.reservationPolicy;
   const balances = weekBalances(toWeekCapacities(s), toPricedRequests(s));

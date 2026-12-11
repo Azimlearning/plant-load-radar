@@ -82,7 +82,7 @@ export function resolveInputs(s: SyntheticScenario, assumed: ValueInputs, carryi
 }
 
 export function buildValue(s: SyntheticScenario, assumed: ValueInputs, carrying: { low: number; high: number; source: string }): ValueModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const show = (x: number, unit: Unit): string => {
     switch (unit) {
       case "m3": return fig.m3(x);

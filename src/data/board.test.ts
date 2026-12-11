@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { contributionMarginRM, dailyDelayRateRM } from "@/core/costs";
-import { Figures, buildBoard, niceStep, shortWeek } from "./board";
+import { Figures, buildBoard, niceStep } from "./board";
 import { loadJsonDataset } from "./loaders";
 import { SCENARIO_FILE } from "./synth";
 import { SyntheticScenarioSchema } from "./schema";
@@ -31,7 +31,7 @@ describe("Figures", () => {
   });
 
   it("shortens week labels", () => {
-    expect(shortWeek("2026-W43")).toBe("W43");
+    expect(new Figures().shortWeek("2026-W43")).toBe("W43");
   });
 });
 

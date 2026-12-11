@@ -67,7 +67,7 @@ export function WhatIf({ scenario, defaultWeek }: { scenario: SyntheticScenario;
     [scenario],
   );
   const committed = useMemo(() => new Map(toWeekCapacities(scenario).map((w) => [w.week, w.committedM3] as const)), [scenario]);
-  const fig = useMemo(() => new Figures(), []);
+  const fig = useMemo(() => new Figures(scenario.weekLabel), [scenario.weekLabel]);
   const saved = useStored(KEY);
   const loadSaved = () => {
     try {
@@ -130,7 +130,7 @@ export function WhatIf({ scenario, defaultWeek }: { scenario: SyntheticScenario;
         ...draft.rows.map((r, i) => ({ id: `whatif-${i + 1}`, week: draft.week, side: parties.find((p) => p.id === r.partyId)!.side, partyId: r.partyId, volumeM3: Number(r.volume), confirmedOn: r.confirmedOn })),
       ],
     };
-    const f = new Figures();
+    const f = new Figures(scenario.weekLabel);
     const rec = recommend(toPlannedWeekCapacities(whatIf), toPricedRequests(whatIf)).find((x) => x.week === draft.week);
     const base = recommend(toPlannedWeekCapacities(scenario), toPricedRequests(scenario)).find((x) => x.week === draft.week);
     const fmt = lineFormatter(whatIf, f);

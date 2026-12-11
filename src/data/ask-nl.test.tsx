@@ -16,14 +16,14 @@ const figures = (html: string, allowed: readonly string[]) => {
 describe("slide 10's plain-words question", () => {
   const model = buildAsk(deck, { q: "Can we take 800 m³ for Johor next week?" });
 
-  it("answers as the slide does: yes in week 52 with 4,100 m3 free, and week 51 would go 2,800 m3 short", () => {
-    expect(model.answer?.headline).toBe("Yes in Week 52 (4,100 m³ free). Week 51 would go 2,800 m³ short.");
+  it("answers as the slide does: yes in week 44 with 4,100 m3 free, and week 43 would go 2,800 m3 short", () => {
+    expect(model.answer?.headline).toBe("Yes in Week 44 (4,100 m³ free). Week 43 would go 2,800 m³ short.");
     expect(model.error).toBeNull();
   });
 
   it("shows how it read the words, and drafts a reply with the calendar date", () => {
-    expect(model.answer?.detail[0]).toContain("Read as: 800 m³ in Week 51 for Johor");
-    expect(model.reply).toBe("Hi, Week 51 is fully booked. We can supply 800 m³ for Johor from Mon 21 Dec (Week 52). Shall I lock that in?");
+    expect(model.answer?.detail[0]).toContain("Read as: 800 m³ in Week 43 for Johor");
+    expect(model.reply).toBe("Hi, Week 43 is fully booked. We can supply 800 m³ for Johor from Mon 21 Dec (Week 44). Shall I lock that in?");
   });
 
   it("every figure on the rendered page is one the calculator or the reader produced", () => {
@@ -38,12 +38,20 @@ describe("slide 10's plain-words question", () => {
   });
 
   it("a small request that fits is a plain yes with no squeeze", () => {
-    const yes = buildAsk(deck, { q: "300 m3 week 52" });
-    expect(yes.answer?.headline).toBe("Yes in Week 52 (4,100 m³ free).");
+    const yes = buildAsk(deck, { q: "300 m3 week 44" });
+    expect(yes.answer?.headline).toBe("Yes in Week 44 (4,100 m³ free).");
     expect(yes.reply).toContain("Shall I lock that in?");
   });
 
   it("the structured form still works as before", () => {
     expect(buildAsk(deck, { week: "2026-W52", volume: "300" }).answer?.tone).toBe("yes");
+  });
+});
+
+describe("week numbers in a question follow the deck (ADR D-36)", () => {
+  it("\"week 43\" is the deck's short week, not calendar week 43 in October", () => {
+    const m = buildAsk(deck, { q: "can we take 500 m3 in week 43?" });
+    expect(m.answer?.detail[0]).toContain("Read as: 500 m³ in Week 43 (week 43 of the plan)");
+    expect(m.form.week).toBe("2026-W51");
   });
 });

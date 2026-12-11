@@ -49,7 +49,7 @@ describe("the deck story is what the revised deck shows (slides 3, 7, 9, 10; ADR
     }
   });
 
-  it("slide 9: two short weeks; week 50 is covered by building ahead, week 51 needs a call", () => {
+  it("slide 9: two short weeks; week 50 is covered by building ahead, week 43 needs a call", () => {
     expect(weekBalances(weeks, reqs).filter((b) => b.spareM3 < 0).map((b) => b.week)).toEqual(["2026-W50", "2026-W51"]);
     const covered = coveredByPrebuild(weeks, reqs, deck.plannerSettings.stockCapM3);
     expect(covered).toEqual([{ week: "2026-W50", shortM3: 700, moves: [{ fromWeek: "2026-W49", toWeek: "2026-W50", m3: 700 }] }]);
@@ -65,7 +65,7 @@ describe("the deck story is what the revised deck shows (slides 3, 7, 9, 10; ADR
     expect(Math.round(served.valueRM)).toBe(435616);
   });
 
-  it("slide 7: Contractor B's order is worth about RM18k and moves to week 52; Project A is served", () => {
+  it("slide 7: Contractor B's order is worth about RM18k and moves to week 44; Project A is served", () => {
     const rec = recommend(planned, reqs)[0]!;
     expect(rec.served.map((s) => s.requestId)).toEqual(["req-story-internal"]);
     const b = rec.deferred.find((d) => d.requestId === "req-story-external")!;
@@ -98,10 +98,10 @@ describe("what the screens say", () => {
     const kpi = (id: string) => board.kpis.find((k) => k.id === id)!.value;
     expect(kpi("weeks-short")).toBe("2");
     expect(kpi("decisions")).toBe("1");
-    expect(board.covered.map((c) => c.weekName)).toEqual(["Week 50"]);
-    expect(board.recommendations.map((r) => r.weekName)).toEqual(["Week 51"]);
-    expect(board.chart.bars.filter((b) => b.covered).map((b) => b.short)).toEqual(["W50"]);
-    expect(board.chart.bars.filter((b) => b.contested).map((b) => b.short)).toEqual(["W51"]);
+    expect(board.covered.map((c) => c.weekName)).toEqual(["Week 42"]);
+    expect(board.recommendations.map((r) => r.weekName)).toEqual(["Week 43"]);
+    expect(board.chart.bars.filter((b) => b.covered).map((b) => b.short)).toEqual(["W42"]);
+    expect(board.chart.bars.filter((b) => b.contested).map((b) => b.short)).toEqual(["W43"]);
   });
 
   it("shows the working: RM145,205 a day x 3 days of slip = RM435,616", () => {
@@ -131,7 +131,7 @@ describe("what the screens say", () => {
   it("the reply to Contractor B promises a calendar date, as slide 10 does", () => {
     const d = buildDecisions(deck, [], null);
     const reply = d.pending[0]!.drafts.replies.find((r) => r.to.startsWith("Contractor B"))!;
-    expect(reply.text).toContain("We can deliver from Mon 21 Dec (Week 52). Shall I lock that in?");
+    expect(reply.text).toContain("We can deliver from Mon 21 Dec (Week 44). Shall I lock that in?");
     expect(reply.text).not.toMatch(/RM\d/);
     expect(d.allowedFigures).toContain("21");
   });
@@ -142,9 +142,9 @@ describe("the board's horizon and reserved slots (L3)", () => {
 
   it("shows slide 9's six weeks by default, with a link to six more; the rule and KPIs still use every week", () => {
     const b = buildBoard(deck);
-    expect(b.chart.bars.map((x) => x.short)).toEqual(["W49", "W50", "W51", "W52", "W53", "W01"]);
+    expect(b.chart.bars.map((x) => x.short)).toEqual(["W41", "W42", "W43", "W44", "W45", "W46"]);
     expect(b.weekTable).toHaveLength(6);
-    expect(b.range).toBe("2026-W49 to 2027-W01");
+    expect(b.range).toBe("Week 41 to Week 46");
     expect(b.horizon).toMatchObject({ showingAll: false, hidden: "6", href: "/board?weeks=all", label: "Show 6 more weeks" });
     expect(markup(b)).toContain("Show 6 more weeks");
   });
@@ -152,7 +152,7 @@ describe("the board's horizon and reserved slots (L3)", () => {
   it("shows all twelve weeks when asked, with a link back, and the same decisions", () => {
     const all = buildBoard(deck, undefined, [], undefined, { allWeeks: true });
     expect(all.chart.bars).toHaveLength(12);
-    expect(all.range).toBe("2026-W49 to 2027-W07");
+    expect(all.range).toBe("Week 41 to Week 52");
     expect(all.horizon).toMatchObject({ showingAll: true, href: "/board" });
     expect(all.recommendations.map((r) => r.weekName)).toEqual(buildBoard(deck).recommendations.map((r) => r.weekName));
     expect(all.kpis.find((k) => k.id === "weeks-short")!.value).toBe("2");
@@ -165,8 +165,8 @@ describe("the board's horizon and reserved slots (L3)", () => {
   it("lists the two seeded slots with their release dates, and marks a visitor's own call-off", () => {
     const b = buildBoard(deck);
     expect(b.slots!.rows.map((r) => [r.project, r.weekName, r.volume, r.releases, r.source])).toEqual([
-      ["Project E (fictional)", "Week 53", "800 m³", "Mon 21 Dec", "Seeded for the demo"],
-      ["Project H (fictional)", "Week 1", "500 m³", "Mon 28 Dec", "Seeded for the demo"],
+      ["Project E (fictional)", "Week 45", "800 m³", "Mon 21 Dec", "Seeded for the demo"],
+      ["Project H (fictional)", "Week 46", "500 m³", "Mon 28 Dec", "Seeded for the demo"],
     ]);
     const r = checkCallOff(deck, { projectId: "project-d", week: "2027-W01", volumeM3: "300", requestedBy: "Hakim" }, []);
     if (!r.ok) throw new Error("setup");
@@ -191,7 +191,7 @@ describe("decisions on the deck story", () => {
     return { rows, read: () => [...rows], append: (r: (typeof rows)[number]) => void rows.push(r) };
   };
 
-  it("week 51 can be approved; week 50 (covered by building ahead) has no decision to record", () => {
+  it("week 43 can be approved; week 50 (covered by building ahead) has no decision to record", () => {
     const s = store();
     const bad = recordDecision(deck, { week: "2026-W50", mode: "approve", approvedBy: "Siti" }, s);
     expect(bad).toMatchObject({ ok: false, error: "unknown-week" });
@@ -230,5 +230,25 @@ describe("deck-story parameters carry provenance", () => {
     expect(deck.meta.kind).toBe("synthetic");
     expect(deck.meta.notes.join(" ")).toMatch(/Not Chin Hin data/);
     expect(deck.projects.every((p) => p.name.includes("fictional"))).toBe(true);
+  });
+});
+
+describe("the sister plant: move before refuse (ADR D-37)", () => {
+  const p = buildDecisions(deck, [], null).pending[0]!;
+  it("offers Contractor B from Plant T: hauling costs less than its margin, and the projects that wait for free stay put", () => {
+    expect(p.sister!.rows.map((r) => [r.who, r.worthIt])).toEqual([
+      ["Contractor B (fictional)", true],
+      ["Project D (fictional)", false],
+      ["Project C (fictional)", false],
+    ]);
+    expect(p.sister!.rows[0]!.text).toContain("Hauling 600 m³ from there costs RM15,000, less than the RM18,073 at stake");
+  });
+  it("no request is confirmed after the planning date", () => {
+    expect(deck.requests.filter((r) => r.confirmedOn >= deck.asOf!)).toEqual([]);
+  });
+  it("no project still taking blocks hands over before the planning date; Project A is on its deadline", () => {
+    expect(deck.projects.filter((c) => c.projectedHandover <= deck.asOf!)).toEqual([]);
+    const a = deck.projects.find((c) => c.projectId === "project-a")!;
+    expect([a.projectedHandover, a.handoverDeadline, a.bufferDays]).toEqual(["2027-03-31", "2027-03-31", 0]);
   });
 });

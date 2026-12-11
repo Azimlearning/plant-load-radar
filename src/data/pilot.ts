@@ -102,7 +102,7 @@ function policyCase(s: SyntheticScenario, fig: Figures, title: string): PolicyCa
 }
 
 export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: readonly LedgerRow[], bt: Backtest | null = null): PilotModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const rows = financeRows(s, history, ledger);
   const daysSeeded = history.entries.reduce((t, e) => t + e.daysAvoided, 0);
   const huddle = s.huddle;

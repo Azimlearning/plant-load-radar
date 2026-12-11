@@ -2,6 +2,7 @@
 // through `Figures`, and the drafts are built from strings the calculator's view-model already produced.
 
 import { flipPoints } from "@/core/flip";
+import { moveBeforeRefuse } from "@/core/transfer";
 import { recommend } from "@/core/planner";
 import { CHANGE_REASONS, type Refusal } from "@/ledger/decide";
 import { receivedLocalDate } from "@/capture/normalise";
@@ -50,6 +51,12 @@ export interface PendingView {
   flagged: { by: string; when: string } | null;
   /** How far each request's ringgit would have to move to change the call, and who should own that input (ADR D-35). */
   inputs: InputCheck[];
+  /** Before a request is pushed back: could the sister plant make it that week for less (ADR D-37)? */
+  sister: SisterView | null;
+}
+export interface SisterView {
+  plant: string;
+  rows: { who: string; worthIt: boolean; text: string }[];
 }
 export interface InputCheck {
   who: string;
@@ -85,7 +92,7 @@ export function flaggedView(f: HuddleFlag | undefined, fig: Figures): { by: stri
 }
 
 export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[], error: string | null, drafter: Drafter = templateDrafter, flags: readonly HuddleFlag[] = []): DecisionsModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const weeks = toPlannedWeekCapacities(s);
   const reqs = toPricedRequests(s);
   const decided = new Set(ledger.map((r) => r.week));
@@ -130,6 +137,21 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
                 : `Goes first only if its ringgit at stake were ${fig.dec(p.factor, 1)} times higher (over ${fig.rm(p.factor * e.valueRM)})`;
           return { who: fmt.who(p.requestId), side: e.side, value: fig.rm(e.valueRM), flip, owner: INPUT_OWNER[e.side] };
         }),
+        sister: s.sisterPlant
+          ? {
+              plant: fig.text(s.sisterPlant.name),
+              rows: moveBeforeRefuse(r, s.sisterPlant).map((c) => {
+                const who = fmt.who(c.requestId);
+                const room = `${fig.text(s.sisterPlant!.name)} has ${fig.m3(c.spareM3)} spare in ${fig.week(r.week)}`;
+                const text = !c.fits
+                  ? `${room}: not enough for ${fig.m3(c.volumeM3)}. Move it to a later week.`
+                  : c.worthIt
+                    ? `${room}. Hauling ${fig.m3(c.volumeM3)} from there costs ${fig.rm(c.haulCostRM)}, less than the ${fig.rm(c.atStakeRM)} at stake: offer it from ${fig.text(s.sisterPlant!.name)} this week instead of a later week.`
+                    : `${room}, but waiting costs ${fig.rm(c.atStakeRM)} and hauling costs ${fig.rm(c.haulCostRM)}: let it wait.`;
+                return { who, worthIt: c.worthIt, text };
+              }),
+            }
+          : null,
       };
     });
 
@@ -188,7 +210,7 @@ export function ledgerSummary(rows: readonly LedgerRow[]): { weeks: string[]; co
 }
 
 export function buildLedger(s: SyntheticScenario, rows: readonly LedgerRow[], history?: DemoHistory): LedgerModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const earlier = history
     ? financeRows(s, history, [])
         .reverse()

@@ -81,12 +81,12 @@ export function knownDemand(s: SyntheticScenario, withRequests: boolean): KnownD
 }
 
 export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, records: CustomerRecordsFile, carrying: { low: number; high: number; source: string }): AddonsModel {
-  const fig = new Figures();
+  const fig = new Figures(s.weekLabel);
   const names = new Map<string, string>([...s.projects.map((p) => [p.projectId, p.name] as const), ...s.customers.map((c) => [c.customerId, c.name] as const)]);
   const name = (id: string) => names.get(id) ?? id;
   const today = s.asOf ? weekOfDate(s.asOf) : s.capacity[0]!.week;
   // A week in another year than today's carries its year, so "Week 1" is never read as last January (usability #6).
-  const wk = (w: string): string => (w.slice(0, 4) === today.slice(0, 4) ? fig.week(w as typeof today) : `${fig.week(w as typeof today)} (${fig.text(w.slice(0, 4))})`);
+  const wk = (w: string): string => (s.weekLabel || w.slice(0, 4) === today.slice(0, 4) ? fig.week(w as typeof today) : `${fig.week(w as typeof today)} (${fig.text(w.slice(0, 4))})`);
 
   // ---- Early warning -------------------------------------------------------------------------------------------
   const stages = stagesOf(programmes);
