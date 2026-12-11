@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { extractWithRules } from "@/capture/rules";
+import { extractWithRules, partyNames } from "@/capture/rules";
 import type { ExtractedLine, InboxMessage } from "@/capture/types";
 import { loadCaptureInputs, loadMixedSamples } from "@/data/inbox";
 import { loadTextDataset } from "@/data/loaders";
@@ -48,7 +48,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     const cap = params.chat === "sample" || params.csv === "sample" || params.sample ? MAX_MODEL_MESSAGES : MAX_TYPED_MODEL_MESSAGES;
     let overridden = 0;
     for (const m of messages.slice(0, cap)) {
-      const r = await readMessageWithModel(provider, m);
+      const r = await readMessageWithModel(provider, m, partyNames(known));
       if (!r.ok) {
         failures.push(r.reason);
         continue;
@@ -71,7 +71,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     } else {
       const img = loadDoImage(params.photo);
       const receivedAt = demoReceivedAt(scenario);
-      const r = await readPhotoWithModel(provider, { mediaType: img.mediaType, base64: img.bytes.toString("base64") }, receivedAt, transcribe);
+      const r = await readPhotoWithModel(provider, { mediaType: img.mediaType, base64: img.bytes.toString("base64") }, receivedAt, transcribe, partyNames(known));
       if (r.ok) {
         const message: InboxMessage = { id: `photo-${params.photo}`, channel: "photo", receivedAt, sender: `${doImageLabel(params.photo)} (invented)`, text: r.text };
         read.set(message.id, r.lines);

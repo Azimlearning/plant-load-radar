@@ -45,6 +45,9 @@ describe("configuration", () => {
     expect(llmConfig({})).toMatchObject({ provider: "openai", model: "gpt-4o-mini", maxCalls: 60 });
     expect(llmConfig({ PLR_LLM_PROVIDER: "anthropic" })).toMatchObject({ provider: "anthropic", model: "claude-haiku-5-5" });
     expect(llmConfig({ PLR_LLM_MODEL: "claude-sonnet-5-5", PLR_LLM_MAX_CALLS: "5" })).toMatchObject({ model: "claude-sonnet-5-5", maxCalls: 5 });
+    // Empty lines copied from .env.example mean "not set" (seen 2026-12-11: an empty cap refused every call)
+    expect(llmConfig({ PLR_LLM_MODEL: "", PLR_LLM_MAX_CALLS: "", PLR_LLM_RECORDINGS: "" })).toMatchObject({ model: "gpt-4o-mini", maxCalls: 60, recordingsPath: ".llm/recordings.json" });
+    expect(llmConfig({ PLR_LLM_MAX_CALLS: "0" }).maxCalls).toBe(0);
   });
   it("never puts the key in its description", () => {
     const c = llmConfig({ PLR_LLM_MODE: "live", OPENAI_API_KEY: "not-a-real-key-value" });
@@ -321,5 +324,36 @@ describe("the Anthropic provider, with a stubbed client", () => {
     expect((sent.output_config as { effort: string }).effort).toBe("low");
     expect(sent).not.toHaveProperty("temperature");
     expect(sent).not.toHaveProperty("thinking");
+  });
+});
+
+describe("model answers in the app's own names (L24)", () => {
+  it("turns the message's wording into the catalogue product and the known party name", () => {
+    const text = "Boss, Velquin site need 1,500 m3 AAC 100mm by Tue 15 Dec";
+    const f = (value: string | number | null, evidence: string | null) => ({ value, evidence, status: "stated" as const, reason: "" });
+    const out = { lines: [{ customer: f("Velquin site", "Velquin site"), product: f("AAC 100mm", "AAC 100mm"), volumeM3: f(1500, "1,500 m3"), neededBy: f("2026-12-15", "Tue 15 Dec"), reference: { value: null, evidence: null, status: "missing" as const, reason: "none" } }] } as unknown as IntakeOutput;
+    const [line] = linesFromModel(out, text, "confirmed", { names: ["Velquin Residences", "Velquin"] });
+    expect(line!.customer).toMatchObject({ value: "Velquin", confidence: "confirmed" });
+    expect(line!.product).toMatchObject({ value: "AAC block 100 mm", confidence: "confirmed" });
+    // Without names, or with words the finders cannot read, the model's value stays as it was
+    expect(linesFromModel(out, text)[0]!.customer.value).toBe("Velquin site");
+  });
+  it("works dates out by code, keeps the PO prefix, and sends a corrected volume to a person", () => {
+    const f = (value: string | number | null, evidence: string | null) => ({ value, evidence, status: "stated" as const, reason: "" });
+    const line = (text: string, vol: [number, string], date: [string, string], ref: [string | null, string | null]) =>
+      linesFromModel({ lines: [{ customer: f("Velquin", "Velquin"), product: f("AAC 100mm", "AAC 100mm"), volumeM3: f(...vol), neededBy: { ...f(...date), status: "inferred" as const }, reference: f(...ref) }] } as unknown as IntakeOutput, text, "confirmed", { receivedAt: "2026-12-07T01:42:00Z" })[0]!;
+    // Received Mon 7 Dec 2026: "next Tue" is 15 Dec, whatever date the model wrote
+    const a = line("Velquin pls send 700 m3 AAC 100mm next Tue. PO 4471", [700, "700 m3"], ["2026-12-13", "next Tue"], ["4471", "PO 4471"]);
+    expect(a.neededBy.value).toBe("2026-12-15");
+    expect(a.reference.value).toBe("PO 4471");
+    const b = line("Velquin need 1,500 m3 AAC 100mm Tue 22 Dec... eh sorry 1,200 m3 lah", [1200, "1,200 m3"], ["2026-12-22", "Tue 22 Dec"], [null, null]);
+    expect(b.volumeM3).toMatchObject({ value: null, confidence: "conflicting" });
+  });
+  it("takes the one known party in the message when the model names someone else (a greeting)", () => {
+    const f = (value: string | number | null, evidence: string | null) => ({ value, evidence, status: "stated" as const, reason: "" });
+    const text = "Salam Siti, Trevondi sini. Nak 60 kubik AAC 150mm";
+    const out = { lines: [{ customer: f("Siti", "Siti"), product: f("AAC 150mm", "AAC 150mm"), volumeM3: f(60, "60 kubik"), neededBy: { value: null, evidence: null, status: "missing" as const, reason: "" }, reference: { value: null, evidence: null, status: "missing" as const, reason: "" } }] } as unknown as IntakeOutput;
+    expect(linesFromModel(out, text, "confirmed", { names: ["Trevondi Builders", "Trevondi"] })[0]!.customer).toMatchObject({ value: "Trevondi", confidence: "confirmed" });
+    expect(linesFromModel(out, text, "confirmed", { names: [] })[0]!.customer.value).toBe("Siti");
   });
 });

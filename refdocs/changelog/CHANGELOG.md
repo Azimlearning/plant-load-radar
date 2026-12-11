@@ -4,6 +4,15 @@
 
 Entry format:
 ```
+### 2026-12-11 — First live model run (OpenAI gpt-4o-mini) and the fixes it showed
+- **Reported:** after the key went into `.env`, `npm run eval:model` first stopped with "No MANIFEST.md", then scored 0 everywhere with "Calls that failed: 22".
+- **Diagnosed:** empty lines copied from `.env.example` were read as values. `PLR_DATA_DIR=` pointed the loader at the repo root; `PLR_LLM_MAX_CALLS=` became a cap of 0, so every call was refused before it left the app (seen by calling `readMessageWithModel` alone: "The cap of 0 model calls ... has been reached"). A raw call with the same schema and key returned 200.
+- **Changed:** `src/data/loaders.ts` and `src/llm/config.ts` treat an empty value as unset. `src/llm/intake.ts`: before grounding, the model's answer goes through the rules reader's own finders: product and customer become catalogue and known-party names; a weekday or relative date is worked out by code from the quoted words; the PO prefix is kept; a one-line message with two volumes goes to a person; a customer who is not a known party is replaced by the one known party the message names. `readMessageWithModel` and `readPhotoWithModel` take the known names (`/inbox/try`, `scripts/eval-llm.ts`). `scripts/generate-do-images.mjs`: the two paper DO samples moved from October to the demo week (received 07/12/2026, needed Wed 16 Dec); the images were regenerated. Docs: ADR D-42 amendment, `judge-qa.md`, `STATUS.md`, CLAUDE.md.
+- **Decided:** fix the model's misses in code, not in the prompt. Calendar arithmetic belongs to the calculator (hard constraint 1 in spirit), and it is cheaper than a bigger model.
+- **Deviations:** none planned; the fixes came from reading the live misses one by one.
+- **Verified:** live `npm run eval:model`: 22 of 22 lines; customer, volume, date and reference 100%, product 20 of 21; 0 invented and confirmed; about US$0.004 (`refdocs/evals/model-reader.md`). Mixed set: customer 5 of 5, volume 5 of 5, nothing invented (`mixed-model-reader.md`). Ask: 12 of 12 answerable with rules first (`ask-model-reader.md`). Before the fixes: product 5%, date 75%, reference 20%, one invented volume. `npm test` 693 passed; typecheck 0; lint 0; `check:literals` clean; build ok; `npm run e2e:run` 125 passed, 1 skipped; smoke all passed with the model live. `/inbox/try` viewed with the live model: the photo sample read every field at Inferred and the planner tested it against week 43.
+- **Known issues / next steps:** the model still misses the product when a message gives only "100mm" or "blok 100mm" (the rules do too); "needs a person" agrees on 20 of 22. Ask reader alone: week 8 of 11, one invented place. The live site stays model-off until `OPENAI_API_KEY` and `PLR_LLM_MODE=live` are set in Vercel. Not committed.
+
 ### YYYY-MM-DD — [short summary of session goal]
 - **Changed:** what files/components were touched and why
 - **Decided:** any architectural or design decisions and the reasoning
@@ -27,6 +36,9 @@ Rules that make this file worth keeping:
 ---
 
 ## [Unreleased]
+
+### 2026-12-11 — L23, L24 and D-41 pushed (`e34a486`)
+- **Verified:** Vercel status success; `BASE_URL=https://plant-load-radar.vercel.app npm run smoke` all passed; live `/decisions` shows Velquin Residences and Pelvoro Builders.
 
 ### 2026-12-11 — Deck v28 from v27: party names and pilot measures
 - **Reported:** user: "edit the deck" (v27 .pptx supplied).

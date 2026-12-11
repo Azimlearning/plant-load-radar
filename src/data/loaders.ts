@@ -33,9 +33,9 @@ export class ManifestError extends Error {
 
 export const MANIFEST_FILE = "MANIFEST.md";
 
-/** The data directory: PLR_DATA_DIR if set, otherwise ./data. */
+/** The data directory: PLR_DATA_DIR if set and not empty (an empty line copied from .env.example), otherwise ./data. */
 export function dataDir(): string {
-  return resolve(/*turbopackIgnore: true*/ process.env.PLR_DATA_DIR ?? "./data");
+  return resolve(/*turbopackIgnore: true*/ process.env.PLR_DATA_DIR?.trim() || "./data");
 }
 
 const COLUMNS = 6;

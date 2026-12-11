@@ -28,8 +28,8 @@ const sheet = (rows, stamp) => `<!doctype html><meta charset="utf-8"><body style
 </div></body>`;
 
 const sheets = [
-  { file: "do-01.png", stamp: "RECEIVED", rows: { no: "DO-4471", date: "12/10/2026", customer: "Calvetta", item: "AAC block 150 mm", qty: "400 m3", by: "Wed 21 Oct", po: "PO E-2290" } },
-  { file: "do-02.png", stamp: "CHECK", rows: { no: "DO-4472", date: "12/10/2026", customer: "Zelvina", item: "AAC 100mm", qty: "12 pallets", by: "next Tue", po: "-" } },
+  { file: "do-01.png", stamp: "RECEIVED", rows: { no: "DO-4471", date: "07/12/2026", customer: "Calvetta", item: "AAC block 150 mm", qty: "400 m3", by: "Wed 16 Dec", po: "PO E-2290" } },
+  { file: "do-02.png", stamp: "CHECK", rows: { no: "DO-4472", date: "07/12/2026", customer: "Zelvina", item: "AAC 100mm", qty: "12 pallets", by: "next Tue", po: "-" } },
 ];
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});

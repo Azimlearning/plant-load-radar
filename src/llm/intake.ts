@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 import { tierFor } from "@/capture/rules";
-import { receivedLocalDate } from "@/capture/normalise";
+import { findDate, findParties, findProduct, findReference, findVolume, receivedLocalDate } from "@/capture/normalise";
 import type { Confidence, ExtractedField, ExtractedLine, InboxMessage, Span } from "@/capture/types";
 import type { ImageInput, LlmProvider, Usage } from "./provider";
 
@@ -80,15 +80,54 @@ function toField<T>(f: ModelField<T>, text: string, ceiling: Confidence): Extrac
   return { value: f.value, confidence: "confirmed", source, reason: "" };
 }
 
-/** Pure: the model's structured answer into the app's own types. `text` is what the quoted words are checked against. */
-export function linesFromModel(out: IntakeOutput, text: string, ceiling: Confidence = "confirmed"): ExtractedLine[] {
+// The model copies the message's words ("AAC 100mm", "Velquin site"); the app's names are the catalogue's and the known
+// parties'. The same deterministic finders the rules reader uses turn one into the other; a value they cannot read stays.
+const canonicalProduct = (v: string | null, evidence: string | null): string | null => (v === null ? null : (findProduct(`${v} ${evidence ?? ""}`).value ?? v));
+const canonicalParty = (v: string | null, names: readonly string[]): string | null => (v === null ? null : (findParties(v, names)[0]?.name ?? v));
+// "PO 4471", as the rules reader and the gold write it, read from the quoted words.
+const canonicalReference = (v: string | null, evidence: string | null): string | null => (v === null ? null : (findReference(evidence ?? "").value ?? findReference(v).value ?? v));
+// Calendar arithmetic is the calculator's job, not the model's: a weekday or relative date is worked out from the quoted
+// words with the rules reader's date finder. Seen 2026-12-11: gpt-4o-mini put "Monday" and "next Tue" two days early.
+const calendarDate = (v: string | null, evidence: string | null, receivedIso: string | null): string | null => {
+  if (v === null || evidence === null || receivedIso === null) return v;
+  const d = findDate(evidence, receivedIso);
+  return d.confidence === "conflicting" ? v : (d.value ?? v);
+};
+
+// The plant knows its customers. If the model names someone who is not one of them (seen 2026-12-11: "Salam Siti,
+// Trevondi sini" read as customer "Siti") and a one-line message names exactly one known party, that party is the customer,
+// as the rules reader would read it; its own words in the message are the evidence.
+function knownCustomer(f: ModelField<string>, text: string, names: readonly string[], lineCount: number): ModelField<string> {
+  const value = canonicalParty(f.value, names);
+  if (names.length === 0 || value === null || findParties(value, names).length > 0 || lineCount !== 1) return { ...f, value };
+  const inText = [...new Set(findParties(text, names).map((p) => p.name))];
+  return inText.length === 1 ? { ...f, value: inText[0]!, evidence: inText[0]!, reason: f.reason } : { ...f, value };
+}
+
+export interface ModelNames {
+  /** Known parties' names and short forms. */
+  names?: readonly string[];
+  /** When the message arrived (ISO), so relative dates are worked out by code. */
+  receivedAt?: string;
+}
+
+/**
+ * Pure: the model's structured answer into the app's own types. `text` is what the quoted words are checked against;
+ * `names` are the known parties' names and short forms, so "Velquin site" becomes "Velquin" as the rules reader reads it.
+ */
+export function linesFromModel(out: IntakeOutput, text: string, ceiling: Confidence = "confirmed", opts: ModelNames = {}): ExtractedLine[] {
+  const names = opts.names ?? [];
+  const receivedIso = opts.receivedAt ? receivedLocalDate(opts.receivedAt) : null;
+  // A one-line message that gives two volumes ("1,500 m3 ... eh sorry 1,200 m3") goes to a person, whichever the model chose.
+  const twoVolumes = out.lines.length === 1 ? findVolume(text) : null;
   return out.lines.map((l) => {
+    const volume = twoVolumes?.confidence === "conflicting" && l.volumeM3.value !== null ? { value: null, evidence: null, status: "conflicting" as const, reason: twoVolumes.reason } : l.volumeM3;
     const body = {
-      customer: toField(l.customer, text, ceiling),
-      product: toField(l.product, text, ceiling),
-      volumeM3: toField(l.volumeM3, text, ceiling),
-      neededBy: toField(l.neededBy, text, ceiling),
-      reference: toField(l.reference, text, ceiling),
+      customer: toField(knownCustomer(l.customer, text, names, out.lines.length), text, ceiling),
+      product: toField({ ...l.product, value: canonicalProduct(l.product.value, l.product.evidence) }, text, ceiling),
+      volumeM3: toField(volume, text, ceiling),
+      neededBy: toField({ ...l.neededBy, value: calendarDate(l.neededBy.value, l.neededBy.evidence, receivedIso) }, text, ceiling),
+      reference: toField({ ...l.reference, value: canonicalReference(l.reference.value, l.reference.evidence) }, text, ceiling),
     };
     const { tier, reason } = tierFor(body, text);
     return { ...body, tier, tierReason: reason };
@@ -99,9 +138,9 @@ export type ModelRead = { ok: true; lines: ExtractedLine[]; usage: Usage } | { o
 
 const MAX_TOKENS = 1500;
 
-export async function readMessageWithModel(provider: LlmProvider, message: InboxMessage): Promise<ModelRead> {
+export async function readMessageWithModel(provider: LlmProvider, message: InboxMessage, names: readonly string[] = []): Promise<ModelRead> {
   const r = await provider.structured({ purpose: "intake", system: INTAKE_SYSTEM, text: intakeInput(message), schema: IntakeOutputSchema, maxTokens: MAX_TOKENS });
-  return r.ok ? { ok: true, lines: linesFromModel(r.value, message.text), usage: r.usage } : { ok: false, reason: r.message };
+  return r.ok ? { ok: true, lines: linesFromModel(r.value, message.text, "confirmed", { names, receivedAt: message.receivedAt }), usage: r.usage } : { ok: false, reason: r.message };
 }
 
 /**
@@ -109,10 +148,10 @@ export async function readMessageWithModel(provider: LlmProvider, message: Inbox
  * capped at `inferred` and a person must check it against the paper (CLAUDE.md: low confidence goes to a person).
  * The model's own transcription is returned as the message text the screen highlights.
  */
-export async function readPhotoWithModel(provider: LlmProvider, image: ImageInput, receivedAt: string, transcribe: (out: IntakeOutput) => string): Promise<{ ok: true; lines: ExtractedLine[]; text: string; usage: Usage } | { ok: false; reason: string }> {
+export async function readPhotoWithModel(provider: LlmProvider, image: ImageInput, receivedAt: string, transcribe: (out: IntakeOutput) => string, names: readonly string[] = []): Promise<{ ok: true; lines: ExtractedLine[]; text: string; usage: Usage } | { ok: false; reason: string }> {
   const when = receivedLocalDate(receivedAt);
   const r = await provider.structured({ purpose: "photo", system: PHOTO_SYSTEM, text: `Received: ${when} (Malaysia time)\nRead the order lines in this image.`, image, schema: IntakeOutputSchema, maxTokens: MAX_TOKENS });
   if (!r.ok) return { ok: false, reason: r.message };
   const text = transcribe(r.value);
-  return { ok: true, lines: linesFromModel(r.value, text, "inferred"), text, usage: r.usage };
+  return { ok: true, lines: linesFromModel(r.value, text, "inferred", { names, receivedAt }), text, usage: r.usage };
 }

@@ -35,7 +35,9 @@ const MODES: readonly LlmMode[] = ["off", "live", "record", "replay"];
 export function llmConfig(env: Record<string, string | undefined> = process.env): LlmConfig {
   const raw = (env.PLR_LLM_MODE ?? "off").trim().toLowerCase();
   const mode = (MODES as readonly string[]).includes(raw) ? (raw as LlmMode) : "off";
-  const cap = Number(env.PLR_LLM_MAX_CALLS);
+  // An empty line copied from .env.example means "not set", not a cap of 0.
+  const capRaw = env.PLR_LLM_MAX_CALLS?.trim();
+  const cap = capRaw ? Number(capRaw) : Number.NaN;
   const provider: LlmProviderName = env.PLR_LLM_PROVIDER?.trim().toLowerCase() === "anthropic" ? "anthropic" : DEFAULT_PROVIDER;
   return {
     mode,

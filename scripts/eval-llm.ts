@@ -9,7 +9,7 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { extractWithRules } from "../src/capture/rules";
+import { extractWithRules, partyNames } from "../src/capture/rules";
 import { loadCaptureInputs } from "../src/data/inbox";
 import { loadJsonDataset } from "../src/data/loaders";
 import { InboxFileSchema } from "../src/data/schema";
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
     const r = await evaluate(
       provider.name,
       async (m) => {
-        const out = await readMessageWithModel(provider, m);
+        const out = await readMessageWithModel(provider, m, partyNames(known));
         if (!out.ok) {
           failures += 1;
           return [];

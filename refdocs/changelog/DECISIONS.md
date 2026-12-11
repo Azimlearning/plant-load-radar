@@ -548,7 +548,15 @@ default, the model is off unless `PLR_LLM_MODE=live`, the number guard and call 
 try it with `PLR_LLM_MODEL` after the first live run); the `openai` SDK (one endpoint, plain fetch is enough, no new
 dependency); removing the Anthropic provider (it is tested and costs nothing to keep).
 
-**Trade-off:** neither provider has made a live call yet. The first `npm run eval:model` with the user's key is the check.
+**Trade-off:** none of this was checked live until the user's key was added (same day).
+
+**Amendment (2026-12-11, first live run):** the model's answer is now cleaned up by the rules reader's own finders before
+grounding: the product and the customer are turned into catalogue and known-party names (the model copies "AAC 100mm",
+"Velquin site"); a weekday or relative date is worked out from the quoted words by code, not by the model (it put
+"Monday" two days early); the PO prefix is kept; a one-line message with two volumes goes to a person; and a customer
+who is not a known party is replaced by the one known party the message names (a greeting, "Salam Siti", was read as the
+customer). Result on the 22 samples: every field 95 to 100%, nothing invented and confirmed. Also fixed: empty lines
+copied from `.env.example` were read as values (`PLR_LLM_MAX_CALLS=` as a cap of 0, `PLR_DATA_DIR=` as the repo root).
 
 ---
 
