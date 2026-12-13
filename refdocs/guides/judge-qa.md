@@ -8,7 +8,7 @@
 **Backed by:** the pilot page (phases and empty baselines); `/value` shows every formula step and what real data replaces each assumed input.
 
 ## 2. "Where is the AI?"
-**Say:** "Rules first, a model only where rules can't read. Reading orders and questions is done by rules today; a model reader sits behind them, switched off in the demo. The model is never allowed to produce a number. Every figure comes from the calculator, and a guard rejects any model output that adds one."
+**Say:** "Rules first, a model only where rules can't read. A rules reader handles clean text; on the live demo a model reader (OpenAI gpt-4o-mini) reads messy messages, photos of paper orders and voice notes, and everything it reads stays Inferred until a person checks it. The model is never allowed to produce a number. Every figure comes from the calculator, and a guard rejects any model output that adds one."
 **Honest status (2026-12-11):** the model reader has run live (OpenAI `gpt-4o-mini`, ADR D-42) on the 22 sample messages for about US$0.004: every line found, customer, volume, date and reference all right, product 20 of 21, and **nothing invented and confirmed** (`refdocs/evals/model-reader.md`). That score came after four fixes in code, not in the prompt: the model's wording is turned into catalogue and customer names, dates are worked out by the calculator (the model put "Monday" two days early), and a message that gives two volumes goes to a person. The messages are invented, so it shows behaviour, not real accuracy. In the demo the model is still off by default.
 
 ## 3. "Your schedulers work in WhatsApp. How does data get in?"
