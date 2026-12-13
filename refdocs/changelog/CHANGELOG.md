@@ -67,6 +67,12 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-13 — Evaluation to Jie Hao; Ameer's architecture part lengthened; deck v38
+- **Reported:** user: speakers intro, problem, demo: Dzul; key considerations and evaluation: Jie Hao; recommendation and beyond the brief: Fakhrul; architecture: Ameer; conclusion and closing: Farah; "make mush part longer since he has one part".
+- **Script:** slide 7 grows from ~55 s to 90 s (~210 words: inputs, the seven steps, the three controls, the locked log and release checks, where AI is premature). Total held at 11:30 by tightening slide 2 (−15 s) and slide 9's pilot weeks (−20 s); timings from slide 3 shift. Slide 8 to Jie Hao, hand-off "Farah."; penalty-figure questions to Jie Hao; fallback: Farah reads 7 and 8. Cut list rewritten so Ameer's part is trimmed last.
+- **Deck v38** from v37: speaker notes regenerated. Slides unchanged.
+- **Verified:** docs only; deck v38 validate.py passed and PDF exported; script PDF rendered and viewed.
+
 ### 2026-12-13 — Hybrid delivery: Dzul opens alone; three speakers online; deck v37
 - **Reported:** user: "intro tu just me, also, fakhrul hao and mush will be joining virtually and me n farah physically".
 - **Script:** Dzul reads both cold-open messages himself and introduces the team as two in the room, three online. Dzul drives the laptop for slides and demo. New "Hybrid" section: online speakers name what Farah points at, Dzul advances their slides, a 3-second rule for a silent hand-off (Dzul reads 3–5, Farah reads 7), Q&A fallback, walk-on checks for the call. Colour PDF tags each speaker "in room" or "online".
