@@ -26,7 +26,7 @@ export function marginSensitivity(s: SyntheticScenario, fig: Figures): Sensitivi
   if (!request || !customer) return null;
   const used = contributionMarginRM(outside.volumeM3, customer) / (outside.volumeM3 * customer.pricePerM3RM);
   const needed = breakEvenMarginShare(outside.volumeM3, customer, internal);
-  const lead = `${fig.text(customer.name)}'s order is worth ${fig.rm(outside.volumeM3 * customer.pricePerM3RM)} in sales. The demo gives it the public ${fig.dec(used * PERCENT)}% margin (${fig.rm(outside.valueRM)}).`;
+  const lead = `${fig.text(customer.name)}${customer.name.endsWith("s") ? "'" : "'s"} order is worth ${fig.rm(outside.volumeM3 * customer.pricePerM3RM)} in sales. The demo gives it the public ${fig.dec(used * PERCENT)}% margin (${fig.rm(outside.valueRM)}).`;
   return {
     title: "How much does this call depend on the margin assumption?",
     lines: [

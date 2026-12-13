@@ -238,7 +238,9 @@ main:focus { outline: none; }
   .banner-short { display: inline; }
   .data-chip { max-width: none; min-height: 2.5rem; padding-inline: 0.875rem; }
   .crumbs > a, .crumbs > span[aria-hidden] { display: none; }
-  .plant-chip { display: none; }
+  /* Phones keep the plant name (the tour points at it) and drop the role, still read by screen readers. */
+  .plant-chip { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+  .plant-chip-role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .title { font-size: 2rem; }
 }
 

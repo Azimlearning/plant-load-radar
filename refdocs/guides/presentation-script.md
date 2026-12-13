@@ -1,23 +1,23 @@
-# Plant Load Radar: presentation script (deck v35)
+# Plant Load Radar: presentation script (deck v36)
 
-**Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers. Confirm the slot with the organisers; the cut list at
+**Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers: Dzul opens, Jie Hao, Fakhrul, Dzul again for the demo, Ameer, and Farah closes. Confirm the slot with the organisers; the cut list at
 the end brings it to 10 minutes.
 **The one sentence the panel must leave with:** in a short week, one rule prices both waits in ringgit, a named person
 decides, and the log shows why. One rule. One owner. One board.
-**The deck:** `~/Downloads/Plant_Load_Radar_Final_v35_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
+**The deck:** `~/Downloads/Plant_Load_Radar_Final_v36_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
 
 | # | Slide | Speaker | Time | Words |
 |---|---|---|---|---|
-| 1 | Week 43 is 2,000 m³ short | Farah (Dzul and Fakhrul read one line each) | 0:00–0:45 | ~105 |
-| 2 | Problem & objectives | Farah | 0:45–2:15 | ~215 |
-| 3 | Key considerations | Dzul | 2:15–3:10 | ~125 |
-| 4 | Recommendation | Dzul | 3:10–4:10 | ~145 |
+| 1 | Week 43 is 2,000 m³ short | Dzul (Farah and Fakhrul read one line each) | 0:00–0:45 | ~105 |
+| 2 | Problem & objectives | Dzul | 0:45–2:15 | ~215 |
+| 3 | Key considerations | Jie Hao | 2:15–3:10 | ~125 |
+| 4 | Recommendation | Fakhrul | 3:10–4:10 | ~145 |
 | 5 | Beyond the brief | Fakhrul | 4:10–5:10 | ~150 |
-| 6 | Live demo | Fakhrul | 5:10–6:40 | ~185 + clicks |
-| 7 | System architecture | Fakhrul | 6:40–7:35 | ~125 |
-| 8 | Evaluation | Jie Hao | 7:35–9:00 | ~200 |
-| 9 | Conclusion and pilot | Ameer | 9:00–10:35 | ~205 |
-| 10 | Week 43 decided, the ask | Ameer | 10:35–11:30 | ~130 |
+| 6 | Live demo | Dzul (Jie Hao drives the laptop) | 5:10–6:40 | ~185 + clicks |
+| 7 | System architecture | Ameer | 6:40–7:35 | ~125 |
+| 8 | Evaluation | Farah | 7:35–9:00 | ~200 |
+| 9 | Conclusion and pilot | Farah | 9:00–10:35 | ~205 |
+| 10 | Week 43 decided, the ask | Farah | 10:35–11:30 | ~130 |
 
 ## How to deliver it
 
@@ -32,27 +32,27 @@ decides, and the log shows why. One rule. One owner. One board.
 
 ---
 
-## Slide 1 — Farah — 0:00 to 0:45
+## Slide 1 — Dzul — 0:00 to 0:45
 
-*Slide 1 is up before anyone speaks. Farah stands centre. Dzul and Fakhrul each read one message, from where they stand.*
+*Slide 1 is up before anyone speaks. Dzul stands centre. Farah and Fakhrul each read one message, from where they stand.*
 
-**Farah:** Monday, eight a.m. Two WhatsApps reach the plant.
+**Dzul:** Monday, eight a.m. Two WhatsApps reach the plant.
 
-**Dzul (reads):** "Boss, Velquin site need fifteen hundred cubic metres, AAC one hundred mil, by Tuesday. Can confirm ya."
+**Farah (reads):** "Boss, Velquin site need fifteen hundred cubic metres, AAC one hundred mil, by Tuesday. Can confirm ya."
 
 **Fakhrul (reads):** "Pelvoro: please deliver six hundred cubic metres on Wednesday."
 
-**Farah:** Same week. Week 43. And the plant is two thousand cubic metres short. `[PAUSE]` Who gets the plant?
+**Dzul:** Same week. Week 43. And the plant is two thousand cubic metres short. `[PAUSE]` Who gets the plant?
 
 Today that call is made deal by deal, and nobody writes down why.
 
-Good morning. We are Team Need More Credit from Universiti Teknologi PETRONAS. I'm Farah, with Dzul, Fakhrul, Jie Hao and
+Good morning. We are Team Need More Credit from Universiti Teknologi PETRONAS. I'm Dzul, with Farah, Fakhrul, Jie Hao and
 Ameer. Every customer in our story is invented, and every figure is labelled. Our answer is Plant Load Radar: one rule
 that decides who waits, without replacing the systems that run the plant.
 
 ---
 
-## Slide 2 — Farah — 0:45 to 2:15
+## Slide 2 — Dzul — 0:45 to 2:15
 
 `[POINT: the left panel]` First, why this call matters. Chin Hin passed four billion ringgit in revenue last year, and its
 AAC capacity is going from 1.2 to 2.2 million cubic metres a year. The plant sells two ways: to outside contractors, at
@@ -69,11 +69,11 @@ on the wrong customer. Four causes. One: capacity is allocated deal by deal, wit
 is priced. Three: each plant forecasts alone. Four: orders live in WhatsApp and paper.
 
 `[POINT: the blue band]` Our four objectives answer them one for one: one rule and one owner; both sides priced in
-ringgit; one view of all demand; and a tool the scheduler actually uses. Dzul.
+ringgit; one view of all demand; and a tool the scheduler actually uses. Jie Hao.
 
 ---
 
-## Slide 3 — Dzul — 2:15 to 3:10
+## Slide 3 — Jie Hao — 2:15 to 3:10
 
 Any fix has to work for five departments. `[POINT: the centre]` The plant wants a call it can defend, made fast. Group
 projects want blocks on time. Sales wants to keep its contractors. Finance wants cost rates it trusts, and less stock.
@@ -86,11 +86,11 @@ and the chance an order walks. Each piece has a department that owns it.
 rule. Data: orders are scattered, and each plant forecasts alone. Technology: it must sit on Kingdee and Microsoft 365,
 and AI must never invent a figure.
 
-So here is what we recommend.
+So here is what we recommend. Fakhrul.
 
 ---
 
-## Slide 4 — Dzul — 3:10 to 4:10
+## Slide 4 — Fakhrul — 3:10 to 4:10
 
 Plant Load Radar: one weekly allocation rule, owned by the plant.
 
@@ -104,7 +104,7 @@ Pelvoro week 44, eighteen thousand at stake.
 
 `[POINT: governance]` Who decides? Our draft limits: under fifty thousand ringgit, the scheduler. Up to two hundred
 thousand, with the plant manager. Above that, the plant's own committee. A project director never votes on their own
-project. Every level sits at the plant: no consultant, no transfer price, no escalation to head office. Fakhrul.
+project. Every level sits at the plant: no consultant, no transfer price, no escalation to head office.
 
 ---
 
@@ -123,18 +123,18 @@ price once the walls are up, and our blocks are the walls.
 
 `[POINT: the bottom row]` And before anyone waits, the decision card checks the Kota Tinggi plant and a buy-in. Kota Tinggi is 390 kilometres away, so hauling Pelvoro's order costs double its wait, and the card says let it wait.
 
-All of this runs in the app today. Let me show you.
+All of this runs in the app today. Dzul will show you.
 
 ---
 
-## Slide 6 — Fakhrul — 5:10 to 6:40 (live demo, 80 seconds)
+## Slide 6 — Dzul — 5:10 to 6:40 (live demo, 80 seconds)
 
 *Laptop already on https://plant-load-radar-one.vercel.app/tour, signed into nothing, tab zoomed so the back row can read.
-Jie Hao drives the laptop; Fakhrul talks and faces the panel.*
+Jie Hao drives the laptop; Dzul talks and faces the panel.*
 
-**Fakhrul:** This is the live app, on synthetic data. Scan the code and follow along: there is no login. Six stops.
+**Dzul:** This is the live app, on synthetic data. Scan the code and follow along: there is no login. Six stops.
 
-| Stop | Jie Hao clicks | Fakhrul says |
+| Stop | Jie Hao clicks | Dzul says |
 |---|---|---|
 | Start | "Start the guided demo" | — |
 | 1. Overview | — | "I'm the Serendah scheduler this morning: that's the label at the top. Week 43 is two thousand cubic metres short, and the rule already ranks Velquin first, in ringgit." |
@@ -144,16 +144,17 @@ Jie Hao drives the laptop; Fakhrul talks and faces the panel.*
 | 5. Decision log | Next | "Logged: who, when and why. And a receipt, ready for the site's WhatsApp group." |
 | 6. Fill the line | Next | "And Fill the line: if three customers accept, about one hundred and sixty thousand ringgit of deposits is in the bank before a single block is made." |
 
-**Fakhrul:** That's the whole loop: a message in, a decision out, on the record. Now, how it's built.
+**Dzul:** That's the whole loop: a message in, a decision out, on the record. Now, how it's built. Ameer.
 
 **If something fails (say the line, keep going, never debug on stage):**
+
 - *Voice note slow or fails:* "The reader works on text too", then Next. The rest of the tour needs no AI.
 - *Wi-Fi down:* switch to the phone hotspot, or play the backup recording: "Here is the same loop, recorded this morning."
 - *Overview says "every short week is decided":* the browser was used in rehearsal. Settings → "Clear my demo decisions", or open a private window. Do this before you walk on.
 
 ---
 
-## Slide 7 — Fakhrul — 6:40 to 7:35
+## Slide 7 — Ameer — 6:40 to 7:35
 
 `[POINT: inputs]` Orders come in where they already live: WhatsApp text and voice notes, paper orders, Kingdee exports,
 project programmes.
@@ -164,11 +165,11 @@ rejects it. And the last step is always a person: nothing is sent or logged with
 
 `[POINT: the bottom line]` Where is AI premature? Forecasting, and letting AI choose who gets the plant. Both wait for
 three months of clean orders. For the pilot, the same pipeline runs inside Chin Hin's Microsoft 365, reading Kingdee
-exports. No new ERP. Jie Hao.
+exports. No new ERP. Farah.
 
 ---
 
-## Slide 8 — Jie Hao — 7:35 to 9:00
+## Slide 8 — Farah — 7:35 to 9:00
 
 Does the rule actually pick the right customer? We tested it two ways.
 
@@ -186,11 +187,11 @@ costs only about twenty-five thousand a week.
 
 `[POINT: the blue box]` Over a year, today's arrangement costs about two point one million ringgit, plus four point one
 million of cash tied up. All illustrative. `[POINT: the bottom left]` And 841 automated checks pass, and no confirmed
-order was ever displaced. Ameer.
+order was ever displaced.
 
 ---
 
-## Slide 9 — Ameer — 9:00 to 10:35
+## Slide 9 — Farah — 9:00 to 10:35
 
 `[POINT: the left]` Our four objectives. One rule, one owner: met. One view of demand, and a scheduler's tool: met, in
 the prototype. Pricing the call in ringgit: partly met. We can price the exposure; the actual loss needs Chin Hin's own
@@ -209,7 +210,7 @@ schedule buffer, and legal review before go-live.
 
 ---
 
-## Slide 10 — Ameer — 10:35 to 11:30
+## Slide 10 — Farah — 10:35 to 11:30
 
 So: Monday, eight a.m., two WhatsApps, one short week.
 
@@ -236,19 +237,19 @@ used. Longer answers: `refdocs/guides/judge-qa.md`.
 
 | Question | Owner | Say |
 |---|---|---|
-| "Is RM435k real?" | Jie Hao | "It's illustrative: the 10 percent late-handover rate is law, the project value is ours. The pilot's first two weeks price your real calls." |
-| "Is RM190k a day real?" | Jie Hao | "It's the ceiling if every sold unit were late. Real penalties are per buyer, only past each buyer's date." |
-| "Isn't this just group first?" | Dzul | "No. A project with three or more days of buffer loses to an outside order. Group first cost about three times more in our tests." |
-| "Can a project director game the inputs?" | Dzul | "The card shows how far an input must move to flip the call: Velquin keeps first place unless its ringgit falls 95 percent. Buffer comes from the programme, and the director never votes on their own project." |
-| "Isn't the plant committee escalation?" | Dzul | "No. The rule decides; levels only check it was followed. Level 3 is the plant's own committee, not head office." |
-| "Why not let AI decide?" | Fakhrul | "There's no clean history to learn from yet, and the brief wants a person accountable. AI reads and drafts; a person decides." |
-| "How does data get in from WhatsApp?" | Fakhrul | "Today a person pastes a message or uploads a voice note, and the app reads photos of paper orders too. A live WhatsApp connector is a separate, small job once Chin Hin picks the channel." |
-| "Sites send voice notes." | Fakhrul | "So does our reader: five clips, 25 of 25 fields, every one marked Inferred for a person to check. A computer voice is clearer than a windy site, so the pilot tests real ones." |
-| "You show one plant; the brief says group." | Fakhrul | "The Group view puts group projects, programme demand and outside orders side by side. Allocating across plants is a decision at the end of the pilot." |
-| "Is Serendah's new line running?" | Ameer | "Start-up isn't confirmed publicly, and our evidence register says so. Slide 5 is conditional, and that's why the pilot is there." |
-| "What does it cost?" | Ameer | "No budget: access, two weeks of the scheduler's time, three months of orders and one compliance review." |
-| "Who owns it after you leave?" | Ameer | "The scheduler runs it, the plant manager owns the rule, finance owns the rates. It sits on the plant's Microsoft 365: no new system to maintain." |
-| Anything about the market or Chin Hin's strategy | Farah | Bridge back: "What we can show is the decision itself", then hand to the owner above. |
+| "Is RM435k real?" | Farah | "It's illustrative: the 10 percent late-handover rate is law, the project value is ours. The pilot's first two weeks price your real calls." |
+| "Is RM190k a day real?" | Farah | "It's the ceiling if every sold unit were late. Real penalties are per buyer, only past each buyer's date." |
+| "Isn't this just group first?" | Fakhrul | "No. A project with three or more days of buffer loses to an outside order. Group first cost about three times more in our tests." |
+| "Can a project director game the inputs?" | Fakhrul | "The card shows how far an input must move to flip the call: Velquin keeps first place unless its ringgit falls 95 percent. Buffer comes from the programme, and the director never votes on their own project." |
+| "Isn't the plant committee escalation?" | Fakhrul | "No. The rule decides; levels only check it was followed. Level 3 is the plant's own committee, not head office." |
+| "Why not let AI decide?" | Ameer | "There's no clean history to learn from yet, and the brief wants a person accountable. AI reads and drafts; a person decides." |
+| "How does data get in from WhatsApp?" | Ameer | "Today a person pastes a message or uploads a voice note, and the app reads photos of paper orders too. A live WhatsApp connector is a separate, small job once Chin Hin picks the channel." |
+| "Sites send voice notes." | Dzul | "So does our reader: five clips, 25 of 25 fields, every one marked Inferred for a person to check. A computer voice is clearer than a windy site, so the pilot tests real ones." |
+| "You show one plant; the brief says group." | Jie Hao | "The Group view puts group projects, programme demand and outside orders side by side. Allocating across plants is a decision at the end of the pilot." |
+| "Is Serendah's new line running?" | Fakhrul | "Start-up isn't confirmed publicly, and our evidence register says so. Slide 5 is conditional, and that's why the pilot is there." |
+| "What does it cost?" | Farah | "No budget: access, two weeks of the scheduler's time, three months of orders and one compliance review." |
+| "Who owns it after you leave?" | Farah | "The scheduler runs it, the plant manager owns the rule, finance owns the rates. It sits on the plant's Microsoft 365: no new system to maintain." |
+| Anything about the market or Chin Hin's strategy | Dzul | Bridge back: "What we can show is the decision itself", then hand to the owner above. |
 
 ## If you only have 10 minutes
 
@@ -282,5 +283,5 @@ Cut 90 seconds, in this order: slide 3 to two sentences (−35 s); slide 7 to th
 1. Open https://plant-load-radar-one.vercel.app/tour in a fresh private window on the demo laptop (or Settings → "Clear my demo decisions").
 2. Play the first voice note once off-stage; it should read in about 4 seconds.
 3. Phone hotspot on; the backup recording on the desktop.
-4. Deck v35 in presenter view; check slide 5 says "RM36k > 18k".
+4. Deck v36 in presenter view; check slide 5 says "RM36k > 18k".
 5. One full run with a timer. Over 11:45? Use the cut list.

@@ -185,7 +185,9 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
                   ? `${room}: not enough for ${fig.m3(c.volumeM3)}. ${buy}`
                   : c.worthIt
                     ? `${room}. Hauling ${fig.m3(c.volumeM3)} from there costs ${fig.rm(c.haulCostRM)}, less than the ${fig.rm(c.atStakeRM)} at stake: offer it from ${fig.text(s.sisterPlant!.name)} this week instead of a later week.`
-                    : `${room}, but waiting costs ${fig.rm(c.atStakeRM)} and hauling costs ${fig.rm(c.haulCostRM)}: let it wait.`;
+                    : c.atStakeRM <= 0
+                      ? `${room}, but waiting costs it nothing, so hauling (${fig.rm(c.haulCostRM)}) is not worth it: let it wait.`
+                      : `${room}, but waiting costs ${fig.rm(c.atStakeRM)} and hauling costs ${fig.rm(c.haulCostRM)}: let it wait.`;
                 return { who, worthIt: c.worthIt || c.buyWorthIt, text };
               }),
             }

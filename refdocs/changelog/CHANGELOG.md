@@ -67,6 +67,13 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-13 — New speaker split, colour-coded script PDF, deck v36, polish pass
+- **Reported:** user: "open, problem, demo: fir, key consideration: hao, recommendation: chip, beyond the brief: chip, architecture: mush, evaluation: farah, conclusion: farah. give the script color coded in pdf"; slide order kept (demo stays slide 6).
+- **Script:** Dzul slides 1, 2, 6 (Farah and Fakhrul read the cold-open messages; Jie Hao drives the demo laptop); Jie Hao 3; Fakhrul 4, 5; Ameer 7; Farah 8–10. Hand-offs and Q&A owners reassigned by topic. Colour-coded PDF (one colour per speaker, slide blocks, hand-off pills): `~/Downloads/Plant_Load_Radar_Presentation_Script.pdf`.
+- **Deck v36** from v35: every slide's speaker notes are the script's text, with the new speaker and timing.
+- **Polish (every page, desktop and phone):** the plant name now shows on phones too (the tour points at it); tour lines say moving or buying in is "checked", not done; a zero-cost wait no longer reads "waiting costs RM0"; possessives read "Velquin Residences'"; MANIFEST scenario row no longer says "no public AAC price exists".
+- **Verified:** `npm test` 708 passed; typecheck, lint (0 errors), check:literals clean; build OK; `npm run e2e:run` 133 passed, 1 skipped; smoke local passed; every page scanned on desktop and phone (no stale text, no sideways overflow, no console errors); deck v36 validate.py passed.
+
 ### 2026-12-13 — Deck v35; app price wording matches the audit
 - **Deck v35** from v34: slide 2 panel "Serendah plant"; slide 6 data box "plant names real"; A1 adds the Kota Tinggi haul row (MOF diesel, road distance) and drops the unused "to verify" row; A7 footnote points to A12 and says "stock valued at RM216–248 per m³"; speaker notes on slides 1, 5 and 6 now match the presentation script, and every slide's timing matches it.
 - **App:** price notes on Cost of today's process, Fill the line, Early warning and the generator say an ex-factory price below public retail, not "no public AAC price". Buy-in premium corrected RM141 → RM115/m³ (own variable cost is RM232 at the public 10.8% margin, not RM206); audit, ADR D-47 and changelog updated.

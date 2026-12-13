@@ -17,6 +17,9 @@ import { CustomerRecordsFileSchema, ProgrammesFileSchema, PublicFactsFileSchema,
 import { toPricedRequests, toWeekCapacities } from "./scenario";
 import { CARRYING_FILE } from "./value";
 
+/** "Velquin Residences'" and "Pelvoro's": the possessive of a display name. */
+const possessive = (n: string) => (n.endsWith("s") ? `${n}'` : `${n}'s`);
+
 export const PROGRAMMES_FILE = "synthetic/programmes.json";
 export const RECORDS_FILE = "synthetic/customer-records.json";
 export const WEEKS_PER_YEAR = 52;
@@ -161,7 +164,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
       .map((e) => {
         const from = issued.get(e.projectId)!;
         const lead = Math.round((Date.parse(weekStart(lw.week)) - Date.parse(weekStart(weekOfDate(from)))) / (7 * 86_400_000));
-        return `${name(e.projectId)}'s programme, received ${fig.text(formatDayShort(from))}, already needed ${fig.m3(need.get(`${e.projectId}|${lw.week}`) ?? 0)} in ${wk(lw.week)}, ${fig.m3(e.expectedM3)} more than its firm orders: ${fig.n(lead)} weeks of warning before the request arrived.`;
+        return `${possessive(name(e.projectId))} programme, received ${fig.text(formatDayShort(from))}, already needed ${fig.m3(need.get(`${e.projectId}|${lw.week}`) ?? 0)} in ${wk(lw.week)}, ${fig.m3(e.expectedM3)} more than its firm orders: ${fig.n(lead)} weeks of warning before the request arrived.`;
       })
       .join(" ");
   })();
