@@ -67,6 +67,12 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-13 — Hybrid delivery: Dzul opens alone; three speakers online; deck v37
+- **Reported:** user: "intro tu just me, also, fakhrul hao and mush will be joining virtually and me n farah physically".
+- **Script:** Dzul reads both cold-open messages himself and introduces the team as two in the room, three online. Dzul drives the laptop for slides and demo. New "Hybrid" section: online speakers name what Farah points at, Dzul advances their slides, a 3-second rule for a silent hand-off (Dzul reads 3–5, Farah reads 7), Q&A fallback, walk-on checks for the call. Colour PDF tags each speaker "in room" or "online".
+- **Deck v37** from v36: speaker notes regenerated from the script, with location.
+- **Verified:** docs only (no app change); deck v37 validate.py passed and PDF exported; script PDF rendered and viewed.
+
 ### 2026-12-13 — New speaker split, colour-coded script PDF, deck v36, polish pass
 - **Reported:** user: "open, problem, demo: fir, key consideration: hao, recommendation: chip, beyond the brief: chip, architecture: mush, evaluation: farah, conclusion: farah. give the script color coded in pdf"; slide order kept (demo stays slide 6).
 - **Script:** Dzul slides 1, 2, 6 (Farah and Fakhrul read the cold-open messages; Jie Hao drives the demo laptop); Jie Hao 3; Fakhrul 4, 5; Ameer 7; Farah 8–10. Hand-offs and Q&A owners reassigned by topic. Colour-coded PDF (one colour per speaker, slide blocks, hand-off pills): `~/Downloads/Plant_Load_Radar_Presentation_Script.pdf`.

@@ -1,23 +1,23 @@
-# Plant Load Radar: presentation script (deck v36)
+# Plant Load Radar: presentation script (deck v37)
 
-**Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers: Dzul opens, Jie Hao, Fakhrul, Dzul again for the demo, Ameer, and Farah closes. Confirm the slot with the organisers; the cut list at
+**Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers: Dzul opens, Jie Hao, Fakhrul, Dzul again for the demo, Ameer, and Farah closes. **Hybrid:** Dzul and Farah are in the room; Fakhrul, Jie Hao and Ameer join online. Confirm the slot with the organisers; the cut list at
 the end brings it to 10 minutes.
 **The one sentence the panel must leave with:** in a short week, one rule prices both waits in ringgit, a named person
 decides, and the log shows why. One rule. One owner. One board.
-**The deck:** `~/Downloads/Plant_Load_Radar_Final_v36_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
+**The deck:** `~/Downloads/Plant_Load_Radar_Final_v37_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
 
 | # | Slide | Speaker | Time | Words |
 |---|---|---|---|---|
-| 1 | Week 43 is 2,000 m³ short | Dzul (Farah and Fakhrul read one line each) | 0:00–0:45 | ~105 |
-| 2 | Problem & objectives | Dzul | 0:45–2:15 | ~215 |
-| 3 | Key considerations | Jie Hao | 2:15–3:10 | ~125 |
-| 4 | Recommendation | Fakhrul | 3:10–4:10 | ~145 |
-| 5 | Beyond the brief | Fakhrul | 4:10–5:10 | ~150 |
-| 6 | Live demo | Dzul (Jie Hao drives the laptop) | 5:10–6:40 | ~185 + clicks |
-| 7 | System architecture | Ameer | 6:40–7:35 | ~125 |
-| 8 | Evaluation | Farah | 7:35–9:00 | ~200 |
-| 9 | Conclusion and pilot | Farah | 9:00–10:35 | ~205 |
-| 10 | Week 43 decided, the ask | Farah | 10:35–11:30 | ~130 |
+| 1 | Week 43 is 2,000 m³ short | Dzul (in room) | 0:00–0:45 | ~105 |
+| 2 | Problem & objectives | Dzul (in room) | 0:45–2:15 | ~215 |
+| 3 | Key considerations | Jie Hao (online) | 2:15–3:10 | ~125 |
+| 4 | Recommendation | Fakhrul (online) | 3:10–4:10 | ~145 |
+| 5 | Beyond the brief | Fakhrul (online) | 4:10–5:10 | ~150 |
+| 6 | Live demo | Dzul (in room, drives the laptop) | 5:10–6:40 | ~185 + clicks |
+| 7 | System architecture | Ameer (online) | 6:40–7:35 | ~125 |
+| 8 | Evaluation | Farah (in room) | 7:35–9:00 | ~200 |
+| 9 | Conclusion and pilot | Farah (in room) | 9:00–10:35 | ~205 |
+| 10 | Week 43 decided, the ask | Farah (in room) | 10:35–11:30 | ~130 |
 
 ## How to deliver it
 
@@ -30,24 +30,39 @@ decides, and the log shows why. One rule. One owner. One board.
 - **Names:** Velquin (VEL-kwin), Pelvoro (pel-VOR-oh), Serendah (seh-REN-dah), Kota Tinggi (KOH-tah TING-gee).
 - **Hand-offs** are written in: the last words of each speaker name the next one. Don't add "thank you" chains.
 
+## Hybrid: two in the room, three online
+
+- **In the room:** Dzul and Farah. Dzul runs the laptop for the whole talk: slides and the demo. Farah stands on the
+  other side of the screen.
+- **Online:** Fakhrul, Jie Hao and Ameer, camera on, muted until their slide, headphones (no echo), plugged in rather
+  than on Wi-Fi if they can.
+- **Online speakers can't point.** Where their part says `[POINT: …]`, they name it instead ("on the left", "the bottom
+  row"), and Farah points at the screen for them.
+- **Slides for online speakers:** Dzul advances. The speaker says "next slide" only if Dzul misses it; Dzul watches for
+  the last line of each part.
+- **Hand-off to someone online:** say their name, then wait one beat for them to unmute. If nothing in three seconds,
+  Dzul says "We'll come back to Jie Hao" and the in-room person reads that part from this script (Dzul takes 3, 4, 5;
+  Farah takes 7). Both carry this PDF.
+- **Q&A:** online owners answer, but Dzul or Farah answers first if audio lags; they hand over with "Fakhrul, anything to
+  add?"
+
 ---
 
 ## Slide 1 — Dzul — 0:00 to 0:45
 
-*Slide 1 is up before anyone speaks. Dzul stands centre. Farah and Fakhrul each read one message, from where they stand.*
+*Slide 1 is up before anyone speaks. Dzul stands centre and opens alone. Read each message in a slightly different voice, as
+if off a phone.*
 
-**Dzul:** Monday, eight a.m. Two WhatsApps reach the plant.
+**Dzul:** Monday, eight a.m. Two WhatsApps reach the plant. The first: "Boss, Velquin site need fifteen hundred cubic
+metres, AAC one hundred mil, by Tuesday. Can confirm ya." `[PAUSE]` The second: "Pelvoro: please deliver six hundred
+cubic metres on Wednesday."
 
-**Farah (reads):** "Boss, Velquin site need fifteen hundred cubic metres, AAC one hundred mil, by Tuesday. Can confirm ya."
-
-**Fakhrul (reads):** "Pelvoro: please deliver six hundred cubic metres on Wednesday."
-
-**Dzul:** Same week. Week 43. And the plant is two thousand cubic metres short. `[PAUSE]` Who gets the plant?
+Same week. Week 43. And the plant is two thousand cubic metres short. `[PAUSE]` Who gets the plant?
 
 Today that call is made deal by deal, and nobody writes down why.
 
-Good morning. We are Team Need More Credit from Universiti Teknologi PETRONAS. I'm Dzul, with Farah, Fakhrul, Jie Hao and
-Ameer. Every customer in our story is invented, and every figure is labelled. Our answer is Plant Load Radar: one rule
+Good morning. We are Team Need More Credit from Universiti Teknologi PETRONAS. I'm Dzul. With me here is Farah, and joining
+online are Fakhrul, Jie Hao and Ameer. Every customer in our story is invented, and every figure is labelled. Our answer is Plant Load Radar: one rule
 that decides who waits, without replacing the systems that run the plant.
 
 ---
@@ -129,12 +144,13 @@ All of this runs in the app today. Dzul will show you.
 
 ## Slide 6 — Dzul — 5:10 to 6:40 (live demo, 80 seconds)
 
-*Laptop already on https://plant-load-radar-one.vercel.app/tour, signed into nothing, tab zoomed so the back row can read.
-Jie Hao drives the laptop; Dzul talks and faces the panel.*
+*Laptop already on https://plant-load-radar-one.vercel.app/tour in a second window, signed into nothing, tab zoomed so the
+back row can read. Dzul clicks and talks, half-turned to the panel. If the call is screen-sharing, share the browser
+window, not the whole screen.*
 
 **Dzul:** This is the live app, on synthetic data. Scan the code and follow along: there is no login. Six stops.
 
-| Stop | Jie Hao clicks | Dzul says |
+| Stop | Dzul clicks | Dzul says |
 |---|---|---|
 | Start | "Start the guided demo" | — |
 | 1. Overview | — | "I'm the Serendah scheduler this morning: that's the label at the top. Week 43 is two thousand cubic metres short, and the rule already ranks Velquin first, in ringgit." |
@@ -283,5 +299,7 @@ Cut 90 seconds, in this order: slide 3 to two sentences (−35 s); slide 7 to th
 1. Open https://plant-load-radar-one.vercel.app/tour in a fresh private window on the demo laptop (or Settings → "Clear my demo decisions").
 2. Play the first voice note once off-stage; it should read in about 4 seconds.
 3. Phone hotspot on; the backup recording on the desktop.
-4. Deck v36 in presenter view; check slide 5 says "RM36k > 18k".
-5. One full run with a timer. Over 11:45? Use the cut list.
+4. Deck v37 in presenter view; check slide 5 says "RM36k > 18k".
+5. One full run with a timer, the three online speakers on the real call. Over 11:45? Use the cut list.
+6. Online: everyone joined 15 minutes early, cameras and microphones tested in the room's speakers, phones silent.
+7. Dzul and Farah each have this PDF open or printed, to read an online speaker's part if their connection drops.
