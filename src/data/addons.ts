@@ -218,7 +218,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
 
   return {
     title: "Beyond the brief: early warning and reliability",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Two add-ons from the pitch, on data the rule already reads. Shown only; neither changes what the rule allocates.",
     warning: {
       summary: warnings.length === 0 ? "No week is heading short from the programmes on file." : `${fig.n(warnings.length)} week${warnings.length === 1 ? " is" : "s are"} heading short once the programmes' unordered walls are counted: ${warnings.map((w) => w.week).join(", ")}.`,

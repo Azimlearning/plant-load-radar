@@ -8,7 +8,7 @@ import { Shell } from "./shell";
 // so a page that failed to render cannot have recorded or sent anything.
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <Shell banner="Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data." title="This page could not be shown" lede={<p>Something went wrong on our side while building this page. Nothing was recorded and nothing was sent.</p>}>
+    <Shell banner="Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data." title="This page could not be shown" lede={<p>Something went wrong on our side while building this page. Nothing was recorded and nothing was sent.</p>}>
       <section className="card" aria-labelledby="err-title">
         <h2 id="err-title" className="card-title">
           What you can do

@@ -222,7 +222,7 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
 
   return {
     title: "Decisions",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro:
       "The rule recommends; a person decides. Approve records the recommendation, Change serves a different request first and the calculator recomputes both sides. Either way a named person is required, and the server works out the ringgit itself. Recording a decision adds it to the decision log with your name; nothing is sent outside this demo.",
     error,
@@ -289,7 +289,7 @@ export function buildLedger(s: SyntheticScenario, rows: readonly LedgerRow[], hi
   return {
     title: "Decision log",
     plant: s.plant.name,
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro:
       "Every decision a person has taken, with the ringgit on each side as the calculator worked it out at the time. Rows are only ever added; none can be edited or removed here.",
     summary:

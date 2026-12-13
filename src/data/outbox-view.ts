@@ -27,7 +27,7 @@ const CHANNEL = { whatsapp: "WhatsApp (simulated)", teams: "Teams (simulated)" }
 export function buildOutbox(rows: readonly OutboxRow[]): OutboxModel {
   return {
     title: "Outbox",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Messages a named person approved on the decisions page. Nothing was sent: this demo has no WhatsApp or Teams connection. In production, this is where Power Automate would hand them over.",
     empty: "Nothing is in the outbox yet. Approve and send a decision to see its messages here.",
     messages: [...rows]

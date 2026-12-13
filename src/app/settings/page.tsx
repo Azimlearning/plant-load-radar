@@ -7,7 +7,7 @@ import { BrowserSettings } from "./browser-settings";
 
 export const metadata = { title: "Settings" };
 
-const BANNER = "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.";
+const BANNER = "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.";
 
 export default async function SettingsPage() {
   await connection();

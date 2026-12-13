@@ -18,6 +18,7 @@ export async function loadNavCounts(): Promise<NavCounts> {
   const { result } = loadCapture();
   const sent = (await outboxStore.read()).length;
   return {
+    plant: scenario.plant.name,
     "/inbox": fig.n(result.counts.needsPerson),
     "/decisions": fig.n(waiting),
     ...(sent > 0 ? { "/outbox": fig.n(sent) } : {}),

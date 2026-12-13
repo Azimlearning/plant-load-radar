@@ -26,12 +26,12 @@ describe("the decision card's walls, buy-in and off-peak lines (ADR D-39)", () =
     expect(week.walls!.note).toMatch(/Not added to the ringgit at stake/);
   });
   it("tries the sister plant first, then explains why buying in is not worth it when waiting is free", () => {
-    expect(week.sister!.rows[0]!.text).toMatch(/offer it from Tanjung Merbau plant/);
-    expect(week.sister!.rows[1]!.text).toMatch(/buying it in is not worth paying for either/);
+    expect(week.sister!.rows[0]!.text).toMatch(/hauling costs RM36,000: let it wait/);
+    expect(week.sister!.rows[2]!.text).toMatch(/buying it in is not worth paying for either/);
   });
   it("drafts an off-peak offer at the low end of the price of patience, for outside customers only", () => {
     expect(week.offPeak!.rows.map((r) => r.who)).toEqual(["Pelvoro Builders"]);
-    expect(week.offPeak!.rows[0]!.text).toMatch(/^If Tanjung Merbau plant cannot ship it/);
+    expect(week.offPeak!.rows[0]!.text).toMatch(/^moved to Week 44, the plant can offer/);
     expect(week.offPeak!.rows[0]!.draft).toMatch(/take it in Week 44, we will take RM635 off/);
   });
   it("without the extra inputs the card stays as it was", () => {

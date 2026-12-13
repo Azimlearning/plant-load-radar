@@ -183,6 +183,11 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
       <div className="main-col">
         <header className="topbar">
           <NavControls />
+          {counts?.plant ? (
+            <span className="plant-chip" data-testid="plant-chip">
+              {counts.plant} <span aria-hidden="true">·</span> scheduler view
+            </span>
+          ) : null}
           <nav className="crumbs" aria-label="You are here">
             {section && section.href !== current ? (
               <>

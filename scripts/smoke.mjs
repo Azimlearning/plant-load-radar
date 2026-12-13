@@ -8,7 +8,7 @@
 const base = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const pages = [
-  ["/", ["Plant overview", "Synthetic demo data", "Available capacity", "Capacity shortfall", "RM435,616", "Needs attention", "Recent decisions"]],
+  ["/", ["Plant overview", "Serendah plant", "scheduler view", "Synthetic demo data", "Available capacity", "Capacity shortfall", "RM435,616", "Needs attention", "Recent decisions"]],
   ["/about", ["Plant Load Radar", "Synthetic demo data", "+83%", "RM435,616", "The rule, on one example", "Group finance"]],
   ["/requests", ["Capacity requests", "Velquin Residences", "Decision needed"]],
   ["/scenarios", ["Dataset & what-if scenarios", "Not connected", "Run scenario"]],

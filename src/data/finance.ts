@@ -139,7 +139,7 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
 
   return {
     title: "Finance: the decision ledger",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Every decision with the ringgit on both sides, who took it and when. Earlier rows are a seeded demo history; yours appear after you decide. The figures are the calculator's, never a person's or a model's.",
     months: [{ value: "all", label: "All months", selected: chosen === "all" }, ...monthsPresent.map((m) => ({ value: m, label: fig.text(monthLabel(`${m}-01`)), selected: chosen === m }))],
     tiles: [

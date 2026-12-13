@@ -7,4 +7,5 @@ export const PAGE_HREFS = ["/", "/requests", "/scenarios", "/settings", "/about"
 export type PageHref = (typeof PAGE_HREFS)[number];
 
 /** Counts shown beside a nav item, as slide 9 shows "Orders inbox (3)". Strings come from the view-model, never computed in the UI. */
-export type NavCounts = Partial<Record<PageHref, string>>;
+/** The counts beside the navigation items, keyed by page, plus the plant whose scheduler is using the app (ADR D-46). */
+export type NavCounts = Partial<Record<PageHref, string>> & { plant?: string };

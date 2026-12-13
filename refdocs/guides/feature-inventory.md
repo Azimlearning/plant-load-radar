@@ -34,7 +34,7 @@ Legend: **Live** = computed and/or persisted for real · **Live (no write)** = c
 | 23 | Demo path | `CORE`/`STORY` in `shell.tsx`, `view-toggle.tsx` | **Live, L18** | Sidebar shows the four-step story by default; "Show all pages" per browser; "Next" walks the story (D-35) |
 | 24 | Deck week numbers | `weekLabel` anchor, `Figures(weekLabel)`, `weekNumberOf` | **Live, L19** | The short week reads "Week 43" as in deck v27; dates stay December 2026 (D-36) |
 | 25 | Try your own numbers | `src/app/decisions/your-numbers.tsx` | **Live, L20** | Late penalty, slip, float, margin; the call recomputes in the browser; nothing recorded |
-| 26 | Sister plant: move before refuse | `src/core/transfer.ts`, `sisterPlant` in the deck params | **Live, L20** | Tanjung Merbau plant checked before anyone is moved; advice only (D-37) |
+| 26 | Sister plant: move before refuse | `src/core/transfer.ts`, `sisterPlant` in the deck params | **Live, L20** | Kota Tinggi plant checked before anyone is moved; advice only (D-37) |
 | 27 | Mixed Malay-English samples | `inbox-samples-mixed.json`, `eval:mixed:*` | **Live, L20** | Rules baseline in `refdocs/evals/mixed-rules-reader.md`; live model run needs a key |
 | 28 | New-line utilisation and payback | `src/core/utilisation.ts`, `src/data/fill.ts`, `/fill` | **Live, L21** | Slider from the Kota Tinggi precedent (35%) to plan (75%); public capacity, capex and ramp-up facts cited; margin illustrative (D-38) |
 | 29 | Supply Assurance contracts | `src/core/assurance.ts`, `src/data/assurance.ts`, `/fill` | **Live, L21** | Outside customers commit weekly volume, pay a refundable deposit, get a guaranteed week; held like a reserved slot, no rule change (D-38) |

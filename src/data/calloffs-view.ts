@@ -35,7 +35,7 @@ export function buildCallOffs(s: SyntheticScenario, mine: readonly CallOff[], pa
   const options = earliest ? balances.filter((b) => b.week >= earliest) : [];
   return {
     title: "Call-offs",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "A project that confirms its call-off early gets a reserved slot, so the plant keeps the blocks for it. Nothing here is sent anywhere; it is a form a project director would use instead of chasing the plant.",
     policy: policy
       ? `A call-off confirmed ${fig.n(policy.aheadWeeks)} or more weeks ahead earns a reserved slot. An unused slot is released ${fig.n(policy.releaseDaysBefore)} days before its week, so nobody can hoard capacity.`

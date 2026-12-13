@@ -15,7 +15,7 @@ mkdirSync(out, { recursive: true });
 const sheet = (rows, stamp) => `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#d9d6cf">
 <div style="width:760px;height:520px;background:#fbf9f3;margin:20px;padding:26px 34px;box-sizing:border-box;position:relative;font-family:'Courier New',monospace;color:#1d2b4f;border:1px solid #b9b4a6">
   <div style="display:flex;justify-content:space-between;border-bottom:2px solid #1d2b4f;padding-bottom:8px"><b style="font-size:22px">DELIVERY ORDER</b><span>No. <b style="font-family:'Comic Sans MS',cursive">${rows.no}</b></span></div>
-  <p style="margin:14px 0 4px">Bukit Selasih plant &nbsp;|&nbsp; AAC block delivery &nbsp;|&nbsp; Date: <span style="font-family:'Comic Sans MS',cursive;font-size:19px">${rows.date}</span></p>
+  <p style="margin:14px 0 4px">Serendah plant &nbsp;|&nbsp; AAC block delivery &nbsp;|&nbsp; Date: <span style="font-family:'Comic Sans MS',cursive;font-size:19px">${rows.date}</span></p>
   <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:16px">
     <tr style="border-bottom:1px solid #1d2b4f"><td style="padding:6px 0;width:34%">Customer / site</td><td style="font-family:'Comic Sans MS',cursive;font-size:20px">${rows.customer}</td></tr>
     <tr style="border-bottom:1px solid #1d2b4f"><td style="padding:10px 0">Item</td><td style="font-family:'Comic Sans MS',cursive;font-size:20px">${rows.item}</td></tr>

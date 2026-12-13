@@ -15,8 +15,8 @@ top of every page is the only place the app says so.
 
 | Deck | App name | What people write in a message |
 |---|---|---|
-| Plant S | Bukit Selasih plant | Bukit Selasih |
-| Plant T (sister plant) | Tanjung Merbau plant | Tanjung Merbau |
+| Plant S | Serendah plant | Serendah (real Starken AAC plant name, ADR D-46) |
+| Plant T (sister plant) | Kota Tinggi plant | Kota Tinggi (real Starken AAC plant name, ADR D-46) |
 | Project A | Velquin Residences | Velquin |
 | Project B | Elvarra Park | Elvarra |
 | Project C | Torvelle Heights | Torvelle |

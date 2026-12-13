@@ -152,7 +152,7 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
 
   return {
     title: "Pilot scorecard",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "A 90-day pilot on the new line ends in a ringgit verdict. This page is the measurement plan. The baseline column is empty on purpose: nothing has been measured at Chin Hin, and the demo makes no claim of benefit.",
     phases: [
       {

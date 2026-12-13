@@ -67,6 +67,21 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-13 — Numbers audit (ADR D-47), haul and buy-in re-based, deck v34
+- **Reported:** user: "make sure no number is used just because" and "calculation / mathematical logic as well. backed by what".
+- **Added:** `refdocs/research/2026-12-13-numbers-audit.md`: every input classed Public / Derived / Assumed-with-a-basis / Story, and the basis of every formula with the test that guards it.
+- **Changed:** Kota Tinggi haul RM25 → RM60/m³ (derived: 390 km, MOF diesel RM4.37/L); buy-in premium RM45 → RM141/m³ (derived from public retail); the move check now says hauling Pelvoro costs RM36,000 against its RM18,073 wait, so it waits. AAC price note now cites public retail (RM347–517/m³); Ayanna RM628m → RM732.1m in `pitch-references.json`; credit-per-m³ and sister-plant notes rewritten. Tests and e2e updated to the new answer; judge-qa Q10 and the script updated.
+- **Deck v34** from v33: slide 5 "Move before refuse" now "RM36k > 18k", the 390 km haul costs double Pelvoro's wait; A1 Velquin row reads "Avantro's RM530m GDV, as if all sold".
+- **Verified:** `npm test` 708 passed; see the release entry above for the full run.
+
+### 2026-12-13 — Real plant names (ADR D-46), presentation script, deck v33
+- **Reported:** user: "create the best presentation script for this project. make sure it is impactful, clear and accurate"; mid-task: "use chin hin ACTUAL AAC Plant in serendah and johor for the app".
+- **Changed (app):** plant "Bukit Selasih plant" → **Serendah plant**, sister plant "Tanjung Merbau plant" → **Kota Tinggi plant** (Starken's real plants, Selangor and Johor). Every capacity, order and ringgit stays synthetic. The page notice now reads "Plant names are real; every other party is fictional and every figure is illustrative." Regenerated `scenario.json`, `deck-story.json`, the replay fixture and both delivery-order images; manifest row, party-names table, judge-qa and demo-script updated.
+- **Changed (deck):** `~/Downloads/Plant_Load_Radar_Final_v33_ChinHin.pptx` (+ PDF) from v32: slide 5 "Tanjung Merbau plant" → "Kota Tinggi plant". Nothing else.
+- **Added:** `refdocs/guides/presentation-script.md` (+ `~/Downloads/Plant_Load_Radar_Presentation_Script.docx`): 11:30 script for deck v33 with a read-aloud WhatsApp cold open, point cues, an 80-second demo table with failure lines, Q&A owners, a 10-minute cut list and a source for every spoken figure.
+- **Also:** header label "Serendah plant · scheduler view" on every page (hidden on phones), tour step 1 and the script say who the user is (D-46); smoke checks the label.
+- **Verified:** live voice note vn-01 on plant-load-radar-one read in about 4 s (Velquin Residences, PO 4417, Inferred); live `/decisions` shows RM435,616 and RM18,073. After the rename: `npm test` 708 passed; typecheck, lint, check:literals clean; build; `npm run e2e:run` 133 passed, 1 skipped (rerun after the label: same, and the label viewed at localhost:3111). Deck v33 `validate.py` passed, PDF exported. Not committed; plant-load-radar-one not yet redeployed with the rename.
+
 ### 2026-12-11 — L25: wow pass (voice notes, receipt, group view, guided demo, deposit cash) and deck v32
 - **Reported:** user: "do all of it, including A" (the must-fixes, improvements and ideas A to E in `refdocs/research/2026-12-11-final-brief-analysis.md`).
 - **Changed (app):** A, WhatsApp voice notes on `/inbox/try`: five invented clips (`data/synthetic/voice-notes/`), transcribed by `gpt-4o-mini-transcribe`, read by the model reader capped at Inferred, closest-known-name match for misheard names, upload of 3 MB or less never stored (ADR D-43). B, decision receipt on `/ledger`: PNG at `/receipt/[id]` plus WhatsApp text (ADR D-45). C, read-only `/group` view with programme pipeline and sister-plant spare (ADR D-44). D, `/tour`: six stops, about 80 seconds, step bar on each page (ADR D-45). E, `/fill` shows the deposits in the bank if all offers are accepted. Rules finders gained "panel AAC", "milimeter" and "next week". `/fill` comparison no longer calls RM2.1m the "short-week" cost: it is the whole cost of today's arrangement.

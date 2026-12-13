@@ -55,7 +55,7 @@
   },
   "plant": {
     "id": "plant-s",
-    "name": "Bukit Selasih plant",
+    "name": "Serendah plant",
     "product": "AAC block"
   },
   "plannerSettings": {
@@ -729,8 +729,8 @@
   ],
   "asOf": "2026-12-07",
   "sisterPlant": {
-    "name": "Tanjung Merbau plant",
-    "haulCostPerM3RM": 25,
+    "name": "Kota Tinggi plant",
+    "haulCostPerM3RM": 60,
     "spare": [
       {
         "week": "2026-W50",

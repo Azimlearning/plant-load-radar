@@ -130,7 +130,7 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
   }).filter((x) => x.pct > 0);
   const weeks = [...new Set([...requestRows, ...confirmedRows].map((r) => r.weekKey))].sort().map((k) => ({ key: k, label: s.weekLabel ? fig.week(k) : `${fig.week(k)} (${k.slice(0, 4)})` }));
   return {
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     title: "Capacity requests",
     intro: "Every request for plant capacity. Where a week is short, the rule ranks them; select one to see why.",
     rows: [...requestRows, ...confirmedRows],

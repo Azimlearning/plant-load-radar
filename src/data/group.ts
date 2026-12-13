@@ -85,7 +85,7 @@ export function buildGroup(s: SyntheticScenario, programmes: ProgrammesFile): Gr
 
   return {
     title: "Group view",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Every cubic metre the group needs, week by week, in one table: group projects (committed, requested and still in their programmes) beside outside customers, against this plant's capacity and the sister plant's spare. Read only: the rule still decides one plant's weeks, and a person approves every move.",
     headline: short.length
       ? `${fig.n(short.length)} of ${fig.n(computed.length)} weeks are short at ${fig.text(s.plant.name)} once programme demand is counted. ${covered.length ? `In ${fig.n(covered.length)} of them the sister plant's spare covers the gap.` : "The sister plant's listed spare covers none of them on its own, so the rule decides who waits, and moving part of an order is checked on each decision card."}`

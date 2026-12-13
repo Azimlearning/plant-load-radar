@@ -95,7 +95,7 @@ export function buildLanding(s: SyntheticScenario, facts: readonly PublicFact[])
 
   return {
     title: "Plant Load Radar",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     kicker: fig.text("Chin Hin Group · Building Materials Division · Kabel YEI 3.0"),
     tagline: "When a Starken AAC plant runs short, serve the request with more ringgit at stake: a Chin Hin project's cost of delay, or an outside order's margin.",
     stats,

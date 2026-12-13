@@ -617,3 +617,45 @@ Not decisions — guesses made to keep moving. Each one must be confirmed or kil
 10. ~~ASSUMED: a defensible public training source may not exist.~~ **Resolved by D-14:** none exists; plain synthetic data it is.
 11. **ASSUMED: external order value = contribution margin + loss risk (full margin treated as at risk when deferred).** Pessimistic; see D-13.
 12. **ASSUMED: a stock limit of 1,000 m3 for pre-build** (about a third of a day of nominal output). It decides whether the week-43 contest survives, and it is shown on screen. See D-15.
+
+## D-46 — Real plant names: Serendah and Kota Tinggi (2026-12-13)
+
+**Decision:** the app's plant is named **Serendah plant** and its sister plant **Kota Tinggi plant**, the two Starken AAC
+plants Chin Hin has named in public (Serendah, Selangor; Kota Tinggi, Johor). Everything about them stays synthetic:
+weekly capacity, spare capacity, haul cost, customers, orders and every ringgit. The notice at the top of each page now
+reads "Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data."
+
+**Why:** user, 2026-12-13: "use chin hin ACTUAL AAC Plant in serendah and johor for the app". It ties the demo to the
+panel's own plants and to the deck (the pilot is on the new Serendah line; Kota Tinggi is the ramp-up precedent). The
+naming rule already exempted Chin Hin's plants.
+
+**Trade-off:** a real name next to an invented capacity (18,269 m³ a week) could be read as Serendah's real capacity.
+Per-plant capacity is not public (public statements give group nameplate only), so the figure cannot be calibrated per
+plant. Kept honest by the page notice, the manifest row and this ADR. **Rejected:** keeping coined plant names (the
+user's call), and inventing a per-plant capacity split from press statements (sources disagree on which plant holds
+which capacity).
+
+**Whose view (2026-12-13):** the user is Serendah plant's scheduler. A header label says so on every page ("Serendah
+plant · scheduler view", from the scenario's plant name). Kota Tinggi appears only as the sister plant's spare capacity;
+no per-plant sign-in or plant switch is built (the brief frames the call as one plant's, and CLAUDE.md hard constraint 7
+keeps auth and multi-plant support out of the demo). The group view stays read-only.
+
+**Sources:** The Edge, "Chin Hin in consolidation mode" (Nov 2024); Chin Hin 2016 management discussion (Kota Tinggi
+land); The Sun on the third plant at Serendah (2025).
+
+## D-47 — Every input number has a stated basis; haul and buy-in re-based on public figures (2026-12-13)
+
+**Decision:** every input is Public, Derived, Assumed-with-a-basis or Story, recorded in
+`refdocs/research/2026-12-13-numbers-audit.md` with the basis of every formula. Two inputs had no basis and are
+re-derived: the Serendah to Kota Tinggi haul is **RM60/m³** (390 km, public diesel price RM4.37/L, fuel alone about
+RM34/m³, doubled for tolls, driver and lorry) and the buy-in premium is **RM141/m³** (public retail RM347/m³ less own
+variable cost RM206/m³). The decision card's move check now says hauling Pelvoro's 600 m³ costs RM36,000 against an
+RM18,073 wait: let it wait.
+
+**Why:** user, 2026-12-13: "make sure no number is used just because". The real plant names (D-46) made the old RM25/m³
+"short haul" wrong: the plants are about 390 km apart.
+
+**Trade-off:** the deck's "move before refuse" example no longer moves anyone; the mechanism still runs on every short week
+and moves load when a nearby plant has room (break-even about RM30/m³ here). **Rejected:** keeping RM25/m³ (false at
+390 km); treating the new Serendah line as the sister plant (its start-up is not confirmed).
+

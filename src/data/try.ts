@@ -217,7 +217,7 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
   const sampleOptions = samples.map((m) => ({ id: m.id, label: `${m.sender}: ${fig.text(m.text.length > 70 ? `${m.text.slice(0, 67)}...` : m.text)}` }));
   const base = {
     title: "Try it: one message becomes a priced decision",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, read a photo of a paper delivery order, or play a WhatsApp voice note. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. A confirmed order (one with a PO or call-off reference) can then be added to the board by a named person; nothing is sent.",
     samples: sampleOptions,
     readerName,

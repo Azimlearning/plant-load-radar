@@ -82,7 +82,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
 
   const base = {
     title: "Ask the board",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Can we take this volume in this week? Ask in your own words or use the form; the calculator answers. It is not a chatbot and it does not guess.",
     weekOptions,
     note: "A yes here is about capacity only. It does not price the request or decide between requests; where the answer depends on the rule, it says so.",

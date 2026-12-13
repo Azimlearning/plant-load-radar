@@ -253,7 +253,7 @@ export function buildFill(
 
   return {
     title: "Fill the line",
-    banner: "Synthetic demo data. Every party is fictional and every ringgit is illustrative unless a source is shown. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every ringgit is illustrative unless a source is shown. This is not Chin Hin data.",
     intro: "Empty weeks on the new line cost more than the short week does. Chin Hin is adding a new AAC line, and the last new line ran far below plan for over a year. This page prices that, and sells the empty weeks forward instead of forecasting them.",
     line,
     assure,

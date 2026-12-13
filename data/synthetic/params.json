@@ -4,7 +4,7 @@
   "weekCount": 12,
   "plant": {
     "id": "plant-s",
-    "name": "Bukit Selasih plant",
+    "name": "Serendah plant",
     "product": "AAC block"
   },
   "capacity": {
@@ -201,7 +201,7 @@
     "projects.scheduleSensitivity": "ASSUMED: days of handover slip per day of material delay (ADR D-13); between half and all.",
     "customers.count": "ASSUMED: number of fictional outside customers.",
     "customers.keyAccountCount": "ASSUMED: how many are flagged as key accounts.",
-    "customers.pricePerM3RM": "ASSUMED PLACEHOLDER: no public AAC price per m3 exists (data/MANIFEST.md, searched and not found). Run results at several prices before quoting anything.",
+    "customers.pricePerM3RM": "ASSUMED EX-FACTORY PRICE, checked against public retail: 2026 web listings sell a 600x200x100 mm AAC block (0.012 m3) for RM4.16 to RM6.20 delivered (lightweightblock.my; detikmedia.my; a Starken 100 mm block at RM4.80 on vivaonline.com.my), about RM347 to RM517 a m3. A maker's ex-factory price to a contractor sits below retail (no reseller margin, no delivery); RM260 is 75% of the retail low end. No public ex-factory price exists. The simulation tests RM230 to RM320.",
     "customers.priceSpread": "ASSUMED: customer-to-customer price variation.",
     "customers.lossRiskRMKeyAccount": "ASSUMED: extra RM at stake if a key account is lost. Illustrative.",
     "planner.stockCapM3": "ASSUMED: the most AAC the plant will hold as pre-built stock at the end of any week, about a third of a day of nominal output (nominal is about 2,600 m3 a day); stock ties up cash (research 01 section 4). Measured on the committed scenario (2026-10-08): at 500 m3 Pelvoro is no longer pushed out but two other requests are; at 2,000 m3 or more the week-43 contest disappears entirely; at this value the contest remains. The cap is a visible assumption on the board, not a hidden tuning knob.",

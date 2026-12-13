@@ -12,7 +12,7 @@ export interface TourStop {
 }
 
 export const TOUR: readonly TourStop[] = [
-  { href: "/", label: "Plant overview", say: "The week that is short, and what the rule ranks first, in ringgit.", seconds: 10 },
+  { href: "/", label: "Plant overview", say: "You are this plant's scheduler (top of the page). The week that is short, and what the rule ranks first, in ringgit.", seconds: 10 },
   { href: "/inbox/try", label: "Read a new message", say: "Pick a voice note: the AI transcribes and reads it, every field Inferred for a person to check.", seconds: 15 },
   { href: "/requests", label: "All requests", say: "Group projects and outside orders on one list, the same rule for both.", seconds: 10 },
   { href: "/decisions", label: "Review & decide", say: "Both waits priced in ringgit; move or buy in before anyone waits. Approve and send.", seconds: 20 },

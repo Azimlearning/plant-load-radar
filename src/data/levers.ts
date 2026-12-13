@@ -220,7 +220,7 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
 
   return {
     title: "Commercial levers",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Three money levers from numbers the board already has. Shown to a person; none changes what the rule allocates.",
     sell: {
       summary:

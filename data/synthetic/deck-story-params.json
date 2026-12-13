@@ -119,8 +119,8 @@
   "asOf": "2026-12-07",
   "minHandoverLeadDays": 56,
   "sisterPlant": {
-    "name": "Tanjung Merbau plant",
-    "haulCostPerM3RM": 25,
+    "name": "Kota Tinggi plant",
+    "haulCostPerM3RM": 60,
     "spare": [
       {
         "week": "2026-W50",
@@ -197,9 +197,9 @@
     "featuredProject.projectId": "FICTIONAL: the deck's 'Project A'.",
     "featuredProject.purchasePriceRM": "ILLUSTRATIVE: RM530m is Avantro's GDV (The Edge Malaysia, Sep 2026), used as an upper bound exactly as slide 7's footnote says: 530m x 10% / 365 = RM145,205 a day, the 'RM145k a day' on slides 3, 7 and 9.",
     "featuredProject.handoverDeadline": "ILLUSTRATIVE: Velquin is projected to hand over exactly on its deadline (31 Mar 2027): not late yet, no float left, so each day of slip is a day of penalty. Replaces a deadline already past on the planning date (L19). The RM435k is unchanged: a week's wait is still 3 days late.",
-    "sisterPlant.name": "FICTIONAL: an invented sister plant (ADR D-37, D-40); the deck has no second plant.",
-    "sisterPlant.haulCostPerM3RM": "ILLUSTRATIVE: no public source. About RM750 for a 30 m3 lorry load over a short inter-plant haul, so RM25 a cubic metre. Change it and the move check recomputes.",
-    "sisterPlant.spare": "ILLUSTRATIVE: Tanjung Merbau plant's spare m3 after its own orders in the deck's weeks 42 to 44, stated as an input rather than computed from its own book (ADR D-37).",
+    "sisterPlant.name": "ILLUSTRATIVE (real name, ADR D-46): Starken's Kota Tinggi plant in Johor. Its spare capacity and costs here are illustrative.",
+    "sisterPlant.haulCostPerM3RM": "DERIVED (an estimate from public inputs; no public lorry rate exists): Serendah to Kota Tinggi is about 390 km by road (346 km KL Sentral to Kota Tinggi, Rome2Rio, plus about 45 km Serendah to KL), 780 km there and back. Fuel at an assumed 0.4 L/km and the unsubsidised diesel price of RM4.37 a litre (Ministry of Finance, week of 10 Dec 2026; lorries carrying building materials are not in the fleet subsidy, MalaysiaNow 2024) is about RM1,364 a trip, about RM34 a m3 on an assumed 40 m3 load (AAC at about 600 kg/m3, a 24 t payload). Doubled for tolls, driver and lorry: RM60 a m3. The pilot replaces it with a haulier's quote.",
+    "sisterPlant.spare": "ILLUSTRATIVE: Kota Tinggi plant's spare m3 after its own orders in the deck's weeks 42 to 44, stated as an input rather than computed from its own book (ADR D-37).",
     "minHandoverLeadDays": "ASSUMED: a project still taking AAC blocks is at least 8 weeks from handover (blocks go in before finishing works). Projects projected sooner, or already past, move later with their deadline, so their float and costs are unchanged (L19).",
     "featuredProject.slipDaysPerWeekOfDelay": "ILLUSTRATIVE: slide 7 prices Velquin at 3 days of slip, 'from the project programme, not the model'. A week's wait is therefore 3 days of handover slip (schedule sensitivity 3/7).",
     "featuredCustomer.customerId": "FICTIONAL: the deck's 'Contractor B'.",

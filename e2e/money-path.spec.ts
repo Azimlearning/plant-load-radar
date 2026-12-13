@@ -167,5 +167,5 @@ test("your numbers: a lower late penalty for Velquin changes the call, and nothi
   await expect(page.getByText("Before moving anyone: make, move or buy")).toBeVisible();
   await expect(page.getByRole("heading", { name: "What these blocks unlock for the developer" })).toBeVisible();
   await expect(page.getByLabel("Draft offer to Pelvoro Builders (edit before sending)")).toHaveValue(/we will take RM635 off/);
-  await expect(page.getByText(/costs RM15,000, less than the RM18,073 at stake/)).toBeVisible();
+  await expect(page.getByText(/waiting costs RM18,073 and hauling costs RM36,000: let it wait/)).toBeVisible();
 });

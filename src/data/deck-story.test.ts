@@ -235,13 +235,13 @@ describe("deck-story parameters carry provenance", () => {
 
 describe("the sister plant: move before refuse (ADR D-37)", () => {
   const p = buildDecisions(deck, [], null).pending[0]!;
-  it("offers Pelvoro from Tanjung Merbau plant: hauling costs less than its margin, and the projects that wait for free stay put", () => {
+  it("checks Kota Tinggi plant for Pelvoro, but a 390 km haul costs more than the wait, so nobody is moved (L26)", () => {
     expect(p.sister!.rows.map((r) => [r.who, r.worthIt])).toEqual([
-      ["Pelvoro Builders", true],
+      ["Pelvoro Builders", false],
       ["Zelvina Court", false],
       ["Torvelle Heights", false],
     ]);
-    expect(p.sister!.rows[0]!.text).toContain("Hauling 600 m³ from there costs RM15,000, less than the RM18,073 at stake");
+    expect(p.sister!.rows[0]!.text).toContain("waiting costs RM18,073 and hauling costs RM36,000: let it wait");
   });
   it("no request is confirmed after the planning date", () => {
     expect(deck.requests.filter((r) => r.confirmedOn >= deck.asOf!)).toEqual([]);

@@ -88,7 +88,7 @@ export function buildHuddle(s: SyntheticScenario, ledger: readonly LedgerRow[], 
   const clock = fig.text(`${String(huddle.minutes).padStart(2, "0")}:00`);
   return {
     title: "Weekly huddle",
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "One page for the plant manager's weekly huddle: only what is still open, in the time the pilot aims for. The rule has already done the pricing; the huddle settles the exceptions.",
     frame: {
       minutes: fig.n(huddle.minutes),

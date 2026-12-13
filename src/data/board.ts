@@ -429,7 +429,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
     plant: s.plant.name,
     product: s.plant.product,
     range: s.weekLabel ? `${fig.week(first)} to ${fig.week(last)}` : `${first} to ${last}`,
-    banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
+    banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     kpis,
     chart,
     recommendations,

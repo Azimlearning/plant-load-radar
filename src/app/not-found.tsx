@@ -7,7 +7,7 @@ export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <Shell banner="Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data." title="Page not found" lede={<p>There is no page at this address. It may have been typed wrong, or the link is out of date.</p>}>
+    <Shell banner="Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data." title="Page not found" lede={<p>There is no page at this address. It may have been typed wrong, or the link is out of date.</p>}>
       <section className="card" aria-labelledby="nf-title">
         <h2 id="nf-title" className="card-title">
           Where to go instead

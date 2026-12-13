@@ -197,6 +197,7 @@ main:focus { outline: none; }
 .crumbs [aria-current] { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .data-chip { text-decoration: none; margin-left: auto; display: flex; align-items: center; gap: 0.5rem; max-width: 30rem; min-width: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1rem; color: var(--warning-ink); background: var(--warning-tint); box-shadow: inset 0 0 0 1px var(--warning-line); padding: 0.4rem 0.75rem; border-radius: 999px; }
 .data-chip:hover { color: var(--warning-ink); background: rgba(245, 165, 36, 0.16); }
+.plant-chip { flex: none; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ink); padding: 0.4rem 0.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
 .data-chip-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .data-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--warning); flex: none; }
 .icon-button { font: inherit; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--navy); color: var(--ink); cursor: pointer; flex: none; }
@@ -237,6 +238,7 @@ main:focus { outline: none; }
   .banner-short { display: inline; }
   .data-chip { max-width: none; min-height: 2.5rem; padding-inline: 0.875rem; }
   .crumbs > a, .crumbs > span[aria-hidden] { display: none; }
+  .plant-chip { display: none; }
   .title { font-size: 2rem; }
 }
 
