@@ -4,6 +4,7 @@ import type { NavCounts, PageHref } from "@/data/routes";
 import { Icon, type IconName } from "./icons";
 import { NavControls } from "./nav-controls";
 import { ThemeToggle } from "./theme-toggle";
+import { TourBar } from "./tour-bar";
 import { ViewToggle } from "./view-toggle";
 
 export type { NavCounts, PageHref };
@@ -48,6 +49,7 @@ const SECTIONS = [
       { href: "/addons", label: "Early warning & reliability" },
       { href: "/levers", label: "Commercial levers" },
       { href: "/fill", label: "Fill the line" },
+      { href: "/group", label: "Group view" },
       { href: "/huddle", label: "Weekly huddle" },
       { href: "/ask", label: "Ask the board" },
     ],
@@ -78,6 +80,7 @@ const SECTIONS = [
 ] as const satisfies readonly Section[];
 
 const SECONDARY = [
+  { href: "/tour", label: "Guided demo", icon: "clock" },
   { href: "/settings", label: "Settings", icon: "settings" },
   { href: "/about", label: "About this demo", icon: "info" },
 ] as const satisfies readonly { href: PageHref; label: string; icon: IconName }[];
@@ -196,6 +199,7 @@ export function Shell({ current, banner, title, lede, kicker, counts, hero, acti
           <ThemeToggle />
         </header>
         <main id="content" className="content" tabIndex={-1}>
+          <TourBar />
           {hero ?? (
             <div className="page-head">
               <div className="page-head-text">

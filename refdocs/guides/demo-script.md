@@ -1,14 +1,26 @@
-# Demo script: the four steps plus "Fill the line" (about 5 minutes)
+# Demo script
 
-The live demo walks only this path. Everything else waits for questions (`judge-qa.md` maps each question to its page).
-Every figure below is **illustrative**, from the synthetic dataset (`data/MANIFEST.md`), except the public facts on "Fill the
-line", which carry their sources on the page. Say once, at the start: "Every party and figure here is invented; this is not
-Chin Hin data."
+Two versions. **On stage (slide 6, 80 seconds):** use the guided demo, below. **Longer demo or Q&A (about 5 minutes):**
+the table after it. Every figure is **illustrative**, from the synthetic dataset (`data/MANIFEST.md`), except the public
+facts on "Fill the line", which carry their sources on the page. Say once, at the start: "Every party and figure here is
+invented; this is not Chin Hin data."
 
 **Before you start (2 minutes, off stage)**
-- Open https://plant-load-radar.vercel.app/ in a fresh browser window (no earlier decisions in it), dark mode, zoom 110%.
-- Backup: the same app running locally (`npm run build`, then `npx next start -p 3111`) and the PDF deck. If the network goes, switch without comment.
-- The model layer is off on stage: offline-safe, no cost. If asked "is the AI real?", show `refdocs/evals/model-reader.md` (step 6).
+- Open https://plant-load-radar-one.vercel.app/tour in a fresh browser window (no earlier decisions in it), dark mode, zoom 110%. Click **Start the guided demo**: a bar on each page says the step and links to the next one.
+- The model is live on that copy (voice notes need it). Backup: the same app locally (`npm run build`, then `npx next start -p 3111`) and the PDF deck. If the network goes, switch without comment, and skip the voice note.
+
+## On stage: 80 seconds (`/tour`)
+
+| Seconds | Page | Say |
+|---|---|---|
+| 0–10 | Overview | "Week 43 is 2,000 m³ short. The rule ranks Velquin first: RM435,616 at stake if it waits a week." |
+| 10–25 | Read a new message | Click **Transcribe and read it** on the Velquin voice note. "A site supervisor's voice note in Malay. The AI transcribes and reads it; every field stays Inferred for a person to check." |
+| 25–35 | All requests | "Group projects and outside orders on one list, one rule for both." |
+| 35–55 | Review & decide | "Both waits priced in ringgit. Before anyone waits: can the sister plant make it, can we buy it in? Then a name, and Approve and send." |
+| 55–65 | Decision log | Open the receipt. "Logged with a name and a reason, and a receipt for the site's WhatsApp group." |
+| 65–80 | Fill the line | "The bigger prize: the new line's idle weeks, sold forward for deposits before a block is made." |
+
+## Longer demo: about 5 minutes
 
 | Time | Page (click) | Do | Say |
 |---|---|---|---|

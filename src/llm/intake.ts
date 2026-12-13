@@ -69,20 +69,28 @@ export function locate(text: string, evidence: string | null): Span | null {
 
 type ModelField<T> = { value: T | null; evidence: string | null; status: z.output<typeof Status>; reason: string };
 
-function toField<T>(f: ModelField<T>, text: string, ceiling: Confidence): ExtractedField<T> {
+const PHOTO_CAP = "read from a photo: a person checks it against the paper";
+
+function toField<T>(f: ModelField<T>, text: string, ceiling: Confidence, capReason: string = PHOTO_CAP): ExtractedField<T> {
   if (f.status === "missing" || (f.value === null && f.status !== "conflicting")) return { value: null, confidence: "missing", source: null, reason: f.reason || "not stated in the message" };
   if (f.status === "conflicting") return { value: null, confidence: "conflicting", source: null, reason: f.reason || "the message says two different things" };
   const source = locate(text, f.evidence);
   if (f.status === "inferred") return { value: f.value, confidence: "inferred", source, reason: f.reason || "worked out by the reader, not stated" };
   // "stated": confirmed only when the quoted words are really in the message; a photo can never be better than inferred.
   if (source === null) return { value: f.value, confidence: "inferred", source: null, reason: "the quoted words were not found in the message" };
-  if (ceiling === "inferred") return { value: f.value, confidence: "inferred", source, reason: "read from a photo: a person checks it against the paper" };
+  if (ceiling === "inferred") return { value: f.value, confidence: "inferred", source, reason: capReason };
   return { value: f.value, confidence: "confirmed", source, reason: "" };
 }
 
 // The model copies the message's words ("AAC 100mm", "Velquin site"); the app's names are the catalogue's and the known
 // parties'. The same deterministic finders the rules reader uses turn one into the other; a value they cannot read stays.
-const canonicalProduct = (v: string | null, evidence: string | null): string | null => (v === null ? null : (findProduct(`${v} ${evidence ?? ""}`).value ?? v));
+// The quoted words first: they are the sender's ("panel AAC 75mm"), the value is the model's paraphrase ("AAC block 75 mm").
+// When the quote alone names a full product (kind and thickness), it wins; otherwise the value and quote are read together.
+const canonicalProduct = (v: string | null, evidence: string | null): string | null => {
+  if (v === null) return null;
+  const quoted = findProduct(evidence ?? "").value;
+  return quoted && / mm$/.test(quoted) ? quoted : (findProduct(`${v} ${evidence ?? ""}`).value ?? v);
+};
 const canonicalParty = (v: string | null, names: readonly string[]): string | null => (v === null ? null : (findParties(v, names)[0]?.name ?? v));
 // "PO 4471", as the rules reader and the gold write it, read from the quoted words.
 const canonicalReference = (v: string | null, evidence: string | null): string | null => (v === null ? null : (findReference(evidence ?? "").value ?? findReference(v).value ?? v));
@@ -104,11 +112,45 @@ function knownCustomer(f: ModelField<string>, text: string, names: readonly stri
   return inText.length === 1 ? { ...f, value: inText[0]!, evidence: inText[0]!, reason: f.reason } : { ...f, value };
 }
 
+/** Edit distance, for names heard in a voice note ("Tolvelli Heights" for Torvelle Heights). */
+export function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0]!;
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const up = prev[j]!;
+      prev[j] = Math.min(up + 1, prev[j - 1]! + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = up;
+    }
+  }
+  return prev[b.length]!;
+}
+
+/** Share of a name's letters that may differ and still be heard as that name. */
+const SOUNDS_LIKE_SHARE = 0.3;
+
+/**
+ * A voice note's customer that is no known party: the one known name it is clearly closest to, or null. Deterministic;
+ * the field stays Inferred and the reason shows what was heard, so a person checks it.
+ */
+export function soundsLike(heard: string, names: readonly string[]): string | null {
+  const h = heard.toLowerCase();
+  const ranked = names.map((n) => ({ n, d: editDistance(h, n.toLowerCase()) })).sort((x, y) => x.d - y.d);
+  const best = ranked[0];
+  if (!best || best.d > Math.floor(best.n.length * SOUNDS_LIKE_SHARE)) return null;
+  return ranked[1] && ranked[1].d === best.d && ranked[1].n !== best.n ? null : best.n;
+}
+
 export interface ModelNames {
   /** Known parties' names and short forms. */
   names?: readonly string[];
   /** When the message arrived (ISO), so relative dates are worked out by code. */
   receivedAt?: string;
+  /** Why a capped field is only Inferred (a photo, a voice note). */
+  capReason?: string;
+  /** Voice notes: map a misheard customer to the closest known name (ADR D-43). */
+  soundsLike?: boolean;
 }
 
 /**
@@ -122,12 +164,18 @@ export function linesFromModel(out: IntakeOutput, text: string, ceiling: Confide
   const twoVolumes = out.lines.length === 1 ? findVolume(text) : null;
   return out.lines.map((l) => {
     const volume = twoVolumes?.confidence === "conflicting" && l.volumeM3.value !== null ? { value: null, evidence: null, status: "conflicting" as const, reason: twoVolumes.reason } : l.volumeM3;
+    const cap = opts.capReason;
+    let customer = knownCustomer(l.customer, text, names, out.lines.length);
+    if (opts.soundsLike && customer.value !== null && findParties(customer.value, names).length === 0) {
+      const near = soundsLike(customer.value, names);
+      if (near) customer = { value: near, evidence: customer.evidence, status: "inferred", reason: `heard as "${customer.value}"; the closest known name is ${near}: check it` };
+    }
     const body = {
-      customer: toField(knownCustomer(l.customer, text, names, out.lines.length), text, ceiling),
-      product: toField({ ...l.product, value: canonicalProduct(l.product.value, l.product.evidence) }, text, ceiling),
-      volumeM3: toField(volume, text, ceiling),
-      neededBy: toField({ ...l.neededBy, value: calendarDate(l.neededBy.value, l.neededBy.evidence, receivedIso) }, text, ceiling),
-      reference: toField({ ...l.reference, value: canonicalReference(l.reference.value, l.reference.evidence) }, text, ceiling),
+      customer: toField(customer, text, ceiling, cap),
+      product: toField({ ...l.product, value: canonicalProduct(l.product.value, l.product.evidence) }, text, ceiling, cap),
+      volumeM3: toField(volume, text, ceiling, cap),
+      neededBy: toField({ ...l.neededBy, value: calendarDate(l.neededBy.value, l.neededBy.evidence, receivedIso) }, text, ceiling, cap),
+      reference: toField({ ...l.reference, value: canonicalReference(l.reference.value, l.reference.evidence) }, text, ceiling, cap),
     };
     const { tier, reason } = tierFor(body, text);
     return { ...body, tier, tierReason: reason };
@@ -154,4 +202,15 @@ export async function readPhotoWithModel(provider: LlmProvider, image: ImageInpu
   if (!r.ok) return { ok: false, reason: r.message };
   const text = transcribe(r.value);
   return { ok: true, lines: linesFromModel(r.value, text, "inferred", { names, receivedAt }), text, usage: r.usage };
+}
+
+export const VOICE_CAP = "heard in a voice note: the transcript is the model's words, so a person listens and checks";
+
+/**
+ * A WhatsApp voice note (ADR D-43): the transcript (made by `transcribeAudio`) is read like a message, but every field is
+ * capped at `inferred`, because the words being checked are the model's transcript, not the sender's own text.
+ */
+export async function readVoiceWithModel(provider: LlmProvider, message: InboxMessage, names: readonly string[] = []): Promise<ModelRead> {
+  const r = await provider.structured({ purpose: "intake", system: INTAKE_SYSTEM, text: intakeInput(message), schema: IntakeOutputSchema, maxTokens: MAX_TOKENS });
+  return r.ok ? { ok: true, lines: linesFromModel(r.value, message.text, "inferred", { names, receivedAt: message.receivedAt, capReason: VOICE_CAP, soundsLike: true }), usage: r.usage } : { ok: false, reason: r.message };
 }

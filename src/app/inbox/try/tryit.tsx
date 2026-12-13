@@ -10,7 +10,7 @@ import { Shell, type NavCounts } from "../../shell";
 import { Message } from "../inbox";
 import { addToBoard } from "./actions";
 
-export function TryIt({ model, counts }: { model: TryModel; counts?: NavCounts }) {
+export function TryIt({ model, counts, uploadAction }: { model: TryModel; counts?: NavCounts; uploadAction?: (formData: FormData) => void | Promise<void> }) {
   return (
     <Shell counts={counts} current="/inbox/try" banner={model.banner} title={model.title} kicker="Scheduler" lede={<Intro text={model.intro} />}>
       <section className="card" aria-labelledby="try-form">
@@ -82,6 +82,35 @@ export function TryIt({ model, counts }: { model: TryModel; counts?: NavCounts }
           ))}
         </div>
         {model.photoNote ? <p className="flag">{model.photoNote}</p> : null}
+      </section>
+
+      <section className="card" aria-labelledby="voice-title">
+        <h2 id="voice-title" className="card-title">
+          Or play a WhatsApp voice note
+        </h2>
+        <p className="muted">Site supervisors order by voice. The model transcribes the note, then reads the transcript like a message. A transcript is the model&apos;s words, not the sender&apos;s, so every field is at most Inferred and a person listens and checks. The samples are invented, spoken by a computer voice.</p>
+        <ul className="voices">
+          {model.voices.map((v) => (
+            <li key={v.id} className="voice">
+              <span className="voice-label">{v.label}</span>
+              <audio controls preload="none" src={v.src}>
+                <a href={v.src}>Download the clip</a>
+              </audio>
+              {model.voiceReady ? <Link href={`/inbox/try?reader=model&voice=${v.id}`}>Transcribe and read it</Link> : null}
+            </li>
+          ))}
+        </ul>
+        {model.voiceReady && uploadAction ? (
+          <form action={uploadAction} className="voice-upload">
+            <label>
+              Or upload your own voice note (up to 3 MB; it is transcribed, then dropped, never stored)
+              <input type="file" name="audio" accept="audio/*" />
+            </label>
+            <button type="submit">Transcribe and read it</button>
+          </form>
+        ) : null}
+        {!model.voiceReady ? <p className="muted">Voice notes need the live model, which is not switched on here.</p> : null}
+        {model.voiceNote ? <p className="flag">{model.voiceNote}</p> : null}
       </section>
 
       {model.error ? (

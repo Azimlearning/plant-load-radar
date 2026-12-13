@@ -140,7 +140,7 @@ export function messageView(pm: ProcessedMessage, fig: Figures, names: Map<strin
   return {
     key: pm.message.id,
     sender: fig.text(pm.message.sender),
-    channel: pm.message.channel === "whatsapp" ? "WhatsApp" : pm.message.channel === "photo" ? "Photo of a paper DO" : "Excel",
+    channel: pm.message.channel === "whatsapp" ? "WhatsApp" : pm.message.channel === "photo" ? "Photo of a paper DO" : pm.message.channel === "voice" ? "WhatsApp voice note" : "Excel",
     received: receivedLocalDate(pm.message.receivedAt),
     segments: segmentsOf(pm.message.text, spans),
     flags: pm.flags.map(() => "Contains instructions aimed at the reader. They were ignored."),

@@ -145,7 +145,13 @@ test("a change needs a reason: the Change fields appear on demand, and the serve
   await page.getByLabel("Your name (required)").fill("Nadia (e2e)");
   await page.getByRole("button", { name: "Record decision only" }).click();
   await expect(page).toHaveURL(/\/ledger$/);
-  await expect(page.getByText("Reason: Delivery or logistics constraint")).toBeVisible();
+  await expect(page.getByText("Reason: Delivery or logistics constraint", { exact: true })).toBeVisible();
+  // The decision receipt (ADR D-45): a PNG built from this browser's logged row.
+  await page.getByText("Receipt for the site's WhatsApp group").click();
+  const src = await page.locator("details.receipt img").getAttribute("src");
+  const png = await page.request.get(src!);
+  expect(png.status()).toBe(200);
+  expect(png.headers()["content-type"]).toBe("image/png");
 });
 
 test("your numbers: a lower late penalty for Velquin changes the call, and nothing is recorded (L20)", async ({ page }) => {

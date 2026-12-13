@@ -31,7 +31,10 @@ const pages = [
   ["/sources", ["Sources and assumptions", "Every data file the app can load", "References cited in the pitch"]],
   ["/addons", ["Demand early warning", "Customer reliability profile", "not a forecasting model"]],
   ["/levers", ["Spare capacity to sell", "Price of patience", "Margin after payment terms"]],
-  ["/fill", ["The new line: what an empty week costs", "Supply Assurance", "Who to offer the idle weeks to", "Kota Tinggi"]],
+  ["/fill", ["The new line: what an empty week costs", "Supply Assurance", "Who to offer the idle weeks to", "Kota Tinggi", "of deposits in the bank"]],
+  ["/group", ["Group view", "Group projects", "Sister plant spare", "In programmes, not ordered"]],
+  ["/tour", ["Guided demo", "Start the guided demo", "Read a new message"]],
+  ["/inbox/try", ["Or play a WhatsApp voice note", "Velquin site supervisor (invented)"]],
 ];
 
 let failed = 0;
@@ -63,6 +66,13 @@ if (img.status !== 200 || img.headers.get("content-type") !== "image/png") fail(
 else console.log("ok   /do-image/do-01");
 if ((await fetch(`${base}/do-image/..%2F..%2Fsecret`)).status < 400) fail("/do-image accepted an id it should refuse");
 else console.log("ok   /do-image refuses an unknown id");
+const clip = await fetch(`${base}/voice-note/vn-01`);
+if (clip.status !== 200 || clip.headers.get("content-type") !== "audio/mp4") fail("/voice-note/vn-01 is not audio");
+else console.log("ok   /voice-note/vn-01");
+if ((await fetch(`${base}/voice-note/..%2Fsecret`)).status < 400) fail("/voice-note accepted an id it should refuse");
+else console.log("ok   /voice-note refuses an unknown id");
+if ((await fetch(`${base}/receipt/no-such-decision`)).status !== 404) fail("/receipt served a decision that does not exist");
+else console.log("ok   /receipt refuses an unknown decision");
 
 const secrets = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "sk-ant-", "sk-proj-"];
 for (const [path] of pages) {

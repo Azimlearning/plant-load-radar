@@ -55,8 +55,11 @@ export function findParties(text: string, names: readonly string[]): { name: str
 
 // "blok 100mm" or "300 kubik 100mm": a thickness with no "AAC". The plant makes only AAC, so it is read as AAC, but only
 // as inferred, with the reason shown, for a person to check (seen in the mixed Malay-English samples, L20).
+// "mm", or the unit spelled out as a voice-note transcript writes it ("200 milimeter", ADR D-43).
+const MM = "(?:mm|mil+imet(?:er|re)s?)";
+
 function bareThickness(text: string, offset: number): Found<string | null> {
-  const m = /\b(?:(block|blok|panel)\s+)?(\d{2,3})\s?mm\b/i.exec(text);
+  const m = new RegExp(`\\b(?:(block|blok|panel)\\s+)?(\\d{2,3})\\s?${MM}\\b`, "i").exec(text);
   if (!m) return { value: null, confidence: "missing", source: null, reason: "no product named" };
   const kind = /panel/i.test(m[1] ?? "") ? "panel" : "block";
   const start = m.index + offset;
@@ -64,10 +67,11 @@ function bareThickness(text: string, offset: number): Found<string | null> {
 }
 
 export function findProduct(text: string, offset = 0): Found<string | null> {
-  const aac = /\bAAC\b(?:\s+(block|blok|panel))?/i.exec(text);
+  // "AAC panel" and "panel AAC" both say panel.
+  const aac = /\b(?:(panel|block|blok)\s+)?AAC\b(?:\s+(block|blok|panel))?/i.exec(text);
   if (!aac) return bareThickness(text, offset);
-  const kind = /panel/i.test(aac[1] ?? "") ? "panel" : "block";
-  const thickness = /\b(\d{2,3})\s?mm\b/i.exec(text);
+  const kind = /panel/i.test(`${aac[1] ?? ""} ${aac[2] ?? ""}`) ? "panel" : "block";
+  const thickness = new RegExp(`\\b(\\d{2,3})\\s?${MM}\\b`, "i").exec(text);
   const start = aac.index + offset;
   if (!thickness) {
     return { value: `AAC ${kind}`, confidence: "inferred", source: { start, end: start + aac[0].length }, reason: "thickness not stated" };
@@ -188,6 +192,10 @@ export function findDate(text: string, receivedIso: string, offset = 0): Found<s
     const plus = w === "lusa" ? 2 : /today|hari/.test(w) ? 0 : 1;
     return found(addDays(receivedIso, plus), "inferred", rel, `"${rel[0]}" resolved from the day the message arrived`);
   }
+
+  // "next week", "minggu depan": read as the Monday the following week starts.
+  const nextWeek = /\b(next\s+week|minggu\s+depan)\b/i.exec(text);
+  if (nextWeek) return found(inFollowingWeek(1, receivedIso), "inferred", nextWeek, `"${nextWeek[0]}" read as the Monday the following week starts`);
 
   const bare = new RegExp(`\\b(${WD_RE})\\b`).exec(text);
   if (bare) {

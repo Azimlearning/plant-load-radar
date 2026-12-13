@@ -26,6 +26,8 @@ const ROUTES = [
   "/addons",
   "/levers",
   "/fill",
+  "/group",
+  "/tour",
   "/inbox/try?sample=msg-04",
   "/requests",
   "/scenarios",

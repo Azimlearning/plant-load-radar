@@ -81,7 +81,7 @@ export interface FillModel {
     commit: CommitRow[];
     note: string;
   };
-  offers: { summary: string; weeks: { week: string; sellable: string; worth: string }[]; rows: OfferView[]; empty: string; note: string };
+  offers: { summary: string; weeks: { week: string; sellable: string; worth: string }[]; rows: OfferView[]; cash: string | null; empty: string; note: string };
   allowedFigures: string[];
 }
 
@@ -148,7 +148,7 @@ export function buildFill(
     startIndex: Math.round((precedent * PERCENT) / step),
     planPct: pct(plan),
     headline: `Each utilisation point on the new line is worth about ${fig.rm(k(valuePerPointRM(cap, margin)))} a year. Running it at ${pct(precedent)}, as the last new line did, instead of the ${pct(plan)} planned for that line, leaves about ${fig.rm(k(gap))} a year on the table.`,
-    compare: `For scale: today's short-week process costs about ${fig.rm(k(inputs.todayCostRM))} a year in the worked example on "Cost of today's process". The idle line is the bigger number.`,
+    compare: `For scale: today's arrangement (cash tied up in excess stock, lost outside margin and project delay together) costs about ${fig.rm(k(inputs.todayCostRM))} a year in the worked example on "Cost of today's process". The idle line is the bigger number.`,
     method: `Contribution = new-line capacity × utilisation × margin per m³ (about ${fig.rm(margin)}, the average of the demo's outside customers: illustrative, there is no public AAC price). Payback = investment ÷ contribution, before fixed costs and tax, so it flatters every case equally. Capacity, investment and the Kota Tinggi ramp-up are public and cited; the Kota Tinggi figures are a precedent, not a forecast.`,
   };
 
@@ -237,11 +237,16 @@ export function buildFill(
           };
         })
       : [];
+  // If every drafted offer is accepted: the deposits held before a block is made (ADR D-38's terms, illustrative).
+  const depositCash = offerRows.length
+    ? ranked.reduce((t, r) => t + assuranceQuote({ weeks: offerRun.length, m3PerWeek: perWeek, pricePerM3RM: priceOf(r.customerId), depositShare, creditPerM3RM: creditPerM3 }).depositRM, 0)
+    : 0;
   const totalSell = sell.reduce((t, w) => t + w.sellableM3, 0);
   const offers = {
     summary: `${fig.m3(totalSell)} over the plan is capacity nobody is going to ask for: free after confirmed orders, reservations, contracts, the rule's placements and programme demand.`,
     weeks: sell.map((w) => ({ week: fig.week(w.week), sellable: fig.m3(w.sellableM3), worth: fig.rm(w.sellableM3 * margin) })),
     rows: offerRows,
+    cash: depositCash > 0 ? `If all ${fig.n(offerRows.length)} accept: ${fig.rm(depositCash)} of deposits in the bank before a single block is made, and ${fig.m3(perWeek * offerRun.length * offerRows.length)} of the new line's idle capacity sold. Illustrative terms.` : null,
     empty: "No run of idle weeks far enough ahead to offer a contract.",
     note: `Ranked by how surely each customer stays when asked to wait (the top of its walk-away range, so a long record beats a short perfect one), then how fast it pays (synthetic records). The spare is shared between the top ${fig.n(OFFER_TO)} in steps of ${fig.m3(OFFER_ROUND_M3)}. Drafts only: a person edits and sends them; nothing is sent from here.`,
   };

@@ -47,4 +47,20 @@ The demo opens on a four-step path (Overview → Capacity & ranking → Review &
 
 ## 12. "The brief says group-wide. You show one plant."
 **Say:** "Yes, and the deck says so in its limitations. The demo shows one plant and its sister plant, because the hard part is the rule and the ledger, not the number of plants. Each plant runs the same weekly board; the group view is those boards added up, and the sister-plant check already reads a second plant's spare capacity. Adding plants is a decision at the end of the pilot, with precast and ready-mix, once one plant's data is clean."
-**Backed by:** deck slide 9 (limitations; weeks 11–12 "Decide on more plants, precast, ready-mix"); Decisions → make, move or buy (ADR D-37). Not built: a multi-plant board (CLAUDE.md hard constraint 7 needs an ADR first).
+**Backed by:** the Group view (`/group`, ADR D-44): group projects (committed, requested and still in programmes) beside outside customers, week by week, against this plant and the sister plant's spare; Decisions → make, move or buy (ADR D-37). Not built: allocating across plants (the rule decides one plant's weeks).
+
+## 13. "Isn't your plant committee just escalation?"
+**Say:** "No. The rule decides; the levels only check it was followed. Level 3 is the plant's own committee, not head office, it meets weekly, and nobody senior sets or changes the rule. Most calls are Level 1: the scheduler, same day."
+**Backed by:** slide 4 and A4 (draft approval limits); the decision log shows who approved each call.
+
+## 14. "Is the Serendah line even running?"
+**Say:** "Start-up is not confirmed publicly; our evidence register says so. Slide 5 is conditional: if it ramps up like Kota Tinggi did, each utilisation point is worth about RM283k a year, illustrative. That is exactly why the pilot is planned there."
+**Backed by:** A1 (status "start-up not confirmed"); Fill the line (`/fill`), sources on the page.
+
+## 15. "Sites order by voice note, not text."
+**Say:** "So does our reader. A voice note is transcribed, then read like a message, and every field stays Inferred: the transcript is the model's words, so a person listens and checks. Five invented clips scored 25 of 25 fields with nothing marked Confirmed. A misheard name is matched to the closest known party and the screen shows what was heard."
+**Backed by:** `/inbox/try` (play a voice note, or upload your own); `refdocs/evals/voice-reader.md` (ADR D-43). A computer voice is clearer than a windy site: behaviour, not real accuracy.
+
+## 16. "Who owns this after you leave?"
+**Say:** "The scheduler runs it daily, the plant manager owns the rule, finance owns the cost rates. In the pilot it sits on the plant's Microsoft 365 and reads the exports it already makes: there is no new system to maintain."
+**Backed by:** slide 4 (owner), A4, A9 (pilot owners).

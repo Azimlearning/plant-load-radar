@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "kind": "synthetic",
+    "voice": "macOS say -v Amira (ms_MY)",
+    "note": "Five invented WhatsApp voice notes in the Malay-English mix sites use (ADR D-43), spoken by the macOS Malay text-to-speech voice from the scripts below (scripts/generate-voice-notes.sh). Every party is fictional; no real person's voice. The expected readings were written with the scripts, before any model heard the clips. A synthetic voice is clearer than a site on a windy day: the score is behaviour, not real accuracy."
+  },
+  "notes": [
+    {
+      "id": "vn-01",
+      "file": "synthetic/voice-notes/vn-01.m4a",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Velquin site supervisor (voice note)",
+      "script": "Assalamualaikum. Ini Zaki dari tapak Velquin Residences. Kami perlukan 500 kubik blok A A C 100 milimeter, hantar hari Jumaat ni. Nombor P O 4417. Terima kasih.",
+      "gold": {
+        "customer": [
+          "Velquin",
+          "inferred"
+        ],
+        "product": [
+          "AAC block 100 mm",
+          "inferred"
+        ],
+        "volumeM3": [
+          500,
+          "inferred"
+        ],
+        "neededBy": [
+          "2026-12-11",
+          "inferred"
+        ],
+        "reference": [
+          "PO 4417",
+          "inferred"
+        ]
+      }
+    },
+    {
+      "id": "vn-02",
+      "file": "synthetic/voice-notes/vn-02.m4a",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Pelvoro Builders (voice note)",
+      "script": "Hello, Pelvoro Builders sini. Kami nak 300 kubik A A C 150 milimeter untuk minggu depan. P O nanti saya hantar petang ni ya.",
+      "gold": {
+        "customer": [
+          "Pelvoro",
+          "inferred"
+        ],
+        "product": [
+          "AAC block 150 mm",
+          "inferred"
+        ],
+        "volumeM3": [
+          300,
+          "inferred"
+        ],
+        "neededBy": [
+          "2026-12-14",
+          "inferred"
+        ],
+        "reference": [
+          null,
+          "missing"
+        ]
+      }
+    },
+    {
+      "id": "vn-03",
+      "file": "synthetic/voice-notes/vn-03.m4a",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Torvelle site office (voice note)",
+      "script": "Torvelle Heights. Kami perlukan 800 kubik blok 100 milimeter pada 18 Disember. P O 5530 sudah keluar.",
+      "gold": {
+        "customer": [
+          "Torvelle",
+          "inferred"
+        ],
+        "product": [
+          "AAC block 100 mm",
+          "inferred"
+        ],
+        "volumeM3": [
+          800,
+          "inferred"
+        ],
+        "neededBy": [
+          "2026-12-18",
+          "inferred"
+        ],
+        "reference": [
+          "PO 5530",
+          "inferred"
+        ]
+      }
+    },
+    {
+      "id": "vn-04",
+      "file": "synthetic/voice-notes/vn-04.m4a",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Bravento sales (voice note)",
+      "script": "Hi, Bravento tanya, boleh supply 250 kubik panel A A C 75 milimeter, Isnin depan? Kalau okay saya confirm esok.",
+      "gold": {
+        "customer": [
+          "Bravento",
+          "inferred"
+        ],
+        "product": [
+          "AAC panel 75 mm",
+          "inferred"
+        ],
+        "volumeM3": [
+          250,
+          "inferred"
+        ],
+        "neededBy": [
+          "2026-12-14",
+          "inferred"
+        ],
+        "reference": [
+          null,
+          "missing"
+        ]
+      }
+    },
+    {
+      "id": "vn-05",
+      "file": "synthetic/voice-notes/vn-05.m4a",
+      "receivedAt": "2026-12-08T02:00:00Z",
+      "sender": "Elvarra Park site (voice note)",
+      "script": "Elvarra Park sini. Nak tambah 400 kubik blok 200 milimeter, hantar hari Rabu. Eh sorry, bukan 400, 450 kubik.",
+      "gold": {
+        "customer": [
+          "Elvarra",
+          "inferred"
+        ],
+        "product": [
+          "AAC block 200 mm",
+          "inferred"
+        ],
+        "volumeM3": [
+          null,
+          "conflicting"
+        ],
+        "neededBy": [
+          "2026-12-09",
+          "inferred"
+        ],
+        "reference": [
+          null,
+          "missing"
+        ]
+      }
+    }
+  ]
+}

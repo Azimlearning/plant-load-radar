@@ -20,6 +20,7 @@
     "eval:mixed:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts model --set mixed",
     "eval:ask:rules": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-rules",
     "eval:ask:model": "tsx --env-file-if-exists=.env scripts/eval-llm.ts ask-model",
+    "eval:voice": "tsx --env-file-if-exists=.env scripts/eval-voice.ts",
     "smoke": "node scripts/smoke.mjs",
     "deploy": "node scripts/deploy.mjs",
     "replay:fixture": "tsx scripts/make-replay-fixture.ts",

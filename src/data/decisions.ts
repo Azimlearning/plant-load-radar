@@ -254,6 +254,8 @@ export interface LedgerRowView {
 }
 export interface LedgerModel {
   title: string;
+  /** The plant's name, for the decision receipt (ADR D-45). */
+  plant: string;
   banner: string;
   intro: string;
   summary: { count: string; atStake: string; note: string } | null;
@@ -286,6 +288,7 @@ export function buildLedger(s: SyntheticScenario, rows: readonly LedgerRow[], hi
   const sum = ledgerSummary(rows);
   return {
     title: "Decision log",
+    plant: s.plant.name,
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro:
       "Every decision a person has taken, with the ringgit on each side as the calculator worked it out at the time. Rows are only ever added; none can be edited or removed here.",

@@ -7,10 +7,14 @@ import { DO_IMAGE_IDS, doImageLabel, isDoImageId, loadDoImage } from "@/data/pho
 import { buildTry, demoReceivedAt, resolveMessages } from "@/data/try";
 import { getProvider } from "@/llm";
 import { describeConfig, llmConfig } from "@/llm/config";
-import { modelOrRules, readMessageWithModel, readPhotoWithModel, type IntakeOutput } from "@/llm/intake";
+import { modelOrRules, readMessageWithModel, readPhotoWithModel, readVoiceWithModel, type IntakeOutput } from "@/llm/intake";
+import { transcribeAudio, transcribeAvailable } from "@/llm/transcribe";
+import { loadVoiceClip, loadVoiceNotes, VOICE_COOKIE } from "@/data/voice";
+import { cookies } from "next/headers";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
 import { TryIt } from "./tryit";
+import { readVoiceUpload } from "./actions";
 
 export const metadata = { title: "Try it" };
 
@@ -29,7 +33,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   await connection();
   const q = await searchParams;
   const one = (v: string | string[] | undefined): string | undefined => (typeof v === "string" ? v : undefined);
-  const params = { text: one(q.text), channel: one(q.channel), sample: one(q.sample), csv: one(q.csv), chat: one(q.chat), reader: one(q.reader), photo: one(q.photo), addError: one(q.addError) };
+  const params = { text: one(q.text), channel: one(q.channel), sample: one(q.sample), csv: one(q.csv), chat: one(q.chat), reader: one(q.reader), photo: one(q.photo), voice: one(q.voice), addError: one(q.addError) };
   const scenario = await loadScenario();
   const { known, samples: base } = loadCaptureInputs();
   const samples = [...base, ...loadMixedSamples()];
@@ -39,7 +43,9 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   const config = llmConfig();
   const provider = getProvider(config);
   const photos = DO_IMAGE_IDS.map((id) => ({ id, label: doImageLabel(id), src: `/do-image/${id}` }));
-  const ctx: Parameters<typeof buildTry>[5] = { photos, modelNote: describeConfig(config) };
+  const voiceReady = Boolean(provider) && transcribeAvailable(config);
+  const voices = loadVoiceNotes().map((n) => ({ id: n.id, label: `${n.sender.replace(" (voice note)", "")} (invented)`, src: `/voice-note/${n.id}` }));
+  const ctx: Parameters<typeof buildTry>[5] = { photos, voices, voiceReady, modelNote: describeConfig(config) };
   const read = new Map<string, ExtractedLine[]>();
   const failures: string[] = [];
 
@@ -84,6 +90,34 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     }
   }
 
+  if (params.voice) {
+    const receivedAt = demoReceivedAt(scenario);
+    let heard: { text: string; sender: string } | { error: string } | null = null;
+    if (!voiceReady || !provider) heard = { error: "Voice notes need the live OpenAI model, which is not switched on here. Nothing was read." };
+    else if (params.voice === "upload" && q.voiceError === "file") heard = { error: "That file is not a voice recording of 3 MB or less. Nothing was read." };
+    else if (params.voice === "upload") {
+      const text = (await cookies()).get(VOICE_COOKIE)?.value;
+      heard = text ? { text, sender: "Your voice note" } : { error: "No recording was received. Choose a file and try again." };
+    } else {
+      const clip = loadVoiceClip(params.voice);
+      const note = loadVoiceNotes().find((n) => n.id === params.voice);
+      if (clip && note) {
+        const t = await transcribeAudio(clip, known.map((k) => k.name), { config });
+        heard = t.ok ? { text: t.value, sender: `${note.sender.replace(" (voice note)", "")}, voice note (invented)` } : { error: `The voice note could not be transcribed: ${t.message}` };
+      }
+    }
+    if (heard && "text" in heard && provider) {
+      const message: InboxMessage = { id: `voice-${params.voice}`, channel: "voice", receivedAt, sender: heard.sender, text: heard.text };
+      const r = await readVoiceWithModel(provider, message, partyNames(known));
+      if (r.ok) {
+        read.set(message.id, r.lines);
+        ctx.extraMessages = [...(ctx.extraMessages ?? []), message];
+        ctx.readerName = provider.name;
+        ctx.voiceNote = "Transcribed, then read by the model. The message below is the transcript, not the sender's own words, so every field is at most Inferred: a person listens and checks.";
+      } else ctx.voiceNote = `The transcript could not be read: ${r.reason}`;
+    } else if (heard && "error" in heard) ctx.voiceNote = heard.error;
+  }
+
   if (read.size > 0) ctx.extract = (m: InboxMessage) => read.get(m.id) ?? extractWithRules(m, known);
-  return <TryIt counts={await loadNavCounts()} model={buildTry(scenario, known, samples, params, csv, ctx, chat)} />;
+  return <TryIt counts={await loadNavCounts()} uploadAction={readVoiceUpload} model={buildTry(scenario, known, samples, params, csv, ctx, chat)} />;
 }

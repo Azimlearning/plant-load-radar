@@ -60,7 +60,7 @@ export function buildSources(manifest: readonly ManifestEntry[], references: Pit
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Every number in the app is either public, with its source below, or invented and labelled. Chin Hin has given the project no data, and none is assumed. This page is built from the data manifest, so it lists exactly what the app can load.",
     kinds: kinds.map((k) => ({ kind: k, meaning: KIND_MEANING[k] ?? "", count: fig.n(manifest.filter((m) => m.kind === k).length) })),
-    files: manifest.map((m) => ({ file: m.file, kind: m.kind, source: fig.text(m.source), licence: fig.text(m.licence), when: fig.text(m.retrievedOrSeed), note: fig.text(m.note) })),
+    files: manifest.map((m) => ({ file: fig.text(m.file), kind: m.kind, source: fig.text(m.source), licence: fig.text(m.licence), when: fig.text(m.retrievedOrSeed), note: fig.text(m.note) })),
     references: references.references.map((r) => ({ id: fig.n(r.id), citation: fig.text(r.citation) })),
     assumptions: references.assumptions.map((a) => ({ title: a.title, text: fig.text(a.text) })),
     factGroups: FACT_FILES.map(([file, title]) => ({

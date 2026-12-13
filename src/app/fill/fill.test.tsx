@@ -82,5 +82,6 @@ describe("who to offer the idle weeks to", () => {
     expect(m.offers.rows[0]!.customer).toBe("Pelvoro Builders");
     expect(m.offers.rows.every((r) => /Reply to confirm/.test(r.draft))).toBe(true);
     expect(m.offers.note).toMatch(/nothing is sent/);
+    expect(m.offers.cash).toMatch(/^If all 3 accept: RM[\d,]+ of deposits in the bank before a single block is made/);
   });
 });

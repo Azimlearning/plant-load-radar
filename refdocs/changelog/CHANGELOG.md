@@ -4,6 +4,29 @@
 
 Entry format:
 ```
+### 2026-12-11 — Final analysis against the brief (no code)
+- **Reported:** user asked for an analysis of every aspect against the brief and the chance of impressing the judges: gaps, improvements, ideas.
+- **Changed:** `refdocs/research/2026-12-11-final-brief-analysis.md`.
+- **Diagnosed:** substance is strong on all five asks; the weakest in the deck is "quantify today's cost" (the app's `/value` answers it, the main slides do not). Errors a judge can see: slide 8 "765 checks" vs 819; slide 5 labels RM2.1m "short-week cost" though it is the whole of today's arrangement; A1 lacks slide 5's public facts; note time stamps out of order; slides 3 and 4 notes at about twice speaking pace; the 5-minute demo script vs the 80-second demo slot; STATUS and CLAUDE.md still say the model never ran.
+- **Verified:** read every slide and note of v31 (text extracted from the XML), the live app overview and `/value` on the new site; word counts per note computed.
+
+### 2026-12-11 — Deck v31: "Beyond the brief" leads with today's features
+- **Reported:** user: the beyond-the-brief slide should focus on the features built today (Fill the line, Supply Assurance, the decision-card additions), not the earlier add-ons.
+- **Changed:** deck v31 (`~/Downloads/Plant_Load_Radar_Final_v31_ChinHin.pptx` and `.pdf`) from v30. Slide 5 rebuilt from its own shapes as style templates (generator `scratchpad/build31.py`): title "Beyond the brief: contract demand for the new line"; (1) Fill the line: idle new line ≈ RM11.3m a year against today's short-week cost ≈ RM2.1m, on one bar scale, with the public facts (1M+ m³, Kota Tinggi 25% → 35% against 75%) and RM283k per utilisation point; (2) Supply Assurance: commit, deposit, guaranteed week, plus the walls stage (Velquin's 1,500 m³ unlocks RM3.9m–5.6m); (3) the decision card: move before refuse (RM15k haul < RM18k), buy in only if it pays, the RM635 off-peak offer. The old slide 5 is now appendix A12 "Earlier add-ons"; references moved to A13 with three added sources (Chin Hin release 12 Jun 2025; The Edge Financial Daily 8 Oct 2018; Focus Malaysia Jan 2020); the appendix index lists both. Slide 5 notes rewritten (160 words, same 7:20–8:20 slot); slide 4 notes hand off to it.
+- **Verified:** every figure on the new slide checked against the app (`/fill`, `/decisions`, changelog L21/L22). `validate.py` passed; PowerPoint PDF export rendered and viewed (slide 5, the index, A12, A13): no overflow; the QR on slide 6 still decodes to the new site.
+
+### 2026-12-11 — Deck v30: the user's own site and QR code
+- **Changed:** deck v30 (`~/Downloads/Plant_Load_Radar_Final_v30_ChinHin.pptx` and `.pdf`) from v29: slides 6 and 10 show `plant-load-radar-one.vercel.app`, and the shared QR image (`ppt/media/image29.png`, used on both) was regenerated for that address with macOS CoreImage, same colour (#1D1D1F), 600 px, white margin.
+- **Verified:** the old QR decoded to `https://plant-load-radar.vercel.app`; the new image and both rendered slides decode to `https://plant-load-radar-one.vercel.app`. `validate.py` passed; PowerPoint PDF export rendered and viewed (slides 6 and 10), no overflow; the PDF text holds only the new address.
+
+### 2026-12-11 — Second deployment on the user's own Vercel account
+- **Reported:** the user could not open the Vercel project to add the model key ("how to access the plant load radar vercel"): it lives on the `azimlearning` account.
+- **Changed:** deployed the committed app (`7539c0a`) to the user's account as a new project; Vercel named it https://plant-load-radar-one.vercel.app. `refdocs/guides/deploy.md` records both copies.
+- **Decided:** a CLI deploy without GitHub connection (the repo belongs to another account); redeploy by command.
+- **Verified:** the new URL answers 200 without deployment protection; `BASE_URL=https://plant-load-radar-one.vercel.app npm run smoke` all passed.
+- **Then:** the user added `OPENAI_API_KEY` and `PLR_LLM_MODE=live` (Production; `vercel env ls` shows both names); redeployed. `/inbox/try` reads "Model reader: live (gpt-4o-mini)"; a live read of sample msg-11 ("Isnin depan") gave customer Torvelle, needed by 2026-12-14; smoke all passed.
+- **Known issues / next steps:** this copy is not connected to GitHub; redeploy by command after each push. Docs change not committed.
+
 ### 2026-12-11 — "Do all in the list": product read, pilot measure, demo script, deck v29
 - **Changed:** `src/capture/normalise.ts` `findProduct`: a thickness with no "AAC" written ("blok 100mm", "300 kubik 100mm") is read as AAC, only Inferred, with the reason shown (the plant makes only AAC). `src/data/pilot.ts`: fourth measure "Outside orders lost after a wait offer" (deck A9; ADR D-41 amendment). `scripts/smoke.mjs`: the /decisions date needle is "21 Dec", because with the model on the reply is reworded to "Monday, 21 December" (the number guard still keeps the 21). New `refdocs/guides/demo-script.md` (timed 5-minute path: Overview → Requests → Decide → Decision log → Fill the line, with fallbacks). `judge-qa.md` Q12 (group-wide). Scorecards rewritten in `refdocs/evals/`. Deck v29 (`~/Downloads/Plant_Load_Radar_Final_v29_ChinHin.pptx` and `.pdf`): slide 7 "Claude AI" → "OpenAI model"; slide 9 "819 checks pass", limitations add "one plant and its sister plant shown", weeks 11–12 "Decide on more plants, precast, ready-mix"; A7 "694 automated unit checks" and "AI reader run live, the same".
 - **Decided:** group-wide stays a stated limitation and a pilot-end decision, not code (CLAUDE.md hard constraint 7; cheaper). The model stays off on stage; the eval scorecard is the proof.
@@ -43,6 +66,14 @@ Rules that make this file worth keeping:
 ---
 
 ## [Unreleased]
+
+### 2026-12-11 — L25: wow pass (voice notes, receipt, group view, guided demo, deposit cash) and deck v32
+- **Reported:** user: "do all of it, including A" (the must-fixes, improvements and ideas A to E in `refdocs/research/2026-12-11-final-brief-analysis.md`).
+- **Changed (app):** A, WhatsApp voice notes on `/inbox/try`: five invented clips (`data/synthetic/voice-notes/`), transcribed by `gpt-4o-mini-transcribe`, read by the model reader capped at Inferred, closest-known-name match for misheard names, upload of 3 MB or less never stored (ADR D-43). B, decision receipt on `/ledger`: PNG at `/receipt/[id]` plus WhatsApp text (ADR D-45). C, read-only `/group` view with programme pipeline and sister-plant spare (ADR D-44). D, `/tour`: six stops, about 80 seconds, step bar on each page (ADR D-45). E, `/fill` shows the deposits in the bank if all offers are accepted. Rules finders gained "panel AAC", "milimeter" and "next week". `/fill` comparison no longer calls RM2.1m the "short-week" cost: it is the whole cost of today's arrangement.
+- **Changed (deck):** `~/Downloads/Plant_Load_Radar_Final_v32_ChinHin.pptx` (+ PDF) from v31: check counts 841 everywhere (slides 8, 9; A7 708 unit / 133 browser); slide 5 label "Today's arrangement, a year"; A1 gains the Kota Tinggi 25%/35% vs 75% row; slide 8 adds today's yearly cost (≈ RM1.0m stock + RM1.0m delay + RM34k margin ≈ RM2.1m, plus RM4.1m cash tied up, illustrative); slide 10 states what the access is worth; A11 adds the escalation answer; slides 6, 7, A7 mention voice notes, receipt, group view, guided demo; slide 9 limitation reworded; speaker notes re-timed in deck order (0:00 to 11:40, no gap), slides 3 and 4 cut to about 155 words, slide 6 notes walk `/tour`, a spoken WhatsApp cold open on slide 1.
+- **Docs:** ADRs D-43, D-44, D-45; plan and execution docs for L25; STATUS, CLAUDE.md, judge-qa (Q12 to Q16), demo-script (80-second head), `refdocs/evals/voice-reader.md` (25 of 25 fields, 0 Confirmed; runs differ, noted).
+- **Not done (user's job):** a backup screen recording of the tour.
+- **Verified:** `npm test` 708 passed (60 files); typecheck, lint, check:literals clean; `npm run build`; `npm run e2e:run` 133 passed, 1 skipped (fixed: `/group` scroll region now focusable for axe; money-path test made exact and checks the receipt PNG); `BASE_URL=http://localhost:3111 npm run smoke` all passed; browser: voice note vn-03 transcribed and read live, receipt PNG 1080 px, `/tour` bar steps 1 and 6, `/fill` deposit line. Deck: `validate.py --original v28` passed, PowerPoint PDF export, slides 6, 8, 9, 10, A1, A8, A11 rendered and viewed. Not committed, not deployed.
 
 ### 2026-12-11 — L23, L24 and D-41 pushed (`e34a486`)
 - **Verified:** Vercel status success; `BASE_URL=https://plant-load-radar.vercel.app npm run smoke` all passed; live `/decisions` shows Velquin Residences and Pelvoro Builders.

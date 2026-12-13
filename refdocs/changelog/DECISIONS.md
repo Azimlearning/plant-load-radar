@@ -565,6 +565,42 @@ copied from `.env.example` were read as values (`PLR_LLM_MAX_CALLS=` as a cap of
 
 ---
 
+## D-43 — WhatsApp voice notes are transcribed, then read like a photo (2026-12-11)
+
+**Decision:** a voice note is transcribed by OpenAI's `gpt-4o-mini-transcribe` (plain fetch, server only, same key and
+call cap as the reader), and the transcript is read by the same model reader. Every field is capped at Inferred: the
+transcript is the model's own words, not the sender's, so a person listens and checks. Five invented sample clips are
+made with the macOS Malay voice; a judge may upload their own clip (3 MB cap, never stored). No in-browser recording:
+the microphone stays blocked by our security headers.
+
+**Why:** site supervisors order by voice note; it is the clearest remaining case where AI genuinely helps (the brief's
+fourth ask). Reusing the reader and its guards keeps one honesty mechanism.
+
+**Rejected:** a local speech model (heavy, slow on a laptop); Confirmed fields from a transcript (the words are the
+model's); recording in the browser (needs the microphone permission we deny on every page).
+
+## D-44 — A read-only group view of both plants and the project pipeline (2026-12-11)
+
+**Decision:** one page shows, week by week, both plants' capacity, committed demand split into group projects and outside
+customers, and the programme pipeline still to be ordered. It decides nothing: the rule still runs on one plant, and the
+sister plant appears only as data (as in D-37). This is the ADR CLAUDE.md hard constraint 7 asks for multi-plant views.
+
+**Why:** the brief asks for "a single view of committed demand across the group"; slide 9 listed it as a limitation.
+
+**Rejected:** allocating across plants (a different rule, not tested, more than a demo needs).
+
+## D-45 — Decision receipt and a guided 80-second demo (2026-12-11)
+
+**Decision:** (1) every logged decision has a PNG receipt built from the ledger entry and the calculator (who is served,
+who waits until when, ringgit on each side, approver, time), for a person to paste into the site's WhatsApp group;
+nothing is sent. (2) `/tour` walks six stops with a step bar; the tour state is one localStorage key (`plr.tour`) in the browser, nothing on the server.
+
+**Why:** the output goes back where the plant already works; the demo fits the deck's 80-second slot.
+
+**Rejected:** sending the receipt (constraint 2: a person sends); a stored tour state (no reason to store anything).
+
+---
+
 ## Working assumptions (`ASSUMED:`)
 
 Not decisions — guesses made to keep moving. Each one must be confirmed or killed before anything load-bearing is built on it. When one is resolved, delete it here and write a real ADR above.

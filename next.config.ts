@@ -14,6 +14,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // A visitor's own voice note (ADR D-43) is posted to a server action: 3 MB of audio plus multipart overhead.
+  experimental: { serverActions: { bodySizeLimit: "3.1mb" } },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

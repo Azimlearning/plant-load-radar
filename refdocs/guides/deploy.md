@@ -1,5 +1,7 @@
 # Deploying the demo (Vercel) so judges can open it
 
+> Second copy 2026-12-11: <https://plant-load-radar-one.vercel.app>, Vercel project `plant-load-radar` on the user's own account (`dzfr2004-5727s-projects`, Hobby), deployed with `npx vercel deploy --prod --yes --scope dzfr2004-5727s-projects`. It is **not** connected to GitHub: a push to `main` redeploys only the `azimlearning` copy, so redeploy this one with the same command. Its environment variables (the model key) are set in that account's dashboard.
+>
 > Status 2026-10-09: **deployed.** Production URL: <https://plant-load-radar.vercel.app> (Vercel project `plant-load-radar`, account `azimlearning`, connected to the GitHub repo, so every push to `main` redeploys). It was deployed with the Vercel CLI after the user approved the browser login; the Vercel connector in Claude Code was still unauthorised. The options below remain for redeploying or moving it. ADR D-19.
 
 ## What is already set up for hosting

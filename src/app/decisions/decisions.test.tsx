@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildAsk } from "@/data/ask";
 import { buildDecisions, buildLedger, refusalText } from "@/data/decisions";
+import { buildReceipt, receiptText } from "@/data/receipt";
 import { loadJsonDataset } from "@/data/loaders";
 import { SyntheticScenarioSchema, type LedgerRow } from "@/data/schema";
 import { SCENARIO_FILE } from "@/data/synth";
@@ -114,6 +115,16 @@ describe("the ledger page", () => {
     expect(html).not.toMatch(/<form|<button|<input|<textarea/);
     const src = readFileSync(join(process.cwd(), "src/app/ledger/ledger.tsx"), "utf8");
     expect(src).not.toMatch(/use client|useState|onClick|fetch\(|writeFile|appendRow/);
+  });
+
+  it("offers a receipt for the WhatsApp group, built from the logged row, never sent", () => {
+    expect(text).toMatch(/Receipt for the site's WhatsApp group/);
+    expect(text).toMatch(/Nothing is sent from here/);
+    expect(html).toContain(`/receipt/${encodeURIComponent(model.rows[0]!.id)}`);
+    const t = receiptText(buildReceipt(model.rows[0]!, model.plant));
+    expect(t).toMatch(/^\*.+ decided\*/);
+    expect(t).toContain(model.rows[0]!.servedValue);
+    expect(t).toContain("Siti (scheduler)");
   });
 
   it("an empty ledger says so", () => {

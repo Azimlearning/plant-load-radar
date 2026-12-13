@@ -61,6 +61,12 @@ export interface PhotoOption {
   src: string;
 }
 
+export interface VoiceOption {
+  id: string;
+  label: string;
+  src: string;
+}
+
 export interface TryModel {
   title: string;
   banner: string;
@@ -77,6 +83,10 @@ export interface TryModel {
   photos: PhotoOption[];
   /** Why a photo was or was not read, in words. */
   photoNote: string | null;
+  /** Invented voice-note clips (ADR D-43), whether voice notes can be read here, and what happened to the last one. */
+  voices: VoiceOption[];
+  voiceReady: boolean;
+  voiceNote: string | null;
   error: string | null;
   /** Why the last add to the board was refused, in words. */
   addError: string | null;
@@ -96,6 +106,8 @@ export interface TryParams {
   chat?: string;
   reader?: string;
   photo?: string;
+  /** A sample clip id, or "upload" for the visitor's own clip (ADR D-43). */
+  voice?: string;
   /** Why the last "Add to the board" was refused (a refusal code from the server action). */
   addError?: string;
 }
@@ -107,6 +119,9 @@ export interface TryContext {
   modelNote?: string;
   photos?: PhotoOption[];
   photoNote?: string | null;
+  voices?: VoiceOption[];
+  voiceReady?: boolean;
+  voiceNote?: string | null;
   /** Messages made from a photo (the model's transcription), already read. */
   extraMessages?: InboxMessage[];
 }
@@ -203,23 +218,26 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
   const base = {
     title: "Try it: one message becomes a priced decision",
     banner: "Synthetic demo data. Every party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, or read a photo of a paper delivery order. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. A confirmed order (one with a PO or call-off reference) can then be added to the board by a named person; nothing is sent.",
+    intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, read a photo of a paper delivery order, or play a WhatsApp voice note. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. A confirmed order (one with a PO or call-off reference) can then be added to the board by a named person; nothing is sent.",
     samples: sampleOptions,
     readerName,
     readerChoice: (params.reader === "model" ? "model" : "rules") as "rules" | "model",
     modelNote: ctx.modelNote ?? "",
     photos: ctx.photos ?? [],
     photoNote: ctx.photoNote ?? null,
+    voices: ctx.voices ?? [],
+    voiceReady: ctx.voiceReady ?? false,
+    voiceNote: ctx.voiceNote ?? null,
     example: { text: fig.text(`Boss, Velquin site need 1,500 m3 AAC 100mm by ${exampleDay(s)}. Can confirm ya`), maxChars: TRY_MAX_CHARS },
     addError: params.addError === "full" ? "This browser's demo storage is full. Clear your demo decisions in Settings, then try again." : params.addError && params.addError in CAPTURE_REFUSAL_TEXT ? CAPTURE_REFUSAL_TEXT[params.addError as keyof typeof CAPTURE_REFUSAL_TEXT] : null,
-    note: "Whichever reader is used, a value is Confirmed only when its words are really in the message, the calculator does the maths, and a person decides everything that matters. A photo can never be better than Inferred.",
+    note: "Whichever reader is used, a value is Confirmed only when its words are really in the message, the calculator does the maths, and a person decides everything that matters. A photo or a voice note can never be better than Inferred.",
   };
   const resolved = resolveMessages(s, samples, params, csvText, chatText);
   const messages = [...resolved.messages, ...(ctx.extraMessages ?? [])];
   const notes = resolved.notes.map((n) => fig.text(n));
   const form = { text: resolved.text, channel: (params.channel === "excel" ? "excel" : "whatsapp") as "whatsapp" | "excel", sample: resolved.sampleId };
   if (messages.length === 0) {
-    const asked = params.text !== undefined || params.csv !== undefined || params.chat !== undefined || params.sample !== undefined || params.photo !== undefined;
+    const asked = params.text !== undefined || params.csv !== undefined || params.chat !== undefined || params.sample !== undefined || params.photo !== undefined || params.voice !== undefined;
     return { ...base, form, csvSample: params.csv === "sample", chatSample: params.chat === "sample", error: asked ? "Nothing to read. Type or paste a message or a chat export, choose a sample, read the sample export, or read a photo." : null, notes, results: [], allowedFigures: fig.all() };
   }
 
@@ -236,7 +254,7 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
     ] as TraceStep[]).map((t) => ({ ...t, agent: fig.text(t.agent) })); // the agents are numbered in the deck; the numbers are labels, not figures
     const m = pm.message;
     let add: TryResult["add"] = null;
-    if (m.channel !== "photo") {
+    if (m.channel !== "photo" && m.channel !== "voice") {
       const reread = readLines({ ...m, id: "captured", receivedAt: demoReceivedAt(s) }, known);
       add = {
         text: m.text,

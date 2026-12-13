@@ -210,6 +210,11 @@ export function Fill({ model, action, counts }: { model: FillModel; action?: (fo
             ))}
           </ol>
         )}
+        {offers.cash ? (
+          <p className="callout" data-testid="deposit-cash">
+            {offers.cash}
+          </p>
+        ) : null}
         <p className="muted">{offers.note}</p>
       </section>
     </Shell>

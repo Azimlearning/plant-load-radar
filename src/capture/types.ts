@@ -47,7 +47,7 @@ export interface ExtractedLine {
 /** The message an extractor reads. `receivedAt` is an ISO UTC instant; dates are resolved in Malaysia time (UTC+8). */
 export interface InboxMessage {
   id: string;
-  channel: "whatsapp" | "excel" | "photo";
+  channel: "whatsapp" | "excel" | "photo" | "voice";
   receivedAt: string;
   sender: string;
   text: string;

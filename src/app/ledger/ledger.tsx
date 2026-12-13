@@ -5,7 +5,11 @@ import { Intro } from "../intro";
 import { Icon } from "../icons";
 import type { Line } from "@/data/board";
 import type { LedgerModel } from "@/data/decisions";
+import { buildReceipt, receiptText } from "@/data/receipt";
 import { Shell, type NavCounts } from "../shell";
+
+/** The receipt preview's size on the page, in CSS pixels (the PNG itself is larger). */
+const RECEIPT_PREVIEW_PX = 360;
 
 function Row({ line }: { line: Line }) {
   return (
@@ -76,6 +80,21 @@ export function Ledger({ model, resetAction, counts }: { model: LedgerModel; res
           ) : null}
           {r.reason ? <p className="muted">Reason: {r.reason}</p> : null}
           {r.note ? <p className="muted">Note: {r.note}</p> : null}
+          <details className="receipt">
+            <summary>Receipt for the site&apos;s WhatsApp group</summary>
+            <p className="muted">Copy the text or save the picture and paste it into the group yourself. Nothing is sent from here.</p>
+            <div className="receipt-body">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a generated PNG from our own route */}
+              <img src={`/receipt/${encodeURIComponent(r.id)}`} alt={`Decision receipt for ${r.weekName}`} width={RECEIPT_PREVIEW_PX} height={RECEIPT_PREVIEW_PX} loading="lazy" />
+              <figure className="receipt-text">
+                <figcaption>WhatsApp text (select and copy)</figcaption>
+                <pre>{receiptText(buildReceipt(r, model.plant))}</pre>
+              </figure>
+            </div>
+            <a href={`/receipt/${encodeURIComponent(r.id)}`} download={`receipt-${r.id}.png`}>
+              Download the picture
+            </a>
+          </details>
         </section>
       ))}
       <section className="card" aria-labelledby="earlier-title">
