@@ -46,7 +46,7 @@ describe("the page is honest about what it is", () => {
     for (const l of model.lines) for (const s of l.steps) expect(s.source.length).toBeGreaterThan(0);
     expect(text).toContain("Assumed");
     expect(text).toContain("Public, low authority");
-    expect(text).toContain("Assumed placeholder (no public AAC price)");
+    expect(text).toContain("Assumed ex-factory price (below public retail; no ex-factory price is public)");
     expect(model.assumptions).toHaveLength(4);
     for (const a of model.assumptions) expect(a.replaceWith.length).toBeGreaterThan(20);
   });

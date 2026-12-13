@@ -47,7 +47,7 @@
     "notes": [
       "Synthetic. Not Chin Hin data. Every party name is invented.",
       "Order sizes, prices and project dates are assumptions (see provenance in params.json); only the items under calibration are anchored to public data.",
-      "There is no public AAC price per m3, so the price is a placeholder; test the demo at several prices.",
+      "No ex-factory AAC price is public (retail listings sit above it), so the price is a placeholder; test the demo at several prices.",
       "Demand tiers (firm / likely / possible) arrive with the intake agent in P2; this scenario holds firm orders and new requests only.",
       "Deck story (ADR D-20): derived from data/synthetic/scenario.json and deck-story-params.json so the board shows the revised deck's six-week story (moved 8 weeks later by shiftWeeks, ADR D-28; the calendar weeks 2026-W49 onward are labelled with the deck's numbers, week 41 onward, ADR D-36) and its headline figures. Illustrative, not Chin Hin data.",
       "Velquin is priced from RM530m, an upper bound (Avantro's GDV); every outside customer earns the public 10.8% AAC and precast PBT margin, as slide 15 states."

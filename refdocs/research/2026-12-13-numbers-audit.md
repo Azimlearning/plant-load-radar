@@ -23,7 +23,7 @@ the pilot's first month collects them.
 | Was | Problem | Now |
 |---|---|---|
 | Haul cost RM25/m³, "a short inter-plant haul" | With the real plant names (ADR D-46), Serendah to Kota Tinggi is about 390 km. RM25/m³ had no basis | **RM60/m³, derived** from the public diesel price and road distance (below). The card's answer flips: hauling 600 m³ costs RM36,000, double Pelvoro's RM18,073 wait, so the card says let it wait. Deck slide 5 now shows "RM36k > 18k" (v34) |
-| Buy-in premium RM45/m³, "above the haul cost" | No basis | **RM141/m³, derived** from public retail prices: RM347 retail low end minus the plant's own variable cost of about RM206 |
+| Buy-in premium RM45/m³, "above the haul cost" | No basis | **RM115/m³, derived** from public retail prices: RM347 retail low end minus the plant's own variable cost of about RM232 |
 | AAC price RM260/m³, "no public price exists" | Public retail prices do exist | Kept as an ex-factory assumption, now **checked against public retail** of RM347 to RM517/m³ delivered (RM260 is 75% of the retail low end). MANIFEST row updated |
 | Ayanna GDV "RM628m" in `pitch-references.json` | Stale; the deck's A1 says RM732.1m | **RM732.1m, 824 units, 95% sold** (EdgeProp, 1 Sep 2026) |
 | A1: Velquin "RM530m sold value" | RM530m is Avantro Residences' GDV, not a sold value | "Avantro's RM530m GDV, as if all sold" (an upper bound) |
@@ -65,7 +65,7 @@ the pilot's first month collects them.
 | ≈ 5× | RM11.3m ÷ RM2.1m |
 | RM3.9m–5.6m walls billing for 1,500 m³ | 1,500 m³ × RM260 = RM390k of blocks; ÷ 0.7–1% of a home's price = RM39m–56m of homes; × 10% walls stage |
 | Haul RM60/m³ | 390 km each way (346 km + about 45 km Serendah to KL), 780 km round trip × 0.4 L/km × RM4.37 = RM1,364 a trip; ÷ 40 m³ a load = RM34/m³ fuel alone; doubled for tolls, driver and lorry |
-| Buy-in premium RM141/m³ | RM347 retail low end − RM206 own variable cost (RM260 × (1 − 20.8% contribution margin)) |
+| Buy-in premium RM115/m³ | RM347 retail low end − RM232 own variable cost (RM260 × (1 − 10.8% public margin)) |
 | Approval limits RM50k and RM200k | RM50k ≈ the top of one order's margin range (RM58k); RM200k ≈ one day of the largest penalty exposure (RM190k) |
 
 ### Assumed, with a basis (no public figure exists)
@@ -75,7 +75,7 @@ the pilot's first month collects them.
 | Ex-factory AAC price RM260/m³ | Below public retail (no reseller margin, no delivery) | RM230–320 in the simulation |
 | Velquin slips 3 days for a week's wait | A project programme's schedule sensitivity; slide 13 shows it is the planner's input | Buffer 0–30 days, slip 1.4–7 days a week (A6); the call flips only with 3+ days of buffer |
 | Chance an outside order walks 5–50% | No public data; widened on purpose | Whole range in A2 and A6; doubled in A6 |
-| Fixed-cost share 10% of revenue | Contribution margin = public PBT margin + fixed share | Used only for variable cost and contribution |
+| Public PBT margin used as the contribution margin | The scenario the app shows prices every outside customer at the public 10.8% (variable cost = price × 89.2%). A contribution margin is higher than PBT, so the margin at risk is understated: conservative. (The generated base scenario adds a 10% fixed-cost share; the shown scenario does not use it.) | Margin range 15–35% in A2 and A6 |
 | Carrying cost 20–30% a year; capital 6–15% | Generic inventory benchmarks (low authority; `carrying-cost-range.json`) | Low, base, high on Cost of today's process |
 | Excess stock 0.5 / 1 / 2 weeks of output | The brief says plants hold excess stock but gives no figure | Low, base, high |
 | Short weeks 2 / 4 / 8 a year | One short week in twelve in the generated scenario | Low, base, high |

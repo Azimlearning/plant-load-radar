@@ -47,7 +47,7 @@
     "notes": [
       "Synthetic. Not Chin Hin data. Every party name is invented.",
       "Order sizes, prices and project dates are assumptions (see provenance in params.json); only the items under calibration are anchored to public data.",
-      "There is no public AAC price per m3, so the price is a placeholder; test the demo at several prices.",
+      "No ex-factory AAC price is public (retail listings sit above it), so the price is a placeholder; test the demo at several prices.",
       "Demand tiers (firm / likely / possible) arrive with the intake agent in P2; this scenario holds firm orders and new requests only."
     ]
   },

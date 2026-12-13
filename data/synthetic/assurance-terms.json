@@ -25,7 +25,7 @@
     "why": "ILLUSTRATIVE: share of a home's selling price that its AAC wall blocks cost. Worked from an assumed 15–22 m³ of blocks a unit at about RM278/m³ (RM4,200–6,100) against a RM629,000 unit (RM530m GDV over 842 units, property-portal figures, low authority). Sets how much walls-stage billing a cubic metre unlocks."
   },
   "buyInPremiumPerM3RM": {
-    "value": 141,
-    "why": "DERIVED from public figures: buying another maker's blocks costs the public retail price, about RM347 a m3 at the low end (RM4.16 per 600x200x100 mm block, lightweightblock.my 2026, delivered in the Klang Valley), instead of the plant's own variable cost, about RM206 a m3 (the RM260 ex-factory placeholder less the 20.8% contribution margin: 10.8% public PBT margin plus the 10% fixed-cost share). RM347 - RM206 = RM141 a m3. Low authority (retail web listings)."
+    "value": 115,
+    "why": "DERIVED from public figures: buying another maker's blocks costs the public retail price, about RM347 a m3 at the low end (RM4.16 per 600x200x100 mm block, lightweightblock.my 2026, delivered in the Klang Valley), instead of the plant's own variable cost, about RM232 a m3 (the RM260 ex-factory placeholder less the public 10.8% margin, as the scenario prices every outside customer). RM347 - RM232 = RM115 a m3. Low authority (retail web listings)."
   }
 }

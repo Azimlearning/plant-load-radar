@@ -67,10 +67,15 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-13 — Deck v35; app price wording matches the audit
+- **Deck v35** from v34: slide 2 panel "Serendah plant"; slide 6 data box "plant names real"; A1 adds the Kota Tinggi haul row (MOF diesel, road distance) and drops the unused "to verify" row; A7 footnote points to A12 and says "stock valued at RM216–248 per m³"; speaker notes on slides 1, 5 and 6 now match the presentation script, and every slide's timing matches it.
+- **App:** price notes on Cost of today's process, Fill the line, Early warning and the generator say an ex-factory price below public retail, not "no public AAC price". Buy-in premium corrected RM141 → RM115/m³ (own variable cost is RM232 at the public 10.8% margin, not RM206); audit, ADR D-47 and changelog updated.
+- **Verified:** `npm test` 708 passed; typecheck, lint (0 errors), check:literals clean; build OK; `npm run e2e:run` 133 passed, 1 skipped; smoke local passed; deck v35 validate.py passed, PDF exported and slides 2, 6, A1, A7 viewed.
+
 ### 2026-12-13 — Numbers audit (ADR D-47), haul and buy-in re-based, deck v34
 - **Reported:** user: "make sure no number is used just because" and "calculation / mathematical logic as well. backed by what".
 - **Added:** `refdocs/research/2026-12-13-numbers-audit.md`: every input classed Public / Derived / Assumed-with-a-basis / Story, and the basis of every formula with the test that guards it.
-- **Changed:** Kota Tinggi haul RM25 → RM60/m³ (derived: 390 km, MOF diesel RM4.37/L); buy-in premium RM45 → RM141/m³ (derived from public retail); the move check now says hauling Pelvoro costs RM36,000 against its RM18,073 wait, so it waits. AAC price note now cites public retail (RM347–517/m³); Ayanna RM628m → RM732.1m in `pitch-references.json`; credit-per-m³ and sister-plant notes rewritten. Tests and e2e updated to the new answer; judge-qa Q10 and the script updated.
+- **Changed:** Kota Tinggi haul RM25 → RM60/m³ (derived: 390 km, MOF diesel RM4.37/L); buy-in premium RM45 → RM115/m³ (derived from public retail less own variable cost RM232; first set to RM141 on a wrong variable cost, corrected the same day); the move check now says hauling Pelvoro costs RM36,000 against its RM18,073 wait, so it waits. AAC price note now cites public retail (RM347–517/m³); Ayanna RM628m → RM732.1m in `pitch-references.json`; credit-per-m³ and sister-plant notes rewritten. Tests and e2e updated to the new answer; judge-qa Q10 and the script updated.
 - **Deck v34** from v33: slide 5 "Move before refuse" now "RM36k > 18k", the 390 km haul costs double Pelvoro's wait; A1 Velquin row reads "Avantro's RM530m GDV, as if all sold".
 - **Verified:** `npm test` 708 passed; see the release entry above for the full run.
 

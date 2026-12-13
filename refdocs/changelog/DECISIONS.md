@@ -648,8 +648,8 @@ land); The Sun on the third plant at Serendah (2025).
 **Decision:** every input is Public, Derived, Assumed-with-a-basis or Story, recorded in
 `refdocs/research/2026-12-13-numbers-audit.md` with the basis of every formula. Two inputs had no basis and are
 re-derived: the Serendah to Kota Tinggi haul is **RM60/m³** (390 km, public diesel price RM4.37/L, fuel alone about
-RM34/m³, doubled for tolls, driver and lorry) and the buy-in premium is **RM141/m³** (public retail RM347/m³ less own
-variable cost RM206/m³). The decision card's move check now says hauling Pelvoro's 600 m³ costs RM36,000 against an
+RM34/m³, doubled for tolls, driver and lorry) and the buy-in premium is **RM115/m³** (public retail RM347/m³ less own
+variable cost RM232/m³). The decision card's move check now says hauling Pelvoro's 600 m³ costs RM36,000 against an
 RM18,073 wait: let it wait.
 
 **Why:** user, 2026-12-13: "make sure no number is used just because". The real plant names (D-46) made the old RM25/m³

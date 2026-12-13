@@ -149,7 +149,7 @@ export function buildFill(
     planPct: pct(plan),
     headline: `Each utilisation point on the new line is worth about ${fig.rm(k(valuePerPointRM(cap, margin)))} a year. Running it at ${pct(precedent)}, as the last new line did, instead of the ${pct(plan)} planned for that line, leaves about ${fig.rm(k(gap))} a year on the table.`,
     compare: `For scale: today's arrangement (cash tied up in excess stock, lost outside margin and project delay together) costs about ${fig.rm(k(inputs.todayCostRM))} a year in the worked example on "Cost of today's process". The idle line is the bigger number.`,
-    method: `Contribution = new-line capacity × utilisation × margin per m³ (about ${fig.rm(margin)}, the average of the demo's outside customers: illustrative, there is no public AAC price). Payback = investment ÷ contribution, before fixed costs and tax, so it flatters every case equally. Capacity, investment and the Kota Tinggi ramp-up are public and cited; the Kota Tinggi figures are a precedent, not a forecast.`,
+    method: `Contribution = new-line capacity × utilisation × margin per m³ (about ${fig.rm(margin)}, the average of the demo's outside customers: illustrative: below public retail prices, and no ex-factory price is public). Payback = investment ÷ contribution, before fixed costs and tax, so it flatters every case equally. Capacity, investment and the Kota Tinggi ramp-up are public and cited; the Kota Tinggi figures are a precedent, not a forecast.`,
   };
 
   // ---- 2. Supply Assurance contracts -------------------------------------------------------------------------

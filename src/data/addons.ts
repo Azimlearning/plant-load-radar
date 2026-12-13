@@ -227,7 +227,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
       chart: outlookChart,
       expected: expRows,
       noProgramme: missing.length ? `No programme on file for ${missing.join(", ")}: their demand is only what they have ordered.` : "",
-      method: `Block volume = wall area × block thickness, spread evenly over the stage's weeks. Expected = programme volume minus what the project has already ordered, requested or reserved for that week. Holding cost = volume × variable cost (${fig.rm(cost.low)}–${fig.n(cost.high)} per m³, a placeholder: no public AAC price) × carrying rate (${pct(fig, carrying.low)}–${pct(fig, carrying.high)} a year, ${carrying.source}, low authority) × weeks held ÷ ${fig.n(WEEKS_PER_YEAR)}. Arithmetic, not a forecasting model.`,
+      method: `Block volume = wall area × block thickness, spread evenly over the stage's weeks. Expected = programme volume minus what the project has already ordered, requested or reserved for that week. Holding cost = volume × variable cost (${fig.rm(cost.low)}–${fig.n(cost.high)} per m³, an assumed ex-factory figure below public retail prices) × carrying rate (${pct(fig, carrying.low)}–${pct(fig, carrying.high)} a year, ${carrying.source}, low authority) × weeks held ÷ ${fig.n(WEEKS_PER_YEAR)}. Arithmetic, not a forecasting model.`,
     },
     reliability: {
       summary: `${fig.n(withRecord)} of ${fig.n(relRows.length)} outside customers have a record, so their walk chance comes from what they did, not from the assumed ${pct(fig, assumed.low)}–${pct(fig, assumed.high)}.`,

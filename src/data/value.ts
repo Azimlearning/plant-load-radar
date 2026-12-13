@@ -15,7 +15,7 @@ export const CARRYING_FILE = "public/carrying-cost-range.json";
 const SOURCE_LABEL: Record<Source, string> = {
   public: "Public, low authority",
   scenario: "Synthetic scenario",
-  placeholder: "Assumed placeholder (no public AAC price)",
+  placeholder: "Assumed ex-factory price (below public retail; no ex-factory price is public)",
   assumed: "Assumed",
   derived: "Worked out",
 };

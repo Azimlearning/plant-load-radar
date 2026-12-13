@@ -1,10 +1,10 @@
-# Plant Load Radar: presentation script (deck v34)
+# Plant Load Radar: presentation script (deck v35)
 
 **Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers. Confirm the slot with the organisers; the cut list at
 the end brings it to 10 minutes.
 **The one sentence the panel must leave with:** in a short week, one rule prices both waits in ringgit, a named person
 decides, and the log shows why. One rule. One owner. One board.
-**The deck:** `~/Downloads/Plant_Load_Radar_Final_v34_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
+**The deck:** `~/Downloads/Plant_Load_Radar_Final_v35_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
 
 | # | Slide | Speaker | Time | Words |
 |---|---|---|---|---|
@@ -121,7 +121,7 @@ So we don't forecast that demand. We contract it. `[POINT: the middle panel]` Ou
 pay a deposit credited against deliveries, and get a guaranteed week. Cash comes in before production. And developers have a reason to pay: they bill ten percent of a home's
 price once the walls are up, and our blocks are the walls.
 
-`[POINT: the bottom row]` And before anyone waits, the decision card checks the Kota Tinggi plant and a buy-in.
+`[POINT: the bottom row]` And before anyone waits, the decision card checks the Kota Tinggi plant and a buy-in. Kota Tinggi is 390 kilometres away, so hauling Pelvoro's order costs double its wait, and the card says let it wait.
 
 All of this runs in the app today. Let me show you.
 
@@ -282,5 +282,5 @@ Cut 90 seconds, in this order: slide 3 to two sentences (−35 s); slide 7 to th
 1. Open https://plant-load-radar-one.vercel.app/tour in a fresh private window on the demo laptop (or Settings → "Clear my demo decisions").
 2. Play the first voice note once off-stage; it should read in about 4 seconds.
 3. Phone hotspot on; the backup recording on the desktop.
-4. Deck v34 in presenter view; check slide 5 says "RM36k > 18k".
+4. Deck v35 in presenter view; check slide 5 says "RM36k > 18k".
 5. One full run with a timer. Over 11:45? Use the cut list.
