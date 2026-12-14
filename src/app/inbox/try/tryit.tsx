@@ -102,7 +102,7 @@ export function TryIt({ model, counts, uploadAction, photoUploadAction }: { mode
           {model.voices.map((v) => (
             <li key={v.id} className="voice">
               <span className="voice-label">{v.label}</span>
-              <audio controls preload="none" src={v.src}>
+              <audio controls preload="metadata" src={v.src}>
                 <a href={v.src}>Download the clip</a>
               </audio>
               {model.voiceReady ? <Link href={`/inbox/try?reader=model&voice=${v.id}`}>Transcribe and read it</Link> : null}

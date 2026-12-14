@@ -19,6 +19,14 @@ export function Outbox({ model, counts }: { model: OutboxModel; counts?: NavCoun
               <span>· approved by {m.approvedBy}</span>
             </div>
             <pre className="draft">{m.text}</pre>
+            {m.whatsappUrl && (
+              <p>
+                <a className="button small" href={m.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`Send on WhatsApp to ${m.to} (opens WhatsApp in a new tab)`}>
+                  Send on WhatsApp
+                </a>{" "}
+                <span className="muted">Opens WhatsApp with this text. You pick the chat and press send.</span>
+              </p>
+            )}
           </section>
         ))
       )}

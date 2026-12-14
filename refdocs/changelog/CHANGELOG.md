@@ -67,6 +67,77 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-15 — L28: voice notes play in Safari; UI makeover proposal
+
+- **Reported:** user: "the voicenote crash 0:00".
+- **Cause:** `/voice-note/[id]` always answered `200` and ignored `Range`. Safari plays audio only from a server that answers byte ranges (`206`), so it stayed at 0:00. Chrome played it, so no test caught it. Also, `preload="none"` showed 0:00 in every browser until play.
+- **Fix:** the route answers `Range` with `206` and `Content-Range` (`a-b`, `a-` and suffix `-n` forms), sends `Accept-Ranges: bytes`, and answers `416` past the end. The players use `preload="metadata"`, so the real length shows at once.
+- **Tests:** a unit test for the route (200, 206, the open and suffix ranges, 416, 404); an e2e check that the first clip has a length before play and that a range request gets 206.
+- **Also:** `refdocs/plans/ui-makeover-proposal.md`, the proposal for five visual roles (info, control, action needed, draft to send, note) and page-by-page fixes. It is a proposal only, not built.
+- Deployed together with L27 (Send on WhatsApp).
+- Verified: `npm test` 746 passed (63 files); typecheck, lint and `check:literals` (96 files) clean; `npm run e2e` (build + Playwright) 134 passed, 1 skipped.
+
+### 2026-12-14 — Deck v45: slide 5 rebuilt as the value proposition (no code)
+
+- **Reported:** user: "beyond the brief make it more impactful cause thats our value proposition".
+- Title: "Beyond the brief: sell the empty weeks forward". A dark hero band contrasts the idle line (RM11.3m a year) with today's short weeks (RM2.1m) and shows a large orange 5×. The Kota Tinggi ramp (35% vs 75%) and RM283k a point sit beside it.
+- Below it, "Our answer": Commit → Deposit → Guarantee chevrons = Cash first + RM3.9m–5.6m developer billing. A strip then shows the short-week card: Move / Buy in / Offer later → a person decides. No new figures.
+- The slide 5 cues in the script were renamed, and the notes were synced.
+- Verified: `validate.py` passed; PDF exported by presentation name; slide 5 rendered with no overflow; the new title was found in the PDF text; the script PDF and DOCX were rebuilt.
+
+### 2026-12-14 — Deck v44: the case moves to the live demo; slide 5 redrawn as diagrams (no code)
+
+- **Reported:** user: "remove the running case from every slide and only introduce it in live demo" (main slides and appendix, figures too); then "beyond the brief slide feel flat, make it more diagram based and less wordy".
+- Slides 1–5 and 10 are now generic: no Velquin, Pelvoro or week-43 figures (slide 1 "One week runs short. Who gets the plant?", chart value labels off; slide 2 cards "Margin at risk" / "Late-handover penalty"; running-case tag removed). Appendix slides use "group project" / "outside contractor" but keep the model's numbers. Slide 6 (live demo) is unchanged.
+- Script and notes: the cold open no longer names anyone. Dzul introduces Velquin, Pelvoro and week 43 at the start of the demo. Slide 10 says "as you saw in the demo".
+- Slide 5 redrawn: bar comparison plus a 5× badge and utilisation gauges; a Commit → Deposit → Guaranteed week flow into the walls-stage box; and a short week → Move / Buy in / Offer later → A person decides flow.
+- Verified: `validate.py` passed; PDF exported by presentation name; slides 1, 2, 4, 5 and 10 rendered and checked; the PDF text has no Velquin or Pelvoro; the script PDF and DOCX were rebuilt.
+
+### 2026-12-14 — Deck v43: Week 43 marked as the running case (no code)
+
+- **Reported:** user: "must highlight that this scene will be a guiding story for the whole presentation".
+- Slide 2: an orange tag beside BACKGROUND, "OUR RUNNING CASE · Velquin vs Pelvoro in week 43, to the final call". Dzul's slide 2 notes and the script add: "This is our running case: we follow Velquin and Pelvoro through every slide, to the decision at the end." Script PDF/DOCX rebuilt.
+- Verified: `validate.py` passed; PDF exported by presentation name; slide 2 rendered (tag fits, clear of THE PROBLEM); tag and script line found in the PDF text.
+
+### 2026-12-14 — Deck v42: the Week 43 case is introduced on the problem slide (no code)
+
+- **Reported:** user: "we need to introduce the case at problem/intro".
+- Slide 2: the two customer cards now name the orders: "margin at risk if Pelvoro's 600 m³ waits a week" (was "on one RM167k order") and "penalty if Velquin's 1,500 m³ waits a week". The spoken line about Monday's two messages moved from Jie Hao's slide 3 notes to Dzul's slide 2 notes (said once); slide 3's on-slide case stays as the callback. Script PDF/DOCX rebuilt.
+- PowerPoint PDF export now targets the presentation by name: one export saved a different open presentation (caught by checking the PDF text).
+- Verified: `validate.py` passed; v42 PDF text shows the new slide 2 lines, slide 3 case and the team name; slide 2 rendered and checked.
+
+### 2026-12-14 — Deck v41: the Week 43 case on the key considerations slide (no code)
+
+- **Reported:** user: "need to include the scenario at hand in key consideration slides. the velquin and pelvero."
+- Slide 3: the dark bar now reads "Week 43: 2,000 m³ short · Velquin Residences (group project, 1,500 m³) or Pelvoro Builders (contractor, 600 m³)?"; Group projects wants "Velquin's blocks on time"; Sales wants "keep Pelvoro and its margin"; the Business bullet names both sides (RM435k vs RM18k, the app's single figures, as before). Jie Hao's notes and `refdocs/guides/presentation-script.md` gain one sentence on the two messages; script PDF/DOCX rebuilt.
+- Verified: `validate.py` passed; PDF exported through PowerPoint; slide 3 rendered, nothing overflows.
+
+### 2026-12-14 — Team name is "Need More Token"; deck v40; meeting backgrounds (no code)
+
+- **Reported:** organiser's notice lists "Team Need More Token"; user confirmed: "our team need more token".
+- Replaced "Need More Credit" in the deck (title slide and its notes; v40), `refdocs/guides/presentation-script.md`, `refdocs/pitch/final/Plant_Load_Radar_Script.md`, the one-pager, the tri-fold pamphlet and the script PDF/DOCX, all rebuilt in `~/Downloads`. Older versions (v15–v39, the package's v34) keep the old name.
+- Meeting backgrounds for the online speakers: `~/Downloads/Plant_Load_Radar_Meeting_Backgrounds/` (dark and light, 1920×1080, no names; the W41–46 chart is labelled illustrative).
+- Verified: deck `validate.py` passed; PDF text of the deck, one-pager, pamphlet and script shows the new name and no old one.
+
+### 2026-12-14 — Deck v39: appendix A14, team roles (no code)
+
+- **Reported:** user: "add appendix 5 people tu buat apa in the project", then "yes add it to the deck".
+- New last slide A14 "team: who did what" (Fakhrul, Dzul, Jie Hao, Ameer, Farah: role, what they did, what they present), copied from the A10 table layout; A14 added to the appendix contents slide. Built on the user's renamed v38 (`KABELMY_Plant Load Radar_ChinHin (Final).pptx`, left untouched; it was open in PowerPoint). Draft text in `refdocs/pitch/final/appendix-team-roles-DRAFT.md`. Rows inferred from speaking parts and docs; each person to confirm their row.
+- Verified: `validate.py` passed; PDF exported through PowerPoint (25 pages; slide 13 stays hidden); A14 and the contents slide rendered and checked. Files: `~/Downloads/Plant_Load_Radar_Final_v39_ChinHin.pptx` and `.pdf`.
+
+### 2026-12-14 — L27: Send on WhatsApp from the Outbox (ADR D-49)
+
+- Approved WhatsApp messages in the Outbox get a "Send on WhatsApp" link (`wa.me/?text=`): WhatsApp opens with the approved words; the person picks the chat and presses send. No number, no server send, no key. Teams rows get none. Intro text updated.
+- Files: `src/data/outbox-view.ts` (`whatsappLink`, `whatsappUrl`), `src/app/outbox/outbox.tsx`, `src/ledger/outbox.test.ts` (+1), `e2e/money-path.spec.ts` (link checked), ADR D-49. No plan doc: one link, one view field.
+- Draft footer (`NOT_SENT`) is stripped from the link text, so the customer never sees "Draft only" (+1 test).
+- Verified: `npm test` 743 passed; typecheck, lint, `check:literals`, build pass; `npm run e2e:run` 133 passed, 1 skipped (money path checks the link). Local browser: approved Week 43, Outbox showed Send on WhatsApp with clean text; local demo decisions cleared after. Not deployed, not committed.
+
+### 2026-12-14 — Chin Hin briefing before the final (no code)
+- **Reported:** user: "what do we need to know about chin hin before we present tomorrow".
+- **Changed:** `refdocs/research/2026-12-14-chin-hin-briefing.md` (news since the 8 Oct research).
+- **Diagnosed:** since our research, Q3 FY26 came in strong (PBT +28%, building materials PBT +69.7%); Chiau Haw Choon has been Executive Chairman since 1 Jul 2026 (he was group MD); the group sold 3.36% of its property arm, leaving 57.75%. Whether the third AAC line is running is still not public. The script's "57.8 percent owned" and "going from 1.2 to 2.2 million" are still correct.
+- **Verified:** web searches and two articles read (The Sun, DagangNews); the script and research docs checked for out-of-date claims.
+
 ### 2026-12-14 — L26: any judge input works (message kinds, new customers, own photos, empty board)
 - **Reported:** user: "judges may want to type in their own case"; make every AI input accurate and dynamic; a blank-canvas tour; sample texts, images and voice notes in a folder; no hard-coded rule.
 - **Changed:** message kinds (`src/capture/kind.ts`, `kind` in the model schema, Try page says what a non-order is); typed text defaults to the model reader and "Add to the board" re-reads with the same reader; reader fixes: "end of this week"/"minggu ni", "bata ringan", "100 mil", ordinal dates ("22nd December"), dd/mm dates ("23/12/2026"), a full date is Confirmed, a dropped thickness is taken from the text, a photo's customer is never the plant it is addressed to; new outside customers by name (`newCustomerFor`, `applyCaptured` adds the card at the dataset average); photo upload (`readPhotoUpload`, read once, dropped); empty board (`src/ledger/blank.ts`, Settings card, empty overview headline, empty inbox); count plurals on the overview. Plan/execution `2026-12-14-l26-judge-input.md`, ADR D-48, demo-script blank-canvas section, judge-qa Q17. Demo inputs in `~/Downloads/Plant_Load_Radar_Demo_Inputs` (25 texts, 5 images, 9 voice notes, README).

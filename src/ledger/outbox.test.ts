@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OutboxRowSchema } from "@/data/schema";
+import { buildOutbox, whatsappLink } from "@/data/outbox-view";
+import { NOT_SENT } from "@/writer/drafter";
 import { buildOutboxRows, cleanText, MAX_DRAFT_CHARS } from "./outbox";
 
 const drafts = { brief: "Brief text", replies: [{ to: "Pelvoro Builders", text: "Hi B, week 44?" }] };
@@ -28,5 +30,17 @@ describe("the simulated outbox", () => {
   it("carries who approved it and when", () => {
     const [row] = buildOutboxRows({ week: "2026-W43", approvedBy: "Siti", now, drafts, edited: {} });
     expect(row).toMatchObject({ approvedBy: "Siti", sentAt: "2026-10-12T02:00:00.000Z", id: "out-2026-W43-brief" });
+  });
+  it("a WhatsApp message gets a click-to-send link with the approved words; Teams does not (ADR D-49)", () => {
+    const rows = buildOutboxRows({ week: "2026-W43", approvedBy: "Siti", now, drafts, edited: { replies: ["Hi B, Mon 21 Dec & 300 m³?"] } as never });
+    const [teams, wa] = buildOutbox(rows).messages;
+    expect(teams!.whatsappUrl).toBeUndefined();
+    const url = new URL(wa!.whatsappUrl!);
+    expect(url.origin + url.pathname).toBe("https://wa.me/");
+    expect(url.searchParams.get("text")).toBe("Hi B, Mon 21 Dec & 300 m³?");
+  });
+  it("the draft's 'not sent' footer stays on screen but out of the WhatsApp text", () => {
+    const url = new URL(whatsappLink(`Hi B, Monday?\n\n${NOT_SENT}`));
+    expect(url.searchParams.get("text")).toBe("Hi B, Monday?");
   });
 });

@@ -78,3 +78,11 @@ test("a scheduler completes an inbox line that needs a person and adds it to the
   await expect(page).toHaveURL(/\/requests\?added=/);
   expect(await newRequests(page)).toBe(before + 1);
 });
+
+test("voice notes show their length before play and the server answers byte ranges", async ({ page, request }) => {
+  await page.goto("/inbox/try");
+  const audio = page.locator("audio").first();
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.duration)).toBeGreaterThan(0);
+  const r = await request.get("/voice-note/vn-01", { headers: { range: "bytes=0-1" } });
+  expect(r.status()).toBe(206);
+});

@@ -1,14 +1,14 @@
-# Plant Load Radar: presentation script (deck v38)
+# Plant Load Radar: presentation script (deck v45)
 
 **Length:** 11 minutes 30 seconds spoken, 10 slides, five speakers: Dzul opens, Jie Hao, Fakhrul, Dzul again for the demo, Ameer, Jie Hao again for the evaluation, and Farah closes. **Hybrid:** Dzul and Farah are in the room; Fakhrul, Jie Hao and Ameer join online. Confirm the slot with the organisers; the cut list at
 the end brings it to 10 minutes.
 **The one sentence the panel must leave with:** in a short week, one rule prices both waits in ringgit, a named person
 decides, and the log shows why. One rule. One owner. One board.
-**The deck:** `~/Downloads/Plant_Load_Radar_Final_v38_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
+**The deck:** `~/Downloads/Plant_Load_Radar_Final_v44_ChinHin.pptx`. **The app:** https://plant-load-radar-one.vercel.app
 
 | # | Slide | Speaker | Time | Words |
 |---|---|---|---|---|
-| 1 | Week 43 is 2,000 m³ short | Dzul (in room) | 0:00–0:45 | ~105 |
+| 1 | One week runs short | Dzul (in room) | 0:00–0:45 | ~105 |
 | 2 | Problem & objectives | Dzul (in room) | 0:45–2:00 | ~175 |
 | 3 | Key considerations | Jie Hao (online) | 2:00–2:55 | ~125 |
 | 4 | Recommendation | Fakhrul (online) | 2:55–3:55 | ~145 |
@@ -17,7 +17,7 @@ decides, and the log shows why. One rule. One owner. One board.
 | 7 | System architecture | Ameer (online) | 6:25–7:55 | ~210 |
 | 8 | Evaluation | Jie Hao (online) | 7:55–9:20 | ~200 |
 | 9 | Conclusion and pilot | Farah (in room) | 9:20–10:35 | ~170 |
-| 10 | Week 43 decided, the ask | Farah (in room) | 10:35–11:30 | ~130 |
+| 10 | The short week decided, the ask | Farah (in room) | 10:35–11:30 | ~130 |
 
 ## How to deliver it
 
@@ -26,7 +26,7 @@ decides, and the log shows why. One rule. One owner. One board.
 - **`[POINT]`** means point at that part of the slide with your hand, not the laser.
 - **Say numbers the same way every time:** "four hundred and thirty-five thousand ringgit", "eighteen thousand ringgit",
   "two thousand cubic metres". Never switch to "RM435k" out loud.
-- **Fiction is said once,** on slide 1. Don't add "fictional" after names later; the deck and app already label it.
+- **Fiction is said once,** on slide 1; the case (Velquin, Pelvoro, week 43) is introduced only in the demo, slide 6. Don't add "fictional" after names later; the deck and app already label it.
 - **Names:** Velquin (VEL-kwin), Pelvoro (pel-VOR-oh), Serendah (seh-REN-dah), Kota Tinggi (KOH-tah TING-gee).
 - **Hand-offs** are written in: the last words of each speaker name the next one. Don't add "thank you" chains.
 
@@ -53,16 +53,15 @@ decides, and the log shows why. One rule. One owner. One board.
 *Slide 1 is up before anyone speaks. Dzul stands centre and opens alone. Read each message in a slightly different voice, as
 if off a phone.*
 
-**Dzul:** Monday, eight a.m. Two WhatsApps reach the plant. The first: "Boss, Velquin site need fifteen hundred cubic
-metres, AAC one hundred mil, by Tuesday. Can confirm ya." `[PAUSE]` The second: "Pelvoro: please deliver six hundred
-cubic metres on Wednesday."
+**Dzul:** Monday, eight a.m. Two WhatsApps reach the plant. The first, from the group's own project: "Boss, need the
+blocks this week, or the handover slips." `[PAUSE]` The second, from an outside contractor: "Please deliver this week."
 
-Same week. Week 43. And the plant is two thousand cubic metres short. `[PAUSE]` Who gets the plant?
+Same week. And the plant cannot make both. `[PAUSE]` Who gets the plant?
 
 Today that call is made deal by deal, and nobody writes down why.
 
-Good morning. We are Team Need More Credit from Universiti Teknologi PETRONAS. I'm Dzul. With me here is Farah, and joining
-online are Fakhrul, Jie Hao and Ameer. Every customer in our story is invented, and every figure is labelled. Our answer is Plant Load Radar: one rule
+Good morning. We are Team Need More Token from Universiti Teknologi PETRONAS. I'm Dzul. With me here is Farah, and joining
+online are Fakhrul, Jie Hao and Ameer. Every customer you will meet in the demo is invented, and every figure is labelled. Our answer is Plant Load Radar: one rule
 that decides who waits, without replacing the systems that run the plant.
 
 ---
@@ -73,10 +72,9 @@ that decides who waits, without replacing the systems that run the plant.
 1.2 to 2.2 million cubic metres a year. The plant sells two ways: to outside contractors, who can walk if they are made
 to wait; and to the group's own builder, which builds for the group's listed developer, 57.8 percent owned.
 
-Now price the two waits in week 43, in our base case. If Pelvoro waits, eighteen thousand ringgit of margin is at risk.
-If Velquin Residences waits a week, it hands over three days late, and the developer owes its home buyers about four
-hundred and thirty-five thousand ringgit in late penalties. `[PAUSE]` Eighteen thousand against four hundred and
-thirty-five thousand. Today, nobody puts those two numbers side by side.
+`[POINT: the two cards]` When a week runs short, someone waits, and both waits cost money. If the contractor waits,
+its margin is at risk: it can walk. If the group project waits, its handover slips, and the developer owes its home buyers
+a late penalty, counted every day. `[PAUSE]` Today, nobody puts those two costs side by side.
 
 `[POINT: the right panel]` That is the problem: in a short week, nothing decides who waits. Four causes: allocation deal
 by deal, with no owner; neither wait priced; each plant forecasting alone; and orders in WhatsApp and paper.
@@ -112,8 +110,8 @@ four steps. Check: all demand on one board, and confirmed orders never move. Pri
 wait, in ringgit. Rank: that cost divided by the cubic metres it needs, highest first. Decide: a named person approves,
 and the reason is logged.
 
-`[POINT: the week 43 box]` In week 43: serve Velquin, four hundred and thirty-five thousand ringgit at stake. Offer
-Pelvoro week 44, eighteen thousand at stake.
+`[POINT: the last box]` Every short week ends the same way: the costlier wait is served, and the other order is offered
+the next week with room. You will see one decided live in a minute.
 
 `[POINT: governance]` Who decides? Our draft limits: under fifty thousand ringgit, the scheduler. Up to two hundred
 thousand, with the plant manager. Above that, the plant's own committee. A project director never votes on their own
@@ -125,16 +123,16 @@ project. Every level sits at the plant: no consultant, no transfer price, no esc
 
 The brief asks about the short week. We found a bigger number: the empty one.
 
-`[POINT: the left panel]` Chin Hin's new Serendah line adds over a million cubic metres a year. The last new line, at Kota
+`[POINT: the dark band]` Chin Hin's new Serendah line adds over a million cubic metres a year. The last new line, at Kota
 Tinggi, ran at 25, then 35 percent, against a 75 percent plan. If Serendah repeats that, on our illustrative margin, the
-idle capacity costs about eleven point three million ringgit a year. `[PAUSE]` `[POINT: RM2.1m]` That is about five
+idle capacity costs about eleven point three million ringgit a year. `[PAUSE]` `[POINT: 5×]` That is about five
 times what today's whole arrangement costs.
 
-So we don't forecast that demand. We contract it. `[POINT: the middle panel]` Outside customers commit a weekly volume,
+So we don't forecast that demand. We contract it. `[POINT: the three arrows]` Outside customers commit a weekly volume,
 pay a deposit credited against deliveries, and get a guaranteed week. Cash comes in before production. And developers have a reason to pay: they bill ten percent of a home's
 price once the walls are up, and our blocks are the walls.
 
-`[POINT: the bottom row]` And before anyone waits, the decision card checks the Kota Tinggi plant and a buy-in. Kota Tinggi is 390 kilometres away, so hauling Pelvoro's order costs double its wait, and the card says let it wait.
+`[POINT: the bottom row]` And before anyone waits, the decision card checks another plant and a buy-in. If the haul costs more than the wait, the card says let it wait.
 
 All of this runs in the app today. Dzul will show you.
 
@@ -146,7 +144,11 @@ All of this runs in the app today. Dzul will show you.
 back row can read. Dzul clicks and talks, half-turned to the panel. If the call is screen-sharing, share the browser
 window, not the whole screen.*
 
-**Dzul:** This is the live app, on synthetic data. Scan the code and follow along: there is no login. Six stops.
+**Dzul:** This is the live app, on synthetic data. Scan the code and follow along: there is no login.
+
+Here is our case. `[PAUSE]` Velquin Residences, a group project, needs fifteen hundred cubic metres in week 43.
+Pelvoro Builders, an outside contractor, needs six hundred. Week 43 is two thousand cubic metres short. `[PAUSE]` Let's
+watch the rule decide it. Six stops.
 
 | Stop | Dzul clicks | Dzul says |
 |---|---|---|
@@ -235,8 +237,8 @@ schedule buffer, and legal review before go-live.
 
 So: Monday, eight a.m., two WhatsApps, one short week.
 
-`[POINT: the chart]` With Plant Load Radar, Velquin Residences is served. Pelvoro Builders is offered week 44, which has
-four thousand one hundred cubic metres spare. And the log records who decided, and why.
+`[POINT: the chart]` As you saw in the demo, Velquin Residences is served. Pelvoro Builders is offered week 44, which
+has room to spare. And the log records who decided, and why.
 
 One rule. One owner. One board. `[PAUSE]`
 

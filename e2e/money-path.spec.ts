@@ -20,6 +20,8 @@ test("approve and send: ledger, outbox, finance and the board agree", async ({ p
   await expect(page).toHaveURL(/\/outbox$/);
   await expect(page.getByText(EDITED_REPLY)).toBeVisible();
   await expect(page.getByText("Siti (e2e)").first()).toBeVisible();
+  const send = page.getByRole("link", { name: /^Send on WhatsApp to Pelvoro/ });
+  await expect(send).toHaveAttribute("href", "https://wa.me/?text=" + encodeURIComponent(EDITED_REPLY));
 
   await page.goto("/finance");
   await expect(page.getByText("Week 43").first()).toBeVisible();

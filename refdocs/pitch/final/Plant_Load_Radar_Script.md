@@ -1,6 +1,6 @@
 # Plant Load Radar: pitch script
 
-Kabel YEI 3.0 · Team Need More Credit · about 11 minutes 15 seconds, then questions.
+Kabel YEI 3.0 · Team Need More Token · about 11 minutes 15 seconds, then questions.
 
 | Presenter | Slides | Time |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Tips: hand over by name at the end of each part. Say ringgit figures in full wor
 
 ### Slide 1. Title: Week 43 is 2,000 m³ short. Who gets the plant?  (0:00 to 0:40)
 
-Good morning. Picture week 43 at a Starken AAC plant. Demand is 2,000 cubic metres more than the plant can make. A Chin Hin project wants its blocks, and so does an outside contractor. Who gets the plant? Today that call is made deal by deal. We are Team Need More Credit from Universiti Teknologi PETRONAS: I'm Farah, with Dzul, Fakhrul, Jie Hao and Ameer. Our answer is Plant Load Radar: a better allocation decision, without replacing the systems that run the plant.
+Good morning. Picture week 43 at a Starken AAC plant. Demand is 2,000 cubic metres more than the plant can make. A Chin Hin project wants its blocks, and so does an outside contractor. Who gets the plant? Today that call is made deal by deal. We are Team Need More Token from Universiti Teknologi PETRONAS: I'm Farah, with Dzul, Fakhrul, Jie Hao and Ameer. Our answer is Plant Load Radar: a better allocation decision, without replacing the systems that run the plant.
 
 ### Slide 2. Background: one plant serves two customers  (0:40 to 2:10)
 

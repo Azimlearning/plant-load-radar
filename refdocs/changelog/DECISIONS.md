@@ -678,3 +678,18 @@ limited to two samples.
 not supported (its late-handover penalty and float cannot come from a message). The empty board works in cookie mode only
 (the hosted site); in file mode the button is explained, not hidden. **Rejected:** letting the model set a new customer's
 price (numbers come from the calculator); auto-adding unknown names without a person (hard constraint 2).
+
+## D-49 — Send on WhatsApp: a click-to-chat link, sent by a person (2026-12-14)
+
+**Decision:** each approved WhatsApp message in the Outbox gets a "Send on WhatsApp" link,
+`https://wa.me/?text=<the approved words>`. It opens WhatsApp with the text typed in; the person picks the chat and presses
+send. No phone number is in the link (the demo's parties are fictional), nothing is sent by the server, and Teams messages
+get no link.
+
+**Why:** user, 2026-12-14: "add the whatsapp send button", so the demo can show a real send without a Meta account. It
+keeps hard constraint 2 (a person sends everything) and needs no key, no cost and no webhook.
+
+**Trade-off:** delivery is not recorded; the Outbox row means "approved", not "delivered". **Rejected for the demo:** the
+WhatsApp Business Platform (Cloud API) or a partner such as Twilio or Azure Communication Services. That is the pilot path:
+it needs Chin Hin's verified business number and approved templates, and it would add incoming messages by webhook.
+Hard constraint 7 is relaxed only this far: a link, not a connection.
