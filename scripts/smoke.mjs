@@ -19,7 +19,7 @@ const pages = [
   ["/inbox/try?sample=msg-01", ["What each step did", "1,800 m³ free after confirmed orders, 3,800 m³ already requested", "Hi project planner"]],
   ["/inbox/try?chat=sample", ["Read 4 messages from a WhatsApp chat export", "Hakim (Zelvina)", "quantity written in words"]],
   ["/inbox/try?csv=sample", ["Bravento", "What each step did"]],
-  ["/decisions", ["Approve and send", "Send to the huddle", "21 Dec", "make, move or buy", "walls-stage billing", "Offer the later week"]],
+  ["/decisions", ["Approve and send", "Send to the huddle", /21 Dec|Dec(?:ember)? 21/, "make, move or buy", "walls-stage billing", "Offer the later week"]],
   ["/huddle", ["Weekly huddle", "Start the huddle", "Build-ahead plan to confirm", "Reserved slots"]],
   ["/ask?q=Can+we+take+800+m3+for+Johor+next+week%3F", ["Yes in Week 44 (4,100 m³ free). Week 43 would go 2,800 m³ short.", "Draft reply for the customer"]],
   ["/calloffs", ["Confirm a call-off", "Reserved slots", "Seeded for the demo"]],
@@ -50,7 +50,8 @@ for (const [path, needles] of pages) {
     continue;
   }
   const html = (await res.text()).replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
-  const missing = needles.filter((n) => !html.includes(n));
+  // A needle is text or a pattern: the model may write one date as "21 Dec" or "December 21".
+  const missing = needles.filter((n) => (n instanceof RegExp ? !n.test(html) : !html.includes(n))).map(String);
   if (!html.includes("Synthetic demo data")) missing.push("the synthetic-data notice");
   if (missing.length) fail(`${path} is missing: ${missing.join(" | ")}`);
   else console.log(`ok   ${path}`);

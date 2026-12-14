@@ -50,6 +50,6 @@ Inputs are in `~/Downloads/Plant_Load_Radar_Demo_Inputs` (texts, photos, voice n
 2. Read a new message: Velquin 1,500 m³ by Fri 18 Dec, PO 4417 → **Add to the board**.
 3. Pelvoro 600 m³ Wed 16 Dec, PO B-2231 → add. Week 43 is 300 m³ over, but stock built ahead covers it.
 4. Torvelle 2,400 m³ Thu 17 Dec, PO T-900 → add. Week 43 is 2,700 m³ short: a decision appears.
-5. A customer not on the list (Quorvane, PO QV-221) → **Add as a new customer** (priced at the dataset average, said on screen).
+5. A customer not on the list (Tavrenne, PO TV-221) → **Add as a new customer** (priced at the dataset average, said on screen).
 6. Review & decide → approve → decision log → receipt. Then let the judge type, upload a photo or a voice note.
 7. Settings → **Back to the full story**.
