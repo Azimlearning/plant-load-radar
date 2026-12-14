@@ -13,7 +13,7 @@ function Row({ l }: { l: StoryLine }) {
     <li className="line-item">
       <div className="line-main">
         <span className="line-who">{l.who}</span>
-        <span className="tag">{l.side === "internal" ? "Internal" : "Outside"}</span>
+        <span className="tag">{l.side === "internal" ? "Internal" : "External"}</span>
       </div>
       <div className="line-value">
         <span className="rm">{l.value}</span> <span className="meaning">{l.valueMeaning}</span>
@@ -48,7 +48,7 @@ export function Landing({ model, counts }: { model: LandingModel; counts?: NavCo
               {model.story.headline}
             </h2>
             <div>
-              <h3 className="col-title">Served first</h3>
+              <h3 className="col-title">Allocated first</h3>
               <ul className="lines">{model.story.served.map((l) => <Row key={l.who + l.volume} l={l} />)}</ul>
             </div>
             <div>

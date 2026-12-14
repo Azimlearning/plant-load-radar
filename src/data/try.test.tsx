@@ -33,7 +33,7 @@ describe("slide 10's message, traced", () => {
   it("the planner step is the calculator: 1,800 m3 free, 3,800 already requested, next room in week 44", () => {
     const planner = r!.trace.find((t) => t.id === "planner")!.lines[0]!;
     expect(planner).toContain("1,500 m³ for Week 43 (from Mon 14 Dec)");
-    expect(planner).toContain("1,800 m³ free after confirmed orders, 3,800 m³ already requested");
+    expect(planner).toContain("1,800 m³ available after confirmed orders, 3,800 m³ already requested");
     expect(planner).toContain("The next week with room is Week 44");
   });
 

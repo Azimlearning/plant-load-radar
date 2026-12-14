@@ -33,8 +33,8 @@ const SECTIONS = [
     hint: "Every request for plant capacity",
     pages: [
       { href: "/requests", label: "All requests" },
-      { href: "/inbox", label: "Orders inbox" },
-      { href: "/inbox/try", label: "Read a new message" },
+      { href: "/inbox", label: "Order inbox" },
+      { href: "/inbox/try", label: "Order capture" },
       { href: "/calloffs", label: "Call-offs & reserved slots" },
     ],
   },
@@ -44,14 +44,14 @@ const SECTIONS = [
     icon: "scale",
     hint: "Capacity against demand, ranking and the decision",
     pages: [
-      { href: "/board", label: "Capacity & ranking" },
-      { href: "/decisions", label: "Review & decide" },
-      { href: "/addons", label: "Early warning & reliability" },
+      { href: "/board", label: "Capacity & prioritisation" },
+      { href: "/decisions", label: "Allocation approval" },
+      { href: "/addons", label: "Demand risk & customer reliability" },
       { href: "/levers", label: "Commercial levers" },
-      { href: "/fill", label: "Fill the line" },
-      { href: "/group", label: "Group view" },
-      { href: "/huddle", label: "Weekly huddle" },
-      { href: "/ask", label: "Ask the board" },
+      { href: "/fill", label: "Line utilisation" },
+      { href: "/group", label: "Group capacity view" },
+      { href: "/huddle", label: "Weekly planning review" },
+      { href: "/ask", label: "Capacity enquiry" },
     ],
   },
   {
@@ -62,7 +62,7 @@ const SECTIONS = [
     pages: [
       { href: "/ledger", label: "Decision log" },
       { href: "/finance", label: "Finance view" },
-      { href: "/outbox", label: "Outbox (simulated)" },
+      { href: "/outbox", label: "Outbound messages (simulated)" },
     ],
   },
   {
@@ -73,7 +73,7 @@ const SECTIONS = [
     pages: [
       { href: "/scenarios", label: "Dataset & what-if" },
       { href: "/sources", label: "Sources & assumptions" },
-      { href: "/value", label: "Cost of today's process" },
+      { href: "/value", label: "Cost of current process" },
       { href: "/pilot", label: "Pilot scorecard" },
     ],
   },
@@ -89,10 +89,10 @@ const SECONDARY = [
 const CORE = new Set<PageHref>(["/", "/requests", "/board", "/decisions", "/ledger", "/fill"]);
 const STORY: readonly { href: PageHref; label: string }[] = [
   { href: "/", label: "Plant overview" },
-  { href: "/board", label: "Capacity & ranking" },
-  { href: "/decisions", label: "Review & decide" },
+  { href: "/board", label: "Capacity & prioritisation" },
+  { href: "/decisions", label: "Allocation approval" },
   { href: "/ledger", label: "Decision log" },
-  { href: "/fill", label: "Fill the line" },
+  { href: "/fill", label: "Line utilisation" },
 ];
 const extra = (core: boolean) => (core ? undefined : "");
 

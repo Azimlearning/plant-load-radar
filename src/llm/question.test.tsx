@@ -33,7 +33,7 @@ const scripted = (answer: unknown, calls: StructuredRequest<unknown>[] = []): Ll
 const Q3 = "Can I get 800 cubes for the Johor job the week after next?";
 const honestQ3 = out({ volume: [800, "800 cubes"], week: { kind: "weeks-from-now", weeksFromNow: 2, evidence: "the week after next" }, place: "Johor" });
 
-describe("the model reader for Ask the board: it reads, the calculator answers", () => {
+describe("the model reader for Capacity enquiry: it reads, the calculator answers", () => {
   it("an honest reading: the asker's digits, a week worked out here from the as-of date, a place from the words", () => {
     expect(questionFromModel(honestQ3, Q3, AS_OF)).toEqual({ volumeM3: 800, week: "2026-W44", weekHow: "\"the week after next\", counted from the as-of date", place: "Johor", problems: [] });
   });
@@ -107,7 +107,7 @@ describe("the model reader for Ask the board: it reads, the calculator answers",
   });
 });
 
-describe("Ask the board with a model reading", () => {
+describe("Capacity enquiry with a model reading", () => {
   const figures = (html: string, allowed: readonly string[]) => {
     const text = html.replace(/<[^>]+>/g, " ").replace(/&(?:amp|lt|gt|quot|#x27|#39);/g, " ").replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ").replace(/\b\d{4}-W\d{2}\b/g, " ");
     return [...new Set((text.match(/\d{1,3}(?:,\d{3})+|\d+/g) ?? []).filter((f) => !allowed.includes(f)))];

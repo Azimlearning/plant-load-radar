@@ -453,7 +453,7 @@ export const AssuranceContractSchema = z.object({
 export type AssuranceContract = z.output<typeof AssuranceContractSchema>;
 
 const Note = z.string().min(1);
-/** Terms and the new-line facts the Fill the line page uses (ADR D-38). Every value carries why. */
+/** Terms and the new-line facts the Line utilisation page uses (ADR D-38). Every value carries why. */
 export const AssuranceTermsFileSchema = z.object({
   meta: z.object({ kind: z.literal("synthetic"), note: Note }),
   depositShare: z.object({ value: z.number().min(0).max(1), why: Note }),
@@ -512,13 +512,13 @@ export const DemoHistorySchema = z.object({
       week: WeekSchema,
       decidedOn: IsoDateSchema,
       approvedBy: z.string().trim().min(1).max(80),
-      /** Which side the rule served first. */
+      /** Which side the rule allocated first. */
       servedSide: z.enum(["internal", "external"]),
       projectId: z.string().min(1),
       /** Internal first: days of handover slip avoided for the project. External first: 0, because the project had float. */
       daysAvoided: z.number().int().nonnegative(),
       customerId: z.string().min(1),
-      /** The outside order: pushed back a week when the project went first, served first when the project had float. */
+      /** The outside order: pushed back a week when the project went first, allocated first when the project had float. */
       volumeM3: z.number().positive(),
       note: z.string().min(1),
     }),

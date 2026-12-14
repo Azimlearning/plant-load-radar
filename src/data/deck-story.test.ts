@@ -49,7 +49,7 @@ describe("the deck story is what the revised deck shows (slides 3, 7, 9, 10; ADR
     }
   });
 
-  it("slide 9: two short weeks; week 50 is covered by building ahead, week 43 needs a call", () => {
+  it("slide 9: two short weeks; week 50 is covered by build-ahead, week 43 needs a call", () => {
     expect(weekBalances(weeks, reqs).filter((b) => b.spareM3 < 0).map((b) => b.week)).toEqual(["2026-W50", "2026-W51"]);
     const covered = coveredByPrebuild(weeks, reqs, deck.plannerSettings.stockCapM3);
     expect(covered).toEqual([{ week: "2026-W50", shortM3: 700, moves: [{ fromWeek: "2026-W49", toWeek: "2026-W50", m3: 700 }] }]);
@@ -191,7 +191,7 @@ describe("decisions on the deck story", () => {
     return { rows, read: () => [...rows], append: (r: (typeof rows)[number]) => void rows.push(r) };
   };
 
-  it("week 43 can be approved; week 50 (covered by building ahead) has no decision to record", () => {
+  it("week 43 can be approved; week 50 (covered by build-ahead) has no decision to record", () => {
     const s = store();
     const bad = recordDecision(deck, { week: "2026-W50", mode: "approve", approvedBy: "Siti" }, s);
     expect(bad).toMatchObject({ ok: false, error: "unknown-week" });
@@ -203,7 +203,7 @@ describe("decisions on the deck story", () => {
 });
 
 describe("the stress scenario is unchanged by the planner change", () => {
-  it("no week of the generated scenario is covered by building ahead, so its decision is the same as before", () => {
+  it("no week of the generated scenario is covered by build-ahead, so its decision is the same as before", () => {
     const w = toWeekCapacities(stress);
     const r = toPricedRequests(stress);
     expect(coveredByPrebuild(w, r, stress.plannerSettings.stockCapM3)).toEqual([]);

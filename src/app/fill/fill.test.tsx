@@ -21,7 +21,7 @@ const signed = checkAssurance(s, input, 12, [], NOW);
 if (!signed.ok) throw new Error(signed.error);
 const withContract = applyAssurance(s, [signed.contract]);
 
-describe("every figure on Fill the line comes from the model", () => {
+describe("every figure on Line utilisation comes from the model", () => {
   for (const [name, model] of [
     ["no contracts", loadFill(s, [], {})],
     ["one contract", loadFill(withContract, [signed.contract], { ok: true })],
@@ -33,7 +33,7 @@ describe("every figure on Fill the line comes from the model", () => {
   }
   it("the check can fail", () => {
     const model = loadFill(s, [], {});
-    expect(unexplained(renderToStaticMarkup(<Fill model={model} />).replace("Fill the line", "Fill the line 98,765"), model.allowedFigures)).toEqual(["98,765"]);
+    expect(unexplained(renderToStaticMarkup(<Fill model={model} />).replace("Line utilisation", "Line utilisation 98,765"), model.allowedFigures)).toEqual(["98,765"]);
   });
 });
 

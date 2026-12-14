@@ -11,8 +11,9 @@ test("approve and send: ledger, outbox, finance and the board agree", async ({ p
   await expect(waiting.locator(".kpi-value")).toHaveText("1");
 
   await page.goto("/decisions");
-  await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ })).toBeVisible();
+  await expect(page.getByText(/Week 43: 2,000 m³ capacity shortfall/).first()).toBeVisible();
   await page.getByLabel("Your name (required)").fill("Siti (e2e)");
+  await page.getByText("Outgoing communications").click();
   const reply = page.getByLabel(/^Reply to Pelvoro/);
   await reply.fill(EDITED_REPLY);
   await page.getByRole("button", { name: "Approve and send" }).click();
@@ -52,13 +53,13 @@ test("a decision needs a named person: the form will not submit without one", as
 test("send to the huddle: a marker on the open decision, nothing decided", async ({ page }) => {
   await page.goto("/decisions");
   await page.getByLabel("Your name (required)").fill("Hakim (e2e)");
-  await page.getByRole("button", { name: "Send to the huddle" }).click();
+  await page.getByRole("button", { name: "Refer to planning review" }).click();
 
   await expect(page).toHaveURL(/\/huddle#week-2026-W51$/);
   await expect(page.getByText(/Sent here by Hakim \(e2e\)/)).toBeVisible();
 
   await page.goto("/decisions");
-  await expect(page.getByText(/Sent to the huddle by Hakim \(e2e\)/)).toBeVisible();
+  await expect(page.getByText(/Referred to planning review by Hakim \(e2e\)/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve and send" })).toBeVisible(); // still open
   await page.goto("/board");
   await expect(page.locator(".kpi", { hasText: "Decisions waiting" }).locator(".kpi-value")).toHaveText("1");
@@ -88,10 +89,10 @@ test("a call-off reaches into 2027, shows on the board, and leaves the week-43 d
   await expect(slots.getByText("Your call-off")).toBeVisible();
   await expect(slots.getByText("Week 50", { exact: true })).toBeVisible(); // 2027-W05 in the deck's numbering (D-36)
   await expect(page.locator(".kpi", { hasText: "Decisions waiting" }).locator(".kpi-value")).toHaveText("1");
-  await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ }).first()).toBeVisible();
+  await expect(page.getByText(/Week 43: 2,000 m³ capacity shortfall/).first()).toBeVisible();
 });
 
-test("Fill the line: the slider prices the idle line, and a signed contract holds its weeks without touching week 43 (D-38)", async ({ page }) => {
+test("Line utilisation: the slider prices the idle line, and a signed contract holds its weeks without touching week 43 (D-38)", async ({ page }) => {
   await page.goto("/fill");
   await expect(page.getByText(/Utilisation of the new line: 35%/)).toBeVisible();
   await page.getByRole("slider").fill("15"); // index 15 = 75%
@@ -108,12 +109,12 @@ test("Fill the line: the slider prices the idle line, and a signed contract hold
   await expect(signed.getByText("Week 48 to Week 51")).toBeVisible();
 
   await page.goto("/decisions");
-  await expect(page.getByRole("heading", { name: /Week 43 is 2,000 m³ short/ }).first()).toBeVisible();
+  await expect(page.getByText(/Week 43: 2,000 m³ capacity shortfall/).first()).toBeVisible();
 });
 
 test("the board shows slide 9's six weeks, and twelve on request", async ({ page }) => {
   await page.goto("/board");
-  const bars = page.locator("svg.chart-svg path.bar-short, svg.chart-svg path.bar-spare");
+  const bars = page.locator(".bullet-row");
   await expect(bars).toHaveCount(6);
   await page.getByRole("link", { name: "Show 6 more weeks" }).click();
   await expect(page).toHaveURL(/weeks=all/);
@@ -136,13 +137,13 @@ test("a change needs a reason: the Change fields appear on demand, and the serve
   await expect(reason).toBeHidden();
   await page.getByRole("radio", { name: /Change/ }).check();
   await expect(reason).toBeVisible();
-  await page.getByLabel("Serve this request first").selectOption({ index: 1 });
+  await page.getByLabel("Prioritise this request").selectOption({ index: 1 });
   await page.getByLabel("Your name (required)").fill("Nadia (e2e)");
   await page.getByRole("button", { name: "Record decision only" }).click();
   await expect(page.locator("p.error")).toContainText("a change needs a reason");
 
   await page.getByRole("radio", { name: /Change/ }).check();
-  await page.getByLabel("Serve this request first").selectOption({ index: 1 });
+  await page.getByLabel("Prioritise this request").selectOption({ index: 1 });
   await page.getByLabel("Reason for the change").selectOption("logistics");
   await page.getByLabel("Your name (required)").fill("Nadia (e2e)");
   await page.getByRole("button", { name: "Record decision only" }).click();
@@ -156,18 +157,12 @@ test("a change needs a reason: the Change fields appear on demand, and the serve
   expect(png.headers()["content-type"]).toBe("image/png");
 });
 
-test("your numbers: a lower late penalty for Velquin changes the call, and nothing is recorded (L20)", async ({ page }) => {
+test("the decision screen: verdict first, served and moved lanes, only the options worth acting on (L30)", async ({ page }) => {
   await page.goto("/decisions");
-  await page.getByText("Try your own numbers").click();
-  const penalty = page.getByRole("group", { name: /Velquin/ }).getByLabel("Late penalty a day (RM)");
-  await expect(penalty).toHaveValue(/^\d+$/);
-  await expect(page.getByText("With your numbers the call")).toHaveCount(0);
-  await penalty.fill("1000");
-  await expect(page.getByText("With your numbers the call changes")).toBeVisible();
-  await page.getByRole("button", { name: "Back to the dataset's numbers" }).click();
-  await expect(page.getByText("With your numbers the call")).toHaveCount(0);
-  await expect(page.getByText("Before moving anyone: make, move or buy")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What these blocks unlock for the developer" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recommended: prioritise Velquin Residences" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Allocate in Week 43" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Reschedule to next available week" })).toBeVisible();
+  await expect(page.getByText(/Pelvoro Builders → Week 44: offer a rescheduling discount of RM635/)).toBeVisible();
+  await page.getByText("Outgoing communications").click();
   await expect(page.getByLabel("Draft offer to Pelvoro Builders (edit before sending)")).toHaveValue(/we will take RM635 off/);
-  await expect(page.getByText(/waiting costs RM18,073 and hauling costs RM36,000: let it wait/)).toBeVisible();
 });

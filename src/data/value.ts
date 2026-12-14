@@ -103,16 +103,15 @@ export function buildValue(s: SyntheticScenario, assumed: ValueInputs, carrying:
   const range = (b: { low: number; high: number }, unit: Unit): string => `${show(b.low, unit)} to ${show(b.high, unit)}`;
   const assumptions: AssumptionView[] = [
     { what: "Weeks of output held as excess stock", range: range(assumed.excessStockWeeksOfOutput, "weeks"), ...pick(assumed.excessStockWeeksOfOutput) },
-    { what: "Short weeks a year", range: range(assumed.shortWeeksPerYear, "count"), ...pick(assumed.shortWeeksPerYear) },
-    { what: "Outside volume lost in a short week", range: range(assumed.outsideM3LostPerShortWeek, "m3"), ...pick(assumed.outsideM3LostPerShortWeek) },
+    { what: "Shortfall weeks per year", range: range(assumed.shortWeeksPerYear, "count"), ...pick(assumed.shortWeeksPerYear) },
+    { what: "External volume lost per shortfall week", range: range(assumed.outsideM3LostPerShortWeek, "m3"), ...pick(assumed.outsideM3LostPerShortWeek) },
     { what: "Delay days a year", range: range(assumed.delayDaysPerYear, "days"), ...pick(assumed.delayDaysPerYear) },
   ].map((a) => ({ ...a, why: fig.text(a.why), replaceWith: fig.text(a.replaceWith) }));
 
   return {
     title: "What today's arrangement costs",
     banner: "Synthetic demo data. This is a worked example with invented inputs, not a finding about Chin Hin. Every figure is illustrative.",
-    intro:
-      "The cost of today's setup, with the working shown. Each cost is one formula; every step says where its number came from, and the assumed ones say what real Chin Hin data would replace them.",
+    intro: `Today's arrangement costs about ${fig.rm(total.base)} a year in this worked example.`,
     scrollHint: "Narrow screen: scroll the tables sideways to see the Low, Base and High columns.",
     chart: (() => {
       const ends = lines.map((l) => l.result);

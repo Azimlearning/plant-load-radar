@@ -155,7 +155,7 @@ export function RequestsTable({ model }: { model: RequestsModel }) {
                   {th("party", "Requesting party")}
                   <th scope="col">Side</th>
                   {th("volume", "Volume", true)}
-                  {th("cost", "Cost of 1-week wait", true)}
+                  {th("cost", "Cost of one-week delay", true)}
                   {th("status", "Status")}
                   <th scope="col">Recommendation</th>
                 </tr>
@@ -212,7 +212,7 @@ export function RequestsTable({ model }: { model: RequestsModel }) {
                 <dd>{open.id}</dd>
                 <dt>Side</dt>
                 <dd>{open.side}</dd>
-                <dt>Week wanted</dt>
+                <dt>Week required</dt>
                 <dd>
                   {open.week} (from {open.weekStarts})
                 </dd>
@@ -240,7 +240,7 @@ export function RequestsTable({ model }: { model: RequestsModel }) {
               </div>
               <div className="actions">
                 <Link className="button" href={open.href}>
-                  {open.status === "Decision needed" ? "Review & decide" : open.status === "Decided" ? "See the decision" : "Open allocation"}
+                  {open.status === "Decision needed" ? "Allocation approval" : open.status === "Decided" ? "See the decision" : "Open allocation"}
                 </Link>
                 <button type="button" className="button secondary" onClick={close}>
                   Close

@@ -78,9 +78,9 @@ test("first visit shows the demo path; Show all pages reveals the rest and survi
   test.skip(info.project.name === "phone", "the sidebar is a closed drawer on phones");
   await page.goto("/");
   const side = page.getByRole("navigation", { name: "Sections" });
-  await expect(side.getByRole("link", { name: "Review & decide" })).toBeVisible();
+  await expect(side.getByRole("link", { name: "Allocation approval" })).toBeVisible();
   await expect(side.getByRole("link", { name: "Commercial levers" })).toBeHidden();
-  await page.getByRole("link", { name: "Next: Capacity & ranking" }).click();
+  await page.getByRole("link", { name: "Next: Capacity & prioritisation" }).click();
   await expect(page).toHaveURL(/\/board$/);
   await page.getByRole("button", { name: "Show all pages" }).click();
   await expect(side.getByRole("link", { name: "Commercial levers" })).toBeVisible();

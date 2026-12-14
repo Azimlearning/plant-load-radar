@@ -35,7 +35,7 @@ export function Group({ model, counts }: { model: GroupModel; counts?: NavCounts
                 <th scope="col">In programmes, not ordered</th>
                 <th scope="col">Capacity here</th>
                 <th scope="col">Balance here</th>
-                <th scope="col">Sister plant spare</th>
+                <th scope="col">Sister plant available capacity</th>
                 <th scope="col">Status</th>
               </tr>
             </thead>

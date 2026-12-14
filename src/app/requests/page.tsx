@@ -28,7 +28,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
       actions={
         <>
           <Link className="button secondary" href="/inbox/try">
-            Read a new message
+            Order capture
           </Link>
           <Link className="button" href="/board">
             Review allocation
@@ -48,7 +48,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
           <div className="kpi-note">waiting for capacity in the horizon</div>
         </div>
         <div className={`kpi ${model.counts.contested !== "0" ? "kpi-alert" : ""}`}>
-          <div className="kpi-label">In a short week</div>
+          <div className="kpi-label">In a shortfall week</div>
           <div className="kpi-value">{model.counts.contested}</div>
           <div className="kpi-note">need a ranked decision by a person</div>
         </div>
@@ -65,9 +65,6 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
         <Segments label="New requested volume by status" parts={model.byStatus} />
       </section>
       <RequestsTable model={model} />
-      <p className="footer">
-        New requests come from the orders inbox once a person adds a confirmed line from Read a new message. The cost of a one-week wait is the calculator&apos;s estimate on illustrative inputs: late-handover exposure for a project, contribution margin for an outside order.
-      </p>
     </Shell>
   );
 }

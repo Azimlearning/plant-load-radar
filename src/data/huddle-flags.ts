@@ -1,4 +1,4 @@
-// "Send to the huddle" as a stored state: a person flags a pending decision for the weekly huddle instead of deciding it
+// "Refer to planning review" as a stored state: a person flags a pending decision for the weekly huddle instead of deciding it
 // alone. A flag is only a marker. It changes no number and no recommendation, and it records no decision; the ledger
 // is still written by the decisions page, by a named person. Pure: no I/O, no clock beyond the injected one.
 

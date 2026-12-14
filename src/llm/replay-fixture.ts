@@ -15,13 +15,13 @@ import { WRITER_SYSTEM, writerInput } from "./writer";
 
 export const REPLAY_FIXTURE_PATH = "e2e/fixtures/replay-recordings.json";
 
-/** The question the replay spec types into Ask the board: one the rules reader cannot read (unit synonym, relative week). */
+/** The question the replay spec types into Capacity enquiry: one the rules reader cannot read (unit synonym, relative week). */
 export const REPLAY_QUESTION = "Can I get 800 cubes for the Johor job the week after next?";
 
 const NOTHING = { inputTokens: 0, outputTokens: 0 };
 
 /** A light, figure-preserving rewording, so the spec can see that the model's text (not the template) is on screen. */
-export const reword = (text: string): string => text.replace("Needs your call:", "Your call:").replace(/^Hi /m, "Hello ");
+export const reword = (text: string): string => text.replace("Approval required:", "Your call:").replace(/^Hi /m, "Hello ");
 
 export interface Recording {
   key: string;

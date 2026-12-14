@@ -1,5 +1,5 @@
 // Delay cost avoided by past decisions, from a seeded demo history. Pure arithmetic over project cards: each entry says
-// which project was served first and how many days of handover slip that avoided; the ringgit comes from the same
+// which project was allocated first and how many days of handover slip that avoided; the ringgit comes from the same
 // daily late-handover rate the rule uses (ADR D-13, D-20). The history is synthetic, so the total is illustrative.
 
 import { dailyDelayRateRM } from "./costs";

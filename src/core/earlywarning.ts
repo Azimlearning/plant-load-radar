@@ -66,7 +66,7 @@ export interface OutlookWeek {
   freeM3: number;
   requestedM3: number;
   expectedM3: number;
-  /** free − requested − expected: negative means the week is heading short. */
+  /** free − requested − expected: negative means the week is at risk of shortfall. */
   marginM3: number;
   /** True when requests alone fit but requests plus expected demand do not: the warning. */
   warning: boolean;

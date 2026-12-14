@@ -141,7 +141,7 @@ export function WhatIf({ scenario, defaultWeek }: { scenario: SyntheticScenario;
       name: draft.name.trim(),
       week: f.week(draft.week),
       headline: rec ? `${f.week(draft.week)} would be ${f.m3(rec.shortM3)} short` : `${f.week(draft.week)} would have room for every request`,
-      summary: rec ? `${f.m3(rec.freeM3)} free after confirmed orders · ${f.m3(rec.demandM3)} requested` : "No ranking is needed: the rule serves every request in its week.",
+      summary: rec ? `${f.m3(rec.freeM3)} available after confirmed orders · ${f.m3(rec.demandM3)} requested` : "No ranking is needed: the rule serves every request in its week.",
       served: rec ? fmt.servedLines(rec) : [],
       moved: rec ? fmt.movedLines(rec) : [],
       baseline: base ? `In the demo dataset, ${baseWho} is ranked first for this week.` : "In the demo dataset, this week is not short.",
@@ -296,7 +296,7 @@ export function WhatIf({ scenario, defaultWeek }: { scenario: SyntheticScenario;
           {result.served.length > 0 ? (
             <div className="two-col">
               <div>
-                <h4 className="col-title">Would be served first</h4>
+                <h4 className="col-title">Would be allocated first</h4>
                 <ul className="lines">{result.served.map((l, i) => <LineItem key={l.who + l.volume} line={l} rank={i + 1} />)}</ul>
               </div>
               <div>

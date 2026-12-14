@@ -28,7 +28,7 @@ export function LineSlider({ line }: { line: FillModel["line"] }) {
           <dd>{step.payback}</dd>
         </div>
         <div>
-          <dt>Short of the {line.planPct} plan, a year</dt>
+          <dt>Shortfall vs. the {line.planPct} plan, a year</dt>
           <dd>{step.shortfall}</dd>
         </div>
       </dl>

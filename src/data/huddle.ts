@@ -59,9 +59,9 @@ export function buildHuddle(s: SyntheticScenario, ledger: readonly LedgerRow[], 
     .filter((r) => !decided.has(r.week))
     .map((r) => ({
       anchor: `week-${r.week}`,
-      headline: `${fig.week(r.week)} is ${fig.m3(r.shortM3)} short`,
-      freeText: `${fig.m3(r.freeM3)} free after confirmed orders`,
-      wantedText: `${fig.m3(r.demandM3)} wanted`,
+      headline: `${fig.week(r.week)}: ${fig.m3(r.shortM3)} capacity shortfall`,
+      freeText: `${fig.m3(r.freeM3)} available after confirmed orders`,
+      wantedText: `${fig.m3(r.demandM3)} requested`,
       served: fmt.servedLines(r),
       moved: fmt.movedLines(r),
       flagged: flaggedView(waitingFlags.find((f) => f.week === r.week), fig),
@@ -70,7 +70,7 @@ export function buildHuddle(s: SyntheticScenario, ledger: readonly LedgerRow[], 
     .sort((a, b) => Number(b.flagged !== null) - Number(a.flagged !== null));
 
   const covered = coveredByPrebuild(weeks, reqs, s.plannerSettings.stockCapM3).map((c) => ({
-    headline: `${fig.week(c.week)} is ${fig.m3(c.shortM3)} short, covered by building ahead`,
+    headline: `${fig.week(c.week)}: ${fig.m3(c.shortM3)} shortfall, covered by build-ahead`,
     moves: c.moves.map((m) => `Build ${fig.m3(m.m3)} in ${fig.week(m.fromWeek)} to hold for ${fig.week(m.toWeek)}`),
   }));
 
@@ -87,9 +87,9 @@ export function buildHuddle(s: SyntheticScenario, ledger: readonly LedgerRow[], 
 
   const clock = fig.text(`${String(huddle.minutes).padStart(2, "0")}:00`);
   return {
-    title: "Weekly huddle",
+    title: "Weekly planning review",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "One page for the plant manager's weekly huddle: only what is still open, in the time the pilot aims for. The rule has already done the pricing; the huddle settles the exceptions.",
+    intro: decisions.length ? `${fig.n(decisions.length)} ${decisions.length === 1 ? "week is" : "weeks are"} open for planning review.` : "Nothing open for planning review.",
     frame: {
       minutes: fig.n(huddle.minutes),
       clock,

@@ -53,7 +53,7 @@ export const fencedDraft = (text: string): string => text.replace(/<\/draft>/gi,
 export const writerInput = (template: string, kind: "brief" | "reply"): string => `Kind: ${kind}\n\n<draft>\n${fencedDraft(template)}\n</draft>`;
 
 export const WRITER_SYSTEM = [
-  "You tidy a short operational message for a building-materials plant: a weekly huddle brief for the plant manager, or a reply to a customer.",
+  "You tidy a short operational message for a building-materials plant: a weekly planning review brief for the plant manager, or a reply to a customer.",
   "Keep every fact and every number exactly as given. Do not add, remove, round or recompute any number, date or name.",
   "Use plain, polite, direct English. Keep it about as long as the draft.",
   "Keep the last line, which says the draft has not been sent, exactly as written.",

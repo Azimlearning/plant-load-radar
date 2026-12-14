@@ -38,7 +38,7 @@ export function receiptText(r: Receipt): string {
   return [
     `*${r.title}*`,
     "",
-    `*Served first* (${r.servedValue} at stake if it waited):`,
+    `*Allocated first* (${r.servedValue} at stake if it waited):`,
     ...r.served.map((s) => `• ${s}`),
     "",
     `*Waits* (${r.waitValue} at stake):`,

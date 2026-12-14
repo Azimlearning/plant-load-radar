@@ -20,7 +20,7 @@ export const CAPTURE_REFUSAL_TEXT: Record<CaptureRefusal, string> = {
   "not-matched": "The customer or project is not matched to a known party. Type the customer's name to add them as a new outside customer, or ask who it is first.",
   "no-volume": "No volume was read, so there is nothing to allocate.",
   "no-date": "No needed-by date was read, so there is no week to put it in.",
-  "not-firm": "Not a confirmed order: there is no PO or call-off reference. Only confirmed orders compete for capacity; ask the customer to confirm.",
+  "not-firm": "No PO or call-off reference yet. Only confirmed orders compete for capacity.",
   "outside-horizon": "The week it needs is before today's week or beyond the plan's horizon.",
   "already-on-board": "This order is already on the board for that week.",
   full: "This browser's demo storage is full. Reset the demo data in Settings.",
@@ -81,7 +81,7 @@ const WEEK_RE = /^\d{4}-W\d{2}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * A booking a person makes or completes (Ask the board's "Book it", the inbox's "Complete and add"; ADR D-34). Every
+ * A booking a person makes or completes (Capacity enquiry's "Book it", the inbox's "Complete and add"; ADR D-34). Every
  * field is the person's and every one is checked here: a known party, a whole volume, a week (or a date in it) inside
  * the horizon, and a PO or call-off reference, so only confirmed orders compete.
  */

@@ -122,7 +122,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
       expected: fig.m3(w.expectedM3),
       margin: `${w.marginM3 < 0 ? "−" : "+"}${fig.m3(w.marginM3)}`,
       status,
-      statusText: status === "short" ? "Short now: a decision" : status === "warning" ? "Heading short" : "Covered",
+      statusText: status === "short" ? "Current shortfall: approval required" : status === "warning" ? "At risk of shortfall" : "Covered",
       action,
     };
   });
@@ -131,7 +131,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
   const outlookChart: ColumnDatum[] = look.map((w) => ({
     key: w.week,
     label: wk(w.week),
-    sub: w.marginM3 < 0 ? `${fig.m3(-w.marginM3)} short` : `${fig.m3(w.marginM3)} spare`,
+    sub: w.marginM3 < 0 ? `${fig.m3(-w.marginM3)} shortfall` : `${fig.m3(w.marginM3)} available`,
     parts: [
       { name: "Requested", pct: pctOf(w.requestedM3, topLoad), tone: "s1" as const },
       { name: "Expected from programmes", pct: pctOf(w.expectedM3, topLoad), tone: "s2" as const },
@@ -195,7 +195,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
     }
     return {
       customer: name(r.customerId),
-      record: r.waitOffers > 0 ? `Declined ${fig.n(r.waitOffersDeclined)} of ${fig.n(r.waitOffers)} wait offers; ${fig.n(r.ordersChanged)} of ${fig.n(r.ordersPlaced)} orders changed; pays in ${fig.n(r.avgDaysToPay)} days` : "New customer: no record",
+      record: r.waitOffers > 0 ? `Declined ${fig.n(r.waitOffersDeclined)} of ${fig.n(r.waitOffers)} deferral offers; ${fig.n(r.ordersChanged)} of ${fig.n(r.ordersPlaced)} orders changed; pays in ${fig.n(r.avgDaysToPay)} days` : "New customer: no record",
       walk: `${pct(fig, walk.low)}–${pct(fig, walk.high)}`,
       fromRecord: walk.fromRecord,
       pending,
@@ -215,7 +215,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
       pct: (walk.high - walk.low) * PERCENT,
       tone: walk.fromRecord ? ("s1" as const) : ("muted" as const),
       value: `${pct(fig, walk.low)}–${pct(fig, walk.high)}`,
-      tip: `${name(r.customerId)}: ${pct(fig, walk.low)}–${pct(fig, walk.high)} chance it walks if asked to wait`,
+      tip: `${name(r.customerId)}: ${pct(fig, walk.low)}–${pct(fig, walk.high)} probability of loss if deferred`,
     };
   });
 
@@ -224,7 +224,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Two add-ons from the pitch, on data the rule already reads. Shown only; neither changes what the rule allocates.",
     warning: {
-      summary: warnings.length === 0 ? "No week is heading short from the programmes on file." : `${fig.n(warnings.length)} week${warnings.length === 1 ? " is" : "s are"} heading short once the programmes' unordered walls are counted: ${warnings.map((w) => w.week).join(", ")}.`,
+      summary: warnings.length === 0 ? "No week is at risk of shortfall from the programmes on file." : `${fig.n(warnings.length)} week${warnings.length === 1 ? " is" : "s are"} heading short once the programmes' unordered walls are counted: ${warnings.map((w) => w.week).join(", ")}.`,
       story,
       rows,
       chart: outlookChart,
@@ -236,7 +236,7 @@ export function buildAddons(s: SyntheticScenario, programmes: ProgrammesFile, re
       summary: `${fig.n(withRecord)} of ${fig.n(relRows.length)} outside customers have a record, so their walk chance comes from what they did, not from the assumed ${pct(fig, assumed.low)}–${pct(fig, assumed.high)}.`,
       rows: relRows,
       chart: relChart,
-      method: `Walk chance = the share of one-week wait offers the customer declined, with an ${pct(fig, records.confidenceZ.level)} Wilson interval (z = ${fig.dec(records.confidenceZ.value, 2)}) so a short record gives a wide range. With no record the assumed range stands. Cost of waiting = walk chance × (order margin + account value). Shown beside the assumed range; the rule's ranking is unchanged.`,
+      method: `Walk chance = the share of one-week deferral offers the customer declined, with an ${pct(fig, records.confidenceZ.level)} Wilson interval (z = ${fig.dec(records.confidenceZ.value, 2)}) so a short record gives a wide range. With no record the assumed range stands. Cost of waiting = walk chance × (order margin + account value). Shown beside the assumed range; the rule's ranking is unchanged.`,
     },
     warningWeeks: look.filter((w) => w.warning).map((w) => w.week),
     allowedFigures: fig.all(),

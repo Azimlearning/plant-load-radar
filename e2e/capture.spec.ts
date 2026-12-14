@@ -8,8 +8,8 @@ test("a confirmed order read from a message goes on the board", async ({ page })
   const before = await page.locator(".kpi", { hasText: "New requests" }).locator(".kpi-value").innerText();
 
   await page.goto("/inbox/try?sample=msg-04");
-  const add = page.locator("section", { hasText: "Add to the board" }).last();
-  await expect(add.getByText(/Adds it to the board as a confirmed request/)).toBeVisible();
+  const add = page.locator(".result-card").first();
+  await expect(add.getByRole("button", { name: "Add to the board" })).toBeEnabled();
   await add.getByLabel("Your name").fill("Aina (e2e)");
   await add.getByRole("button", { name: "Add to the board" }).click();
 
@@ -26,10 +26,12 @@ test("a confirmed order read from a message goes on the board", async ({ page })
 test("a line with no needed-by date cannot be added: there is no week to put it in", async ({ page }) => {
   await page.goto("/inbox/try?sample=msg-05");
   await expect(page.getByText(/No needed-by date was read/).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add to the board" })).toHaveCount(0);
+  // The line is held back, and the missing date is the field a person fills in to add it (L30).
+  await expect(page.locator(".fill-gap .is-missing input[name=date]").first()).toBeVisible();
+  await expect(page.locator(".fill-gap").first()).toContainText("Complete the highlighted field to post");
 });
 
-// Book it and fix in place (L17, ADR D-34): one checked booking path from "Ask the board" and from the inbox.
+// Book it and fix in place (L17, ADR D-34): one checked booking path from "Capacity enquiry" and from the inbox.
 const newRequests = async (page: import("@playwright/test").Page) => Number(await page.locator(".kpi", { hasText: "New requests" }).locator(".kpi-value").innerText());
 
 test("a sales executive books an answered question straight onto the board", async ({ page }) => {
@@ -58,7 +60,7 @@ test("a sales executive books an answered question straight onto the board", asy
 test("a scheduler completes an inbox line that needs a person and adds it to the board", async ({ page }) => {
   await page.goto("/requests");
   const before = await newRequests(page);
-  // A needed-by date inside the horizon: the Monday of the last week "Ask the board" offers (ISO week).
+  // A needed-by date inside the horizon: the Monday of the last week "Capacity enquiry" offers (ISO week).
   await page.goto("/ask");
   const week = (await page.getByLabel("Week").locator("option").last().getAttribute("value"))!;
   const [y, w] = week.split("-W").map(Number);

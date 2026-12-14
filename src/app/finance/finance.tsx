@@ -28,7 +28,7 @@ export function Finance({ model, counts }: { model: FinanceModel; counts?: NavCo
           <h2 id="month-title" className="card-title">
             Ringgit at stake by month
           </h2>
-          <Columns label="Ringgit at stake by month, by the side served first" data={model.chart} legend={[{ name: "Internal served first", tone: "s1" }, { name: "Outside served first", tone: "s2" }]} />
+          <Columns label="Ringgit at stake by month, by the side allocated first" data={model.chart} legend={[{ name: "Internal allocated first", tone: "s1" }, { name: "Outside allocated first", tone: "s2" }]} />
         </section>
       ) : null}
 
@@ -62,7 +62,7 @@ export function Finance({ model, counts }: { model: FinanceModel; counts?: NavCo
               <tr>
                 <th scope="col">Decided</th>
                 <th scope="col">Week</th>
-                <th scope="col">Served first</th>
+                <th scope="col">Allocated first</th>
                 <th scope="col">Side</th>
                 <th scope="col">At stake</th>
                 <th scope="col">Pushed back</th>
@@ -89,10 +89,6 @@ export function Finance({ model, counts }: { model: FinanceModel; counts?: NavCo
           </table>
         </div>
       </section>
-
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

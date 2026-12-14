@@ -30,9 +30,6 @@ export function Outbox({ model, counts }: { model: OutboxModel; counts?: NavCoun
           </section>
         ))
       )}
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

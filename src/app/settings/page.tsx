@@ -23,7 +23,7 @@ export default async function SettingsPage() {
         </h2>
         <p className="muted">
           {blank
-            ? "This browser is on an empty board: no open requests and no decision history. Add orders from Read a new message or the booking form, and the board, decisions and log fill up as you go."
+            ? "This browser is on an empty board: no open requests and no decision history. Add orders from Order capture or the booking form, and the board, decisions and log fill up as you go."
             : "This browser shows the full week-43 story. An empty board starts with no open requests and no decision history, so you can fill it from your own messages. Capacity and already-confirmed orders stay the same."}
         </p>
         <div className="actions">

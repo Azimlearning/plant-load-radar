@@ -30,7 +30,7 @@ export async function addToBoard(formData: FormData): Promise<void> {
   const channel = formData.get("channel") === "excel" ? "excel" : "whatsapp";
   const scenario = await loadScenario();
   const { known } = loadCaptureInputs();
-  const message = { id: "captured", channel, receivedAt: demoReceivedAt(scenario), sender: "Added from Read a new message", text } as const;
+  const message = { id: "captured", channel, receivedAt: demoReceivedAt(scenario), sender: "Added from Order capture", text } as const;
   // Read it the way the page did: the model reader when it is on (the page used it for typed text), else the rules reader.
   // Still nothing is taken from the form but the text, the line, the names: every figure is read again here.
   const provider = formData.get("reader") === "model" ? getProvider(llmConfig()) : null;

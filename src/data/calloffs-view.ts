@@ -43,7 +43,7 @@ export function buildCallOffs(s: SyntheticScenario, mine: readonly CallOff[], pa
     error: params.error ? ((CALLOFF_REFUSAL_TEXT as Record<string, string>)[params.error] ?? CALLOFF_REFUSAL_TEXT.unknown) : null,
     confirmed: params.ok === true,
     projectOptions: s.projects.map((p) => ({ value: p.projectId, label: p.name })),
-    weekOptions: options.map((b) => ({ value: b.week, label: `${fig.week(b.week)} (${fig.m3(Math.max(0, b.spareM3))} spare)` })),
+    weekOptions: options.map((b) => ({ value: b.week, label: `${fig.week(b.week)} (${fig.m3(Math.max(0, b.spareM3))} available)` })),
     slots: slotViews(s, fig, mine),
     nearWeeksNote: earliest
       ? `On the as-of date, ${fig.text(formatDayShort(s.asOf!))}, only ${fig.week(earliest)} onward is far enough ahead. A nearer call-off is not refused; it competes with other new requests under the rule.`

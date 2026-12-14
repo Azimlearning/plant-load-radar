@@ -16,7 +16,7 @@ function Row({ line }: { line: Line }) {
     <li className="line-item">
       <div className="line-main">
         <span className="line-who">{line.who}</span>
-        <span className="tag">{line.side === "internal" ? "Internal" : "Outside"}</span>
+        <span className="tag">{line.side === "internal" ? "Internal" : "External"}</span>
       </div>
       <div className="line-sub">
         {line.volume}
@@ -108,8 +108,8 @@ export function Ledger({ model, resetAction, counts }: { model: LedgerModel; res
               <tr>
                 <th scope="col">Decided</th>
                 <th scope="col">Week</th>
-                <th scope="col">Served first</th>
-                <th scope="col" className="num">At stake (served)</th>
+                <th scope="col">Allocated first</th>
+                <th scope="col" className="num">Cost of delay (allocated)</th>
                 <th scope="col">Moved</th>
                 <th scope="col" className="num">At stake (moved)</th>
                 <th scope="col">Approved by</th>

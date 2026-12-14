@@ -41,12 +41,12 @@ describe("every figure on screen comes from the model (hard constraint: numbers 
   });
 
   it("the check can fail: a planted stray number is caught", () => {
-    const tampered = markup.replace("Spare or short capacity, by week", "Spare or short capacity, by week 98,765");
+    const tampered = markup.replace("Demand vs. available capacity</h2>", "Demand vs. available capacity 98,765</h2>");
     expect(unexplainedFigures(tampered, model.allowedFigures)).toEqual(["98,765"]);
   });
 
   it("the check sees tooltips and screen-reader labels, not only visible text", () => {
-    const tampered = markup.replace('role="img"', 'role="img" title="we promise 31,337 m³"');
+    const tampered = markup.replace('class="bullet-row', 'title="we promise 31,337 m³" class="bullet-row');
     expect(unexplainedFigures(tampered, model.allowedFigures)).toContain("31,337");
   });
 
@@ -124,18 +124,11 @@ describe("a decided week and the ledger tile", () => {
 });
 
 describe("structure and accessibility", () => {
-  it("the chart is one labelled image whose label is the model's summary", () => {
-    expect(markup).toContain('role="img"');
-    expect(markup).toContain(`aria-label="${model.chart.summary}"`);
-  });
-
-  it("draws one titled bar per week, and labels only a few of them", () => {
-    const bars = [...markup.matchAll(/<path[^>]*class="bar-(?:spare|short)"[^>]*>(.*?)<\/path>/g)];
-    expect(bars.length).toBe(model.chart.bars.filter((b) => b.spareM3 !== 0).length);
-    for (const b of bars) expect(b[1]).toMatch(/<title>.+<\/title>/);
-    const labels = [...markup.matchAll(/class="value-label"/g)].length;
-    expect(labels).toBe(model.chart.bars.filter((b) => b.label).length);
-    expect(labels).toBeLessThan(model.chart.bars.length / 2);
+  it("the chart is a labelled list with one bullet bar per week, each with a tooltip (L30)", () => {
+    expect(markup).toContain('aria-label="Demand vs. available capacity, by week"');
+    const rows = [...markup.matchAll(/<li class="bullet-row[^"]*" title="([^"]+)"/g)];
+    expect(rows.length).toBe(model.bullets.length);
+    for (const r of rows) expect(r[1]).toMatch(/requested/);
   });
 
   it("every value is also in a table twin, with column headers and row headers", () => {
@@ -145,15 +138,10 @@ describe("structure and accessibility", () => {
     for (const row of model.weekTable) expect(markup).toContain(`<th scope="row">${row.week}</th>`);
   });
 
-  it("short and spare are distinguishable without colour: below versus above the line, with labels and a legend", () => {
-    expect(markup).toContain("Spare capacity (above the line)");
-    expect(markup).toContain("Short (below the line)");
-    expect(markup).toContain("Decision needed");
-  });
-
-  it("tells a narrow-screen reader that the chart scrolls sideways and where the table alternative is", () => {
-    expect(markup).toContain('class="scroll-hint"');
-    expect(visibleText(markup)).toMatch(/scroll the chart sideways/);
+  it("short and spare are distinguishable without colour: each row says short or spare in words, with a legend", () => {
+    expect(markup).toContain("Shortfall");
+    for (const b of model.bullets) expect(markup).toContain(b.value);
+    expect(model.bullets.some((b) => b.short && b.value.endsWith("shortfall"))).toBe(true);
   });
 
   it("uses a single h1, with section headings beneath it", () => {
@@ -200,6 +188,6 @@ describe("states", () => {
     const rec = model.recommendations[0]!;
     const solved = render({ ...model, recommendations: [{ ...rec, prebuild: { ...rec.prebuild, dissolves: true, served: [], moved: [] } }] });
     expect(solved).toContain("that removes the shortage.");
-    expect(solved).not.toContain("Then served");
+    expect(solved).not.toContain("Then allocated");
   });
 });

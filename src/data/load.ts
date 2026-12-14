@@ -36,7 +36,7 @@ export function buildStrip(r: Recommendation, served: readonly Line[], moved: re
   const pushed = r.deferred.reduce((t, e) => t + e.volumeM3, 0);
   const scale = Math.max(1, r.freeM3, used + left + pushed);
   const segments: StripSegment[] = [
-    ...r.served.map((e, i) => ({ kind: "served" as const, who: served[i]!.who, volume: served[i]!.volume, value: served[i]!.value, pct: pct(e.volumeM3, scale), rank: i + 1, note: i === 0 ? "Serve first" : "Serve this week" })),
+    ...r.served.map((e, i) => ({ kind: "served" as const, who: served[i]!.who, volume: served[i]!.volume, value: served[i]!.value, pct: pct(e.volumeM3, scale), rank: i + 1, note: i === 0 ? "Serve first" : "Allocate this week" })),
     ...(left > 0 ? [{ kind: "free" as const, who: "Unallocated", volume: fig.m3(left), pct: pct(left, scale), note: "Less than any request that waits" }] : []),
     ...r.deferred.map((e, i) => ({ kind: "moved" as const, who: moved[i]!.who, volume: moved[i]!.volume, value: moved[i]!.value, pct: pct(e.volumeM3, scale), rank: r.served.length + i + 1, note: `Moves to ${moved[i]!.to ?? "a later week"}` })),
   ];
@@ -96,7 +96,7 @@ export function buildLoadRows(balances: readonly WeekBalance[], statusOf: (week:
       freePct: pct(b.freeM3, scale),
       free: fig.m3(b.freeM3),
       wanted: fig.m3(b.requestedM3),
-      delta: b.spareM3 < 0 ? `${fig.m3(-b.spareM3)} short` : `${fig.m3(b.spareM3)} spare`,
+      delta: b.spareM3 < 0 ? `${fig.m3(-b.spareM3)} shortfall` : `${fig.m3(b.spareM3)} available`,
     };
   });
 }
@@ -117,7 +117,7 @@ export function gaugeOf(freeM3: number, demandM3: number, fig: Figures): Gauge {
   const fits = demandM3 <= 0 ? 1 : Math.min(1, freeM3 / demandM3);
   return {
     pct: `${fig.n(freeM3 <= 0 ? 0 : (demandM3 / freeM3) * FULL)}%`,
-    over: `${fig.m3(Math.max(0, demandM3 - freeM3))} over`,
+    over: `${fig.m3(Math.max(0, demandM3 - freeM3))} shortfall`,
     fits: Math.round(fits * FULL * 10) / (FULL * 10),
     short: Math.round((1 - fits) * FULL * 10) / (FULL * 10),
   };

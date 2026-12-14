@@ -75,7 +75,7 @@ export function financeRows(s: SyntheticScenario, history: DemoHistory, ledger: 
   return [...seeded, ...live].sort((a, b) => a.decidedOn.localeCompare(b.decidedOn) || a.id.localeCompare(b.id)).map((r) => ({ ...r, served: r.served.split(", ").map(name).join(", "), pushed: r.pushed === "" ? "nobody" : r.pushed.split(", ").map(name).join(", ") }));
 }
 
-/** "Internal served first 4 times running" style flag: the same side winning n times in a row, from the end. */
+/** "Internal allocated first 4 times running" style flag: the same side winning n times in a row, from the end. */
 export function streak(rows: readonly FinanceRow[]): { side: "internal" | "external"; length: number } | null {
   const last = rows[rows.length - 1];
   if (!last) return null;
@@ -90,7 +90,7 @@ export interface FinanceModel {
   intro: string;
   months: { value: string; label: string; selected: boolean }[];
   tiles: { id: string; label: string; value: string; note: string }[];
-  /** Ringgit at stake per month, split by the side served first (ADR D-34). */
+  /** Ringgit at stake per month, split by the side allocated first (ADR D-34). */
   chart: ColumnDatum[];
   rows: { decidedOn: string; week: string; served: string; side: string; servedValue: string; pushed: string; pushedValue: string; approvedBy: string; source: string }[];
   flag: { tone: "ok" | "watch"; text: string };
@@ -114,7 +114,7 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
   const run = streak(all);
   const flag: FinanceModel["flag"] =
     run && run.length >= WATCH_STREAK
-      ? { tone: "watch", text: `The ${run.side === "internal" ? "internal" : "outside"} side was served first ${fig.n(run.length)} decisions running. That is what the rule does when ${run.side === "internal" ? "a handover is at risk" : "projects have float"}; check that the project dates behind it are current.` }
+      ? { tone: "watch", text: `The ${run.side === "internal" ? "internal" : "outside"} side was allocated first ${fig.n(run.length)} decisions running. That is what the rule does when ${run.side === "internal" ? "a handover is at risk" : "projects have float"}; check that the project dates behind it are current.` }
       : { tone: "ok", text: `The last ${fig.n(Math.min(all.length, WATCH_STREAK))} decisions are mixed between the internal and outside sides, so no pattern needs a second look.` };
 
   const perMonth = monthsPresent.map((m) => {
@@ -128,8 +128,8 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
       key: x.m,
       label,
       parts: [
-        { name: "Internal served first", pct: pctOf(x.internal, top), tone: "s1" },
-        { name: "Outside served first", pct: pctOf(x.outside, top), tone: "s2" },
+        { name: "Internal allocated first", pct: pctOf(x.internal, top), tone: "s1" },
+        { name: "Outside allocated first", pct: pctOf(x.outside, top), tone: "s2" },
       ],
       value: fig.rm(x.internal + x.outside),
       tip: `${label}: internal ${fig.rm(x.internal)}, outside ${fig.rm(x.outside)} at stake`,
@@ -144,8 +144,8 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
     months: [{ value: "all", label: "All months", selected: chosen === "all" }, ...monthsPresent.map((m) => ({ value: m, label: fig.text(monthLabel(`${m}-01`)), selected: chosen === m }))],
     tiles: [
       { id: "decisions", label: "Decisions", value: fig.n(rows.length), note: chosen === "all" ? "in the seeded history and yours" : fig.text(monthLabel(`${chosen}-01`)) },
-      { id: "internal-first", label: "Internal served first", value: fig.n(internalFirst.length), note: `${fig.n(rows.length - internalFirst.length)} outside served first` },
-      { id: "at-stake", label: "Ringgit at stake, served first", value: fig.rm(sum(rows, (r) => r.servedRM)), note: "what waiting would have cost the side served; not a saving" },
+      { id: "internal-first", label: "Internal allocated first", value: fig.n(internalFirst.length), note: `${fig.n(rows.length - internalFirst.length)} outside allocated first` },
+      { id: "at-stake", label: "Ringgit at stake, allocated first", value: fig.rm(sum(rows, (r) => r.servedRM)), note: "what waiting would have cost the side served; not a saving" },
       { id: "credit", label: "Credit to the plant", value: fig.rm(sum(internalFirst, (r) => r.servedRM)), note: "delay avoided for group projects, credited to the plant that served them" },
     ],
     chart,
@@ -153,7 +153,7 @@ export function buildFinance(s: SyntheticScenario, history: DemoHistory, ledger:
       decidedOn: r.decidedOn,
       week: fig.week(r.week),
       served: fig.text(r.served),
-      side: r.servedSide === "internal" ? "Internal" : "Outside",
+      side: r.servedSide === "internal" ? "Internal" : "External",
       servedValue: fig.rm(r.servedRM),
       pushed: fig.text(r.pushed),
       pushedValue: fig.rm(r.pushedRM),

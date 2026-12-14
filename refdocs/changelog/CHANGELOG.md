@@ -67,6 +67,40 @@ Rules that make this file worth keeping:
 
 ## [Unreleased]
 
+### 2026-12-15 — L31: corporate wording, faster Allocation approval, Line utilisation trimmed
+
+- **Asked:** user: "the review n decide button seems unresponsive sometimes, i gotta press twice"; the Fill the line cost-comparison block "no need"; "the words used in the system should also be corporate … the features names should also corporate language".
+- **Two-click cause:** `/decisions` awaited the model rewording of the drafts before rendering (a cold call took ~5 s), so the first click showed nothing. The reworded drafts now stream in behind `<Suspense>` with the template drafts shown at once; a failed model call keeps the templates. A thin red progress bar (`nav-progress.tsx`) and a busy cursor now show on every internal link click or form submit, cleared on arrival or after 10 s.
+- **Line utilisation:** removed the idle-line vs short-weeks bars, the "5× bigger" badge and the two chips.
+- **Corporate wording:** page names (Allocation approval, Line utilisation, Order capture, Order inbox, Capacity enquiry, Weekly planning review, Capacity & prioritisation, Group capacity view, Demand risk & customer reliability, Cost of current process, Outbound messages); headlines ("Week 43: 2,000 m³ capacity shortfall"); chart ("Demand vs. available capacity": Available capacity / Requested demand / Shortfall); decisions (Recommended: prioritise …, Allocate in / Reschedule to next available week, Mitigation options, Accept the recommended allocation / Override with a documented reason, Outgoing communications, Refer to planning review); Try it (Parsed, Capacity validated, Ready to post / Input required); throughout: shortfall, available, requested, cost of a one-week delay, deferral offers, External/Internal. Customer sample messages keep their own words.
+- Verified: `npm test` 744 passed; typecheck, lint, `check:literals` (98 files) clean; replay fixture regenerated; clean build + Playwright 134 passed, 1 skipped; `npm run smoke` local: all checks passed; deployed to plant-load-radar-one, live smoke: first run 1 check failed (cold start; not reproduced), rerun all checks passed.
+
+### 2026-12-15 — L30: UX audit and makeover v2 (one colour code, live heroes, no extra text)
+
+- **Asked:** user: "analyse with suitable and relevant ui ux analysis model/framework on the system first … all banners, heroes ensure it is dynamic to what current data/input. fix all, i want major changes"; earlier: drop "term used here", info buttons and clarifications; colour-code every section; "if incomplete info should be able to manually masukkan the relevant input then post button be allowed"; the demand chart "confusing and the color is off".
+- **Audit:** `refdocs/plans/ui-ux-audit.md` (plan and execution doc): Nielsen's 10 heuristics, Gestalt, pre-attentive colour, Hick's and Fitts's laws; 15 findings, severity-rated.
+- **Colour code everywhere:** red = short / needs you now; amber = missing, blocked or moved; green = OK, served, spare; navy = information. The main action is always the red button.
+- **Removed system-wide:** "Terms used here", "How this works", ⓘ notes and "Why / assumptions", page footers, the Overview's 7-step guide, "What is this?" on tiles, the duplicate load strip and dataset panel. The one synthetic-data banner stays (rule 7).
+- **Live ledes:** each main page's lede is built from current data: Try it ("1 order line read · 1 needs one more detail"), Review & decide, Requests, Fill the line, Decision log, Huddle, Outbox, Group, Cost of today.
+- **Try it:** a line held back by a missing field (PO, date, volume, party) shows the fields prefilled with the missing one in amber; once filled, "Add to the board" posts through the same checked `bookRequest` path as the inbox. The capacity outcome is a coloured row (week → free/asked → rule → next room).
+- **Review & decide:** verdict hero (who is served, ringgit at stake), served cards in a green lane and moved cards in an amber lane, only the options worth acting on, one action bar, drafts folded under "Messages to send (n)". Dropped from this page: input-gaming table, "Try your own numbers", walls billing, the strip chart.
+- **Charts:** Overview "Demand by week" and the board's chart are now bullet bars: the track is free capacity, the fill what is asked, overflow in red with "N m³ short", spare in green.
+- **Tests:** chart, wording and selector tests updated to the new structure; tests that asserted removed explanatory sentences were retired; e2e "your numbers" replaced by a decision-screen test.
+- Verified: `npm test` 744 passed (63 files); typecheck, lint and `check:literals` (97 files) clean; clean `npm run build` + Playwright 134 passed, 1 skipped; `npm run smoke` against the local build and, after deploy, against plant-load-radar-one: all checks passed.
+
+### 2026-12-15 — L29: UI makeover built (visual roles on every page)
+
+- **Asked:** user: "fix ALL that we discussed earlier NOW". Builds `refdocs/plans/ui-makeover-proposal.md` (which serves as plan and execution doc).
+- **Shared roles** (`src/app/roles.tsx`): `Note` (ⓘ info line, with optional "Why / assumptions" disclosure), `DraftBubble` (message to send, recipient chip, "not sent"), `Verdict` chip, numbered `Step` panel (red when it needs you), `ControlPanel` ("Your input"), `BlockedAction` (disabled button + warning why). Every remaining plain `p.muted` note gets the same ⓘ look by CSS, so read-only text never looks like a control.
+- **Try it:** the result shows on top with a progress strip (Read · Matched · Capacity checked · Waiting for you); the step trace and the separate add card are gone; each line has a red "Add to the board" inside the result, or a disabled one with "Can't add yet: …". The not-firm reason no longer says "ask the customer to confirm".
+- **Orders inbox:** filter tabs (Needs a person / Ready / All, default Needs a person); a warning line plus a red "Complete and add to the board" per line that needs a person.
+- **Review & decide:** four numbered steps: 1 the recommendation, 2 before anyone waits (make/move/buy and walls billing as tables with verdict chips; the later-week offer as one line + draft bubble), 3 your call, 4 drafts as bubbles, then record. View-model gains table cells (`SisterRow`), same calculator figures.
+- **Fill the line:** hero compare bars (idle line vs today, ×bigger badge), slider in a control panel, sources behind a disclosure; Supply Assurance as three term cards + a "Sign a contract" control panel; committed demand as a column chart ("Show as a table" kept); idle weeks as bars; offers as cards with chips and draft bubbles. All figures still come from `buildFill`.
+- **Overview:** the demand chart fills its panel; 15% headroom; zero weeks say "none asked".
+- **Board:** shorter stat sub-labels; the rule paragraph is a Note.
+- Step numbers are drawn by CSS (`data-n`), so the figure-accounting tests do not read them as figures.
+- Verified: `npm test` 746 passed (63 files); typecheck, lint and `check:literals` (97 files) clean; `npm run build` + Playwright 134 passed, 1 skipped; deployed to plant-load-radar-one and `npm run smoke` against it: all checks passed (after updating 3 e2e selectors and 4 smoke expectations for the new layout, and fixing 2 axe contrast findings).
+
 ### 2026-12-15 — L28: voice notes play in Safari; UI makeover proposal
 
 - **Reported:** user: "the voicenote crash 0:00".

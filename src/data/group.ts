@@ -36,7 +36,7 @@ export interface GroupModel {
   allowedFigures: string[];
 }
 
-const STATUS_TEXT: Record<GroupStatus, string> = { fits: "Fits", "sister-covers": "Sister plant covers it", short: "Short: the rule decides" };
+const STATUS_TEXT: Record<GroupStatus, string> = { fits: "Fits", "sister-covers": "Sister plant covers it", short: "Shortfall: prioritised by cost of delay" };
 
 export function buildGroup(s: SyntheticScenario, programmes: ProgrammesFile): GroupModel {
   const fig = new Figures(s.weekLabel);
@@ -84,11 +84,11 @@ export function buildGroup(s: SyntheticScenario, programmes: ProgrammesFile): Gr
   const share = internal + outside > 0 ? Math.round((internal / (internal + outside)) * PERCENT) : 0;
 
   return {
-    title: "Group view",
+    title: "Group capacity view",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Every cubic metre the group needs, week by week, in one table: group projects (committed, requested and still in their programmes) beside outside customers, against this plant's capacity and the sister plant's spare. Read only: the rule still decides one plant's weeks, and a person approves every move.",
+    intro: short.length ? `${fig.n(short.length)} of ${fig.n(computed.length)} weeks carry a capacity shortfall once programme demand is included.` : `All ${fig.n(computed.length)} weeks fit, programme demand included.`,
     headline: short.length
-      ? `${fig.n(short.length)} of ${fig.n(computed.length)} weeks are short at ${fig.text(s.plant.name)} once programme demand is counted. ${covered.length ? `In ${fig.n(covered.length)} of them the sister plant's spare covers the gap.` : "The sister plant's listed spare covers none of them on its own, so the rule decides who waits, and moving part of an order is checked on each decision card."}`
+      ? `${fig.n(short.length)} of ${fig.n(computed.length)} weeks carry a capacity shortfall at ${fig.text(s.plant.name)} once programme demand is counted. ${covered.length ? `In ${fig.n(covered.length)} of them the sister plant's spare covers the gap.` : "The sister plant's listed spare covers none of them on its own, so the rule decides who waits, and moving part of an order is checked on each decision card."}`
       : `All ${fig.n(computed.length)} weeks fit at ${fig.text(s.plant.name)}, programme demand included.`,
     tiles: [
       { label: "Group projects", value: fig.m3(internal), note: `${fig.n(share)}% of all demand, programmes included` },

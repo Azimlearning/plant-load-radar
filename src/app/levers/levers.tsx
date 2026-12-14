@@ -12,7 +12,7 @@ export function Levers({ model, counts }: { model: LeversModel; counts?: NavCoun
     <Shell counts={counts} current="/levers" banner={model.banner} title={model.title} lede={<Intro text={model.intro} />}>
       <section className="card" aria-labelledby="sell-title">
         <h2 id="sell-title" className="card-title">
-          Spare capacity to sell
+          Saleable spare capacity
         </h2>
         <p className="flag">{sell.summary}</p>
         <Columns label="Free capacity by week: placed, kept for programmes, sellable" data={sell.chart} legend={[{ name: "Placed by the rule", tone: "muted" }, { name: "Kept for programmes", tone: "s1" }, { name: "Sellable", tone: "s2" }]} />
@@ -50,7 +50,7 @@ export function Levers({ model, counts }: { model: LeversModel; counts?: NavCoun
 
       <section className="card" aria-labelledby="patience-title">
         <h2 id="patience-title" className="card-title">
-          Price of patience
+          Rescheduling incentive
         </h2>
         {patience.rows.length === 0 ? (
           <p>{patience.empty}</p>
@@ -66,7 +66,7 @@ export function Levers({ model, counts }: { model: LeversModel; counts?: NavCoun
                     <th scope="col">Moved to</th>
                     <th scope="col">Lost if it walks</th>
                     <th scope="col">Chance it walks</th>
-                    <th scope="col">Worth offering to wait</th>
+                    <th scope="col">Deferral offer recommended</th>
                     <th scope="col">Rule still ahead by</th>
                   </tr>
                 </thead>
@@ -111,7 +111,7 @@ export function Levers({ model, counts }: { model: LeversModel; counts?: NavCoun
                 <th scope="col">Customer</th>
                 <th scope="col">Pays in</th>
                 <th scope="col">Margin per m³</th>
-                <th scope="col">Financing the wait, per m³</th>
+                <th scope="col">Deferral financing, per m³</th>
                 <th scope="col">Margin left, per m³</th>
                 <th scope="col">Share of margin eaten</th>
               </tr>

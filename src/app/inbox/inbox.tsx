@@ -3,7 +3,10 @@
 // src/data/inbox.ts, which records them (see inbox.test.tsx).
 
 import { bookRequest } from "../book-actions";
+import type { ReactNode } from "react";
+import Link from "next/link";
 import { Segments } from "../charts";
+import { Icon } from "../icons";
 import { Intro } from "../intro";
 import { NameInput } from "../name-input";
 import { MAX_NAME } from "@/ledger/decide";
@@ -27,7 +30,7 @@ function ChipItem({ chip }: { chip: Chip }) {
   );
 }
 
-function Order({ line, parties }: { line: LineView; parties: InboxModel["parties"] }) {
+function Order({ line, parties, hideReasons }: { line: LineView; parties: InboxModel["parties"]; hideReasons?: boolean }) {
   return (
     <div className="order">
       <ul className="chips" aria-label="What was read from the message">
@@ -41,17 +44,14 @@ function Order({ line, parties }: { line: LineView; parties: InboxModel["parties
         <span className="muted">· Matched to: {line.party}</span>
         {line.relation ? <span className="muted">· {line.relation}</span> : null}
       </p>
-      {line.needsPerson ? (
-        <div>
-          <p className="check">Needs a person to check</p>
-          <ul className="reasons">
-            {line.reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
+      {hideReasons ? null : line.needsPerson ? (
+        <div className="add-row">
+          <p className="warn-line" role="note">
+            <Icon name="alert" size={14} /> Needs a person: {line.reasons.join("; ")}
+          </p>
           {line.fix && parties.length > 0 ? (
-            <details className="fix">
-              <summary>Complete and add to the board</summary>
+            <details className="fix fix-action">
+              <summary className="button small">Complete and add to the board</summary>
               <form className="form" action={bookRequest}>
                 <input type="hidden" name="from" value="/inbox" />
                 <div className="row">
@@ -91,15 +91,16 @@ function Order({ line, parties }: { line: LineView; parties: InboxModel["parties
           ) : null}
         </div>
       ) : (
-        <p className="muted">Nothing to check: every field is confirmed and a reference is given.</p>
+        <p className="ok-line">✓ Nothing to check: every field is confirmed and a reference is given.</p>
       )}
     </div>
   );
 }
 
-export function Message({ m, parties = [] }: { m: MessageView; parties?: InboxModel["parties"] }) {
+export function Message({ m, parties = [], hideReasons, head, footer, className, id }: { m: MessageView; parties?: InboxModel["parties"]; hideReasons?: boolean; head?: ReactNode; footer?: ReactNode; className?: string; id?: string }) {
   return (
-    <article className="card msg" aria-label={`Message from ${m.sender}`}>
+    <article id={id} className={`card msg${className ? ` ${className}` : ""}`} aria-label={`Message from ${m.sender}`}>
+      {head}
       <div className="msg-head">
         <span className="tag">{m.channel}</span>
         <span>{m.sender}</span>
@@ -115,13 +116,23 @@ export function Message({ m, parties = [] }: { m: MessageView; parties?: InboxMo
       ))}
       {m.ignored ? <p className="muted">No order in this message, so nothing is added to the board.</p> : null}
       {m.lines.map((l, i) => (
-        <Order key={i} line={l} parties={parties} />
+        <Order key={i} line={l} parties={parties} hideReasons={hideReasons} />
       ))}
+      {footer}
     </article>
   );
 }
 
-export function Inbox({ model, counts }: { model: InboxModel; counts?: NavCounts }) {
+export type InboxFilter = "check" | "ready" | "all";
+const FILTERS: { key: InboxFilter; label: string }[] = [
+  { key: "check", label: "Needs a person" },
+  { key: "ready", label: "Ready" },
+  { key: "all", label: "All" },
+];
+
+export function Inbox({ model, counts, show = "all" }: { model: InboxModel; counts?: NavCounts; show?: InboxFilter }) {
+  const count = (f: InboxFilter) => model.messages.filter((m) => f === "all" || (f === "check" ? m.needsPerson : !m.needsPerson)).length;
+  const shown = model.messages.filter((m) => show === "all" || (show === "check" ? m.needsPerson : !m.needsPerson));
   return (
     <Shell counts={counts} current="/inbox" banner={model.banner} title={model.title} lede={<>
         <Intro text={model.summary} more={<p>{model.readerNote}</p>} />
@@ -132,7 +143,14 @@ export function Inbox({ model, counts }: { model: InboxModel; counts?: NavCounts
           {model.bookError}
         </p>
       ) : null}
-      {model.messages.map((m) => (
+      <nav className="filter-tabs" aria-label="Show messages">
+        {FILTERS.map((f) => (
+          <Link key={f.key} className="button small secondary" href={`/inbox?show=${f.key}`} aria-current={show === f.key ? "page" : undefined}>
+            {f.label} ({count(f.key)})
+          </Link>
+        ))}
+      </nav>
+      {shown.map((m) => (
         <Message key={m.key} m={m} parties={model.parties} />
       ))}
     </Shell>

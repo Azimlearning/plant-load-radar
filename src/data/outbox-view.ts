@@ -35,7 +35,7 @@ export function buildOutbox(rows: readonly OutboxRow[]): OutboxModel {
   return {
     title: "Outbox",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Messages a named person approved on the decisions page. Nothing was sent automatically: this demo has no WhatsApp or Teams connection. Send on WhatsApp opens WhatsApp with the approved words typed in; you pick the chat and press send yourself. In production, the WhatsApp Business Platform would send from Chin Hin's own number after the same approval.",
+    intro: rows.length ? `${rows.length === 1 ? "One approved message" : `${rows.length} approved messages`}, ready to send by hand.` : "Nothing approved yet.",
     empty: "Nothing is in the outbox yet. Approve and send a decision to see its messages here.",
     messages: [...rows]
       .sort((a, b) => a.sentAt.localeCompare(b.sentAt) || a.id.localeCompare(b.id))

@@ -10,8 +10,9 @@ import { buildLoadRows, buildStrip, gaugeOf, type Gauge, type LoadRow, type Load
 import { weekStart } from "@/core/weeks";
 import { toPlannedWeekCapacities, toPricedRequests, toWeekCapacities } from "./scenario";
 import type { Week } from "@/core/types";
-import { pctOf, type BarDatum, type ColumnDatum } from "./chart";
+import { pctOf, type BarDatum, type BulletDatum } from "./chart";
 import type { DemoHistory, LedgerRow, SyntheticScenario } from "./schema";
+
 
 export interface OverviewKpi {
   id: string;
@@ -60,7 +61,7 @@ export interface OverviewModel {
   /** Every week in the horizon as a load row, on one scale. */
   load: LoadRow[];
   /** Demand by week, internal and external stacked, against free capacity (the brief's "viewed together"). */
-  demand: ColumnDatum[];
+  demand: BulletDatum[];
   /** The first open decision's requests as bars of ringgit at stake. */
   queue: BarDatum[];
   recent: DecisionItem[];
@@ -106,7 +107,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
       label: "Available capacity",
       value: fig.n(free),
       unit: "m³",
-      note: `free after confirmed orders, ${fig.n(shown.length)} weeks`,
+      note: `available after confirmed orders, ${fig.n(shown.length)} weeks`,
       tone: "neutral",
       help: "Plant capacity minus volume already committed to confirmed orders and reserved slots, summed over the weeks shown.",
     },
@@ -124,7 +125,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
       label: "Capacity shortfall",
       value: fig.n(shortfall),
       unit: "m³",
-      note: `${fig.n(shortWeeks.length)} ${shortWeeks.length === 1 ? "week" : "weeks"} short · ${fig.n(coveredShown.length)} covered by building ahead`,
+      note: `${fig.n(shortWeeks.length)} ${shortWeeks.length === 1 ? "week" : "weeks"} short · ${fig.n(coveredShown.length)} covered by build-ahead`,
       tone: shortfall > 0 ? "alert" : "neutral",
       help: "How far requests exceed free capacity, added up over the short weeks. A week that stock built earlier can cover is still counted here.",
     },
@@ -142,17 +143,17 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
   const attention: AttentionItem[] = [
     ...waiting.map((r) => ({
       tone: "critical" as const,
-      title: `${fig.week(r.week)} is ${fig.m3(r.shortM3)} short`,
+      title: `${fig.week(r.week)}: ${fig.m3(r.shortM3)} capacity shortfall`,
       detail: `${fig.n(r.served.length + r.deferred.length)} requests compete for ${fig.m3(r.freeM3)}. Review the ranking and record who goes first.`,
       href: "/decisions",
-      cta: "Review & decide",
+      cta: "Allocation approval",
     })),
     ...coveredShown.map((c) => ({
       tone: "warning" as const,
-      title: `${fig.week(c.week)} is covered by building ahead`,
-      detail: "No allocation call needed, but the build-ahead plan should be confirmed at the weekly huddle.",
+      title: `${fig.week(c.week)} is covered by build-ahead`,
+      detail: "No allocation call needed, but the build-ahead plan should be confirmed at the weekly planning review.",
       href: "/huddle",
-      cta: "Open huddle",
+      cta: "Open planning review",
     })),
     ...(earlyWarning.length > 0
       ? [
@@ -179,13 +180,13 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
         const top = served[0];
         return {
           weekName: fig.week(first.week),
-          headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} short`,
+          headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} shortfall`,
           free: fig.m3(first.freeM3),
           wanted: fig.m3(first.demandM3),
           served,
           moved,
           strip: buildStrip(first, served, moved, fig),
-          lead: top ? `The rule ranks ${top.who} first: ${top.value} at stake if it waits one more week.` : "",
+          lead: top ? `Recommended priority: ${top.who}, with ${top.value} cost of a one-week delay.` : "",
         };
       })()
     : null;
@@ -197,22 +198,22 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
 
   const sideOf = (w: Week, side: "internal" | "external") => reqs.filter((r) => r.requestedWeek === w && r.side === side).reduce((t, r) => t + r.volumeM3, 0);
   const top = Math.max(...shown.map((b) => Math.max(b.requestedM3, b.freeM3)), 1);
-  const demand: ColumnDatum[] = shown.map((b) => {
+  const demand: BulletDatum[] = shown.map((b) => {
     const internal = sideOf(b.week, "internal");
     const external = sideOf(b.week, "external");
-    const gap = b.spareM3 < 0 ? `${fig.m3(-b.spareM3)} short` : `${fig.m3(b.spareM3)} spare`;
+    const short = b.spareM3 < 0;
+    const gap = short ? `${fig.m3(-b.spareM3)} shortfall` : `${fig.m3(b.spareM3)} available`;
     return {
       key: b.week,
       label: fig.week(b.week),
-      sub: gap,
-      parts: [
-        { name: "Internal projects", pct: pctOf(internal, top), tone: "s1" as const },
-        { name: "Outside customers", pct: pctOf(external, top), tone: "s2" as const },
-      ],
-      markerPct: pctOf(b.freeM3, top),
-      value: fig.n(b.requestedM3),
+      sub: fig.text(formatDayShort(weekStart(b.week))),
+      freePct: pctOf(b.freeM3, top),
+      fitPct: pctOf(Math.min(b.requestedM3, b.freeM3), top),
+      overPct: pctOf(Math.max(0, b.requestedM3 - b.freeM3), top),
+      short,
+      value: gap,
+      asked: b.requestedM3 > 0 ? `${fig.m3(b.requestedM3)} requested of ${fig.m3(b.freeM3)} available` : `${fig.m3(b.freeM3)} available, no demand`,
       tip: `${fig.week(b.week)}: ${fig.m3(internal)} internal, ${fig.m3(external)} outside, ${fig.m3(b.freeM3)} free, ${gap}`,
-      strong: b.spareM3 < 0,
     };
   });
 
@@ -232,7 +233,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
             pct: pctOf(e.valueRM, most),
             tone: serve ? ("s1" as const) : ("muted" as const),
             value: fig.rm(e.valueRM),
-            tip: `${who}: ${fig.rm(e.valueRM)} at stake if it waits a week; ${verdict.toLowerCase()}`,
+            tip: `${who}: ${fig.rm(e.valueRM)} cost of a one-week delay; ${verdict.toLowerCase()}`,
           };
         });
       })()
@@ -242,8 +243,8 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
     ? {
         status: waiting.length > 1 ? `${fig.n(waiting.length)} decisions needed` : "Decision needed",
         tone: "critical",
-        headline: `${fig.week(first.week)} is ${fig.m3(first.shortM3)} short`,
-        line: `${fig.n(first.served.length + first.deferred.length)} requests compete for ${fig.m3(first.freeM3)} of free capacity, with ${fig.m3(first.demandM3)} requested.`,
+        headline: `${fig.week(first.week)}: ${fig.m3(first.shortM3)} capacity shortfall`,
+        line: `${fig.n(first.served.length + first.deferred.length)} requests compete for ${fig.m3(first.freeM3)} of available capacity, with ${fig.m3(first.demandM3)} requested.`,
         context: `Planning date ${planningDate} · data through ${historyTo}`,
         gauge: gaugeOf(first.freeM3, first.demandM3, fig),
       }
@@ -253,7 +254,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
           status: "No requests yet",
           tone: "ok",
           headline: "The board is empty",
-          line: "Add an order from Read a new message (type, paste, a photo or a voice note) or book one directly, and the board, the ranking and the decisions fill up as you go.",
+          line: "Add an order from Order capture (type, paste, a photo or a voice note) or book one directly, and the board, the ranking and the decisions fill up as you go.",
           context: `Planning date ${planningDate} · data through ${historyTo}`,
           gauge: null,
         }
@@ -261,7 +262,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
         status: "No decision waiting",
         tone: "ok",
         headline: "Every short week is decided",
-        line: `${fig.n(shortWeeks.length)} short ${shortWeeks.length === 1 ? "week" : "weeks"} in the horizon; each has a recorded decision or is covered by building ahead.`,
+        line: `${fig.n(shortWeeks.length)} short ${shortWeeks.length === 1 ? "week" : "weeks"} in the horizon; each has a recorded decision or is covered by build-ahead.`,
         context: `Planning date ${planningDate} · data through ${historyTo}`,
         gauge: null,
       };

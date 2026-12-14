@@ -40,7 +40,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   await connection();
   const q = await searchParams;
   const one = (v: string | string[] | undefined): string | undefined => (typeof v === "string" ? v : undefined);
-  const params = { text: one(q.text), channel: one(q.channel), sample: one(q.sample), csv: one(q.csv), chat: one(q.chat), reader: one(q.reader), photo: one(q.photo), voice: one(q.voice), addError: one(q.addError) };
+  const params = { text: one(q.text), channel: one(q.channel), sample: one(q.sample), csv: one(q.csv), chat: one(q.chat), reader: one(q.reader), photo: one(q.photo), voice: one(q.voice), addError: one(q.addError) ?? one(q.bookError) };
   const scenario = await loadScenario();
   const { known, samples: base } = loadCaptureInputs();
   const samples = [...base, ...loadMixedSamples()];

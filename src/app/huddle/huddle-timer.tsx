@@ -24,7 +24,7 @@ export function HuddleTimer({ minutes, initial }: { minutes: number; initial: st
     <div className="timer" role="timer" aria-live="off">
       <span className="timer-clock">{text}</span>
       <button type="button" className="secondary" onClick={() => setRunning((r) => !r)}>
-        {running ? "Pause" : left === null ? "Start the huddle" : "Resume"}
+        {running ? "Pause" : left === null ? "Start the review" : "Resume"}
       </button>
       <button type="button" className="secondary" onClick={() => { setRunning(false); setLeft(null); }}>
         Reset

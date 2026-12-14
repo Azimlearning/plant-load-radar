@@ -2,12 +2,12 @@
 // It performs no arithmetic and formats no numbers; every figure it prints is a string from src/data/board.ts,
 // which records them (see board.test.tsx, the "every figure comes from the model" check).
 
-import { Glossary } from "./glossary";
+import { Note } from "./roles";
 import Link from "next/link";
 import { SlotTable } from "./calloffs/calloffs";
 import { Shell, type NavCounts } from "./shell";
-import { FocusStrip } from "./load-strip";
 import { Tabs } from "./tabs";
+import { Bullets } from "./charts";
 import type { Bar, BoardModel, Chart, Line, RecommendationView } from "@/data/board";
 
 // ---- chart geometry (pixels in the SVG's own coordinate system; not data) ----------------------------
@@ -110,7 +110,7 @@ export function LineItem({ line, rank }: { line: Line; rank?: number }) {
       <div className="line-main">
         {rank !== undefined ? <span className="rank" data-rank={rank} aria-hidden="true" /> : null}
         <span className="line-who">{line.who}</span>
-        <span className="tag">{line.side === "internal" ? "Internal" : "Outside"}</span>
+        <span className="tag">{line.side === "internal" ? "Internal" : "External"}</span>
       </div>
       <div className="line-sub">
         {line.volume}
@@ -126,22 +126,19 @@ export function LineItem({ line, rank }: { line: Line; rank?: number }) {
 function RecommendationPanel({ rec, actionsNote }: { rec: RecommendationView; actionsNote: string }) {
   return (
     <>
-      {rec.strip ? <FocusStrip strip={rec.strip} caption="The recommendation on free capacity after confirmed orders" /> : null}
       <div className="two-col">
         <div>
-          <h3 className="col-title">Recommended: serve this week</h3>
+          <h3 className="col-title">Recommended: allocate this week</h3>
           <ul className="lines">{rec.served.map((l, i) => <LineItem key={l.who + l.volume} line={l} rank={i + 1} />)}</ul>
         </div>
         <div>
-          <h3 className="col-title">Recommended: move to the next free week</h3>
+          <h3 className="col-title">Recommended: reschedule to the next available week</h3>
           <ul className="lines">{rec.moved.map((l, i) => <LineItem key={l.who + l.volume} line={l} rank={rec.served.length + i + 1} />)}</ul>
         </div>
       </div>
-      <p className="rule-note">
-        The rule serves whichever request has more ringgit at stake. Nothing confirmed is bumped, and a request that
-        loses is offered the next week with room rather than refused. This is a recommendation for a person to review,
-        not an optimum: it is only as good as the inputs in &quot;How the ranking works&quot; below.
-      </p>
+      <Note more={<p>Nothing confirmed is bumped, and a request that loses is offered the next week with room rather than refused. This is a recommendation for a person to review, not an optimum: it is only as good as the inputs in &quot;How the ranking works&quot; below.</p>}>
+        The rule serves whichever request has more ringgit at stake.
+      </Note>
       {rec.decided ? (
         <p className="actions-note" role="status">
           Decided by {rec.decided.by} on {rec.decided.when}: {rec.decided.mode}. See the ledger.
@@ -166,13 +163,13 @@ function PrebuildPanel({ rec }: { rec: RecommendationView }) {
         <>
           <p className="muted">
             AAC can be stocked. With a stock limit of {p.stockCap}, the quiet weeks before this one can cover {p.covers};{" "}
-            {p.dissolves ? "that removes the shortage." : `${p.stillShort} would still be short, so the rule still has to choose.`}
+            {p.dissolves ? "that removes the shortage." : `${p.stillShort} would remain a shortfall, so prioritisation is still required.`}
           </p>
           <ul className="moves">{p.moves.map((m) => <li key={m}>{m}</li>)}</ul>
           {!p.dissolves && (
             <div className="two-col">
               <div>
-                <h4 className="sub-title">Then served</h4>
+                <h4 className="sub-title">Then allocated</h4>
                 <ul className="lines">{p.served.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
               </div>
               <div>
@@ -204,11 +201,11 @@ function WhatIfPanel({ model }: { model: BoardModel }) {
       </p>
       <div className="two-col">
         <div>
-          <h3 className="col-title">Serve this week</h3>
+          <h3 className="col-title">Allocate this week</h3>
           <ul className="lines">{w.served.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
         </div>
         <div>
-          <h3 className="col-title">Move to the next free week</h3>
+          <h3 className="col-title">Reschedule to the next available week</h3>
           <ul className="lines">{w.moved.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
         </div>
       </div>
@@ -268,7 +265,7 @@ function Methodology() {
         <summary>The rule, in one line</summary>
         <p className="muted">
           For each short week, every competing request is priced as the ringgit lost if it waits one more week. The
-          request with more at stake is served first; the others are offered the next week that has room. Within about
+          request with more at stake is allocated first; the others are offered the next week that has room. Within about
           the close-call band the call is treated as a tie, and whoever confirmed first goes first.
         </p>
       </details>
@@ -320,17 +317,17 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
       counts={counts}
       current="/board"
       banner={model.banner}
-      title="Capacity & ranking"
+      title="Capacity & prioritisation"
       lede={
         <>
           <p>{`${model.plant} · ${model.product} · ${model.range}`}</p>
-          <p>Where a week is short, the rule ranks requests by the ringgit at stake.</p>
+          <p>In a shortfall week, requests are prioritised by cost of delay.</p>
         </>
       }
       actions={
         first && !first.decided ? (
           <Link className="button" href="/decisions">
-            Review & decide
+            Allocation approval
           </Link>
         ) : undefined
       }
@@ -344,19 +341,13 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
           </div>
         ))}
       </section>
-      <Glossary terms={["free", "stake", "float", "buildAhead", "closeCall"]} />
 
       <div className="split">
         <section className="card" aria-labelledby="chart-title">
           <h2 id="chart-title" className="card-title">
-            Spare or short capacity, by week
+            Demand vs. available capacity
           </h2>
-          <p className="muted">Cubic metres left after confirmed orders and this week&apos;s new requests.</p>
-          <p className="scroll-hint">Narrow screen: scroll the chart sideways to see every week, or open the table below.</p>
-          <div className="chart-scroll" tabIndex={0} role="group" aria-label="Scrollable chart">
-            <ChartSvg chart={model.chart} />
-          </div>
-          <Legend />
+          <Bullets label="Demand vs. available capacity, by week" data={model.bullets} />
           {model.covered.map((c) => (
             <div key={c.weekName} className="chart-note" aria-labelledby={`covered-${c.weekName}`} role="group">
               <p>
@@ -379,7 +370,7 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
                     <th scope="col">Committed</th>
                     <th scope="col">Free</th>
                     <th scope="col">New requests</th>
-                    <th scope="col">Spare or short</th>
+                    <th scope="col">Capacity position</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -504,10 +495,6 @@ export function Board({ model, counts }: { model: BoardModel; counts?: NavCounts
       )}
 
       <Methodology />
-
-      <footer className="footer">
-        <p>{model.notBuilt}</p>
-      </footer>
     </Shell>
   );
 }

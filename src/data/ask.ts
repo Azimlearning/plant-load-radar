@@ -1,4 +1,4 @@
-// View-model for "Ask the board". The question has one fixed shape (can we take N m3 in week W?), answered by the
+// View-model for "Capacity enquiry". The question has one fixed shape (can we take N m3 in week W?), answered by the
 // calculator. It claims no understanding of free text. Every number goes through `Figures`.
 
 import { AskError, canTake } from "@/core/ask";
@@ -51,7 +51,7 @@ export interface QuestionReading {
   note?: string;
 }
 
-/** Ask the board, plus "Book it" for an answer with room, and the reason a booking was refused. */
+/** Capacity enquiry, plus "Book it" for an answer with room, and the reason a booking was refused. */
 export function buildAsk(s: SyntheticScenario, params: { week?: string; volume?: string; q?: string; bookError?: string }, reading: QuestionReading = {}): AskModel {
   const m = answer(s, params, reading);
   const bookError = isCaptureRefusal(params.bookError) ? CAPTURE_REFUSAL_TEXT[params.bookError] : null;
@@ -81,7 +81,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
   const weekOptions = [...weeks].sort((a, b) => a.week.localeCompare(b.week)).map((w) => ({ value: w.week, label: fig.week(w.week) }));
 
   const base = {
-    title: "Ask the board",
+    title: "Capacity enquiry",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     intro: "Can we take this volume in this week? Ask in your own words or use the form; the calculator answers. It is not a chatbot and it does not guess.",
     weekOptions,
@@ -110,7 +110,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
     // The reader's words may quote the asker's digits ("week 44", "3 Nov"): registered, since they are the asker's.
     const by = reading.readBy ? ` Read by ${fig.text(reading.readBy)}; the answer is the calculator's.` : "";
     const read = `Read as: ${what}${place} (${fig.text(parsed.weekHow)}).${by}`;
-    const facts = [`${fig.m3(a.freeM3)} free after confirmed orders`, `${fig.m3(a.requestedM3)} already requested for that week`];
+    const facts = [`${fig.m3(a.freeM3)} available after confirmed orders`, `${fig.m3(a.requestedM3)} already requested for that week`];
     let answer: NonNullable<AskModel["answer"]>;
     let reply: string;
     if (a.verdict === "fits") {
@@ -120,12 +120,12 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
       const monday = fig.text(formatDayShort(weekStart(next.week)));
       answer = {
         tone: a.verdict === "contests" ? "maybe" : "no",
-        headline: `Yes in ${fig.week(next.week)} (${fig.m3(next.spareM3)} free). ${fig.week(a.week)} would go ${fig.m3(shortBy)} short.`,
-        detail: [read, ...facts, a.verdict === "contests" ? "In the asked week it fits only if requests already asking for it lose, and the rule decides that by the ringgit at stake." : "In the asked week it is more than is free after confirmed orders, and confirmed orders are never bumped."],
+        headline: `Yes in ${fig.week(next.week)} (${fig.m3(next.spareM3)} free). ${fig.week(a.week)} would carry a ${fig.m3(shortBy)} shortfall.`,
+        detail: [read, ...facts, a.verdict === "contests" ? "In the asked week it fits only if requests already asking for it lose, and the rule decides that by the ringgit at stake." : "In the asked week it is more than is available after confirmed orders, and confirmed orders are never bumped."],
       };
       reply = `Hi, ${fig.week(a.week)} is fully booked. We can supply ${fig.m3(a.volumeM3)}${place} from ${monday} (${fig.week(next.week)}). Shall I lock that in?`;
     } else {
-      answer = { tone: "no", headline: `No week in this horizon has room for ${fig.m3(a.volumeM3)} outright. ${fig.week(a.week)} would go ${fig.m3(shortBy)} short.`, detail: [read, ...facts] };
+      answer = { tone: "no", headline: `No week in this horizon has room for ${fig.m3(a.volumeM3)} outright. ${fig.week(a.week)} would carry a ${fig.m3(shortBy)} shortfall.`, detail: [read, ...facts] };
       reply = `Hi, we cannot confirm ${what}${place} yet. We will come back to you with the next available week.`;
     }
     return { ...base, example: none.example, question: q, reply, form: { week: parsed.week, volume: String(parsed.volumeM3) }, error: null, answer, allowedFigures: fig.all() };
@@ -142,7 +142,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
   try {
     const a = canTake(weeks, reqs, form.week, volume);
     const head = `${fig.m3(a.volumeM3)} in ${fig.week(a.week)}`;
-    const facts = [`${fig.m3(a.freeM3)} free after confirmed orders`, `${fig.m3(a.requestedM3)} already requested for that week`];
+    const facts = [`${fig.m3(a.freeM3)} available after confirmed orders`, `${fig.m3(a.requestedM3)} already requested for that week`];
     const next = a.nextWeek ? `The next week with room for it outright is ${fig.week(a.nextWeek)}.` : "No later week in this horizon has room for it outright.";
     let answer: NonNullable<AskModel["answer"]>;
     if (a.verdict === "fits") {
@@ -150,7 +150,7 @@ function answer(s: SyntheticScenario, params: { week?: string; volume?: string; 
     } else if (a.verdict === "contests") {
       answer = { tone: "maybe", headline: `Only by contesting other requests: ${head}.`, detail: [...facts, "It fits only if requests already asking for that week lose, so the rule would decide by the ringgit at stake.", next] };
     } else {
-      answer = { tone: "no", headline: `No: ${head} does not fit.`, detail: [...facts, "That is more than the week has free after confirmed orders, and confirmed orders are never bumped.", next] };
+      answer = { tone: "no", headline: `No: ${head} does not fit.`, detail: [...facts, "That is more than the week has available after confirmed orders, and confirmed orders are never bumped.", next] };
     }
     // Read the registry only after every figure above has been formatted.
     return { ...base, ...none, form, error: null, answer, allowedFigures: fig.all() };

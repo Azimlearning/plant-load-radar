@@ -54,7 +54,7 @@ export async function decide(formData: FormData): Promise<void> {
 }
 
 /**
- * "Send to the huddle": flag a waiting decision for the weekly huddle instead of deciding it alone. A marker only: it
+ * "Refer to planning review": flag a waiting decision for the weekly huddle instead of deciding it alone. A marker only: it
  * records no decision and changes no figure. The form's text goes to `checkHuddleFlag`, which refuses an unnamed person,
  * a week with no open decision, and a repeat.
  */

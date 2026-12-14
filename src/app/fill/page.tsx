@@ -6,7 +6,7 @@ import { assuranceStore } from "@/ledger/visitor";
 import { signAssurance } from "./actions";
 import { Fill } from "./fill";
 
-export const metadata = { title: "Fill the line" };
+export const metadata = { title: "Line utilisation" };
 
 // Rendered per request: contracts and spare capacity follow this visitor's own contracts, call-offs and order lines.
 export default async function FillPage({ searchParams }: PageProps<"/fill">) {

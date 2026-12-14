@@ -1,4 +1,4 @@
-// Server-side only. The counts beside the navigation items (slide 9: "Orders inbox (3)", "Decisions (1)"), formatted by
+// Server-side only. The counts beside the navigation items (slide 9: "Order inbox (3)", "Decisions (1)"), formatted by
 // the same `Figures` as everything else and computed from the same sources as the pages they point to.
 
 import { Figures } from "@/data/board";

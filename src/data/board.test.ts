@@ -61,7 +61,7 @@ describe("the board model for the committed scenario", () => {
 
   it("the headline is week 43, 2,000 m³ short", () => {
     expect(rec.week).toBe("2026-W43");
-    expect(rec.headline).toBe("Week 43 is 2,000 m³ short");
+    expect(rec.headline).toBe("Week 43: 2,000 m³ capacity shortfall");
   });
 
   it("serves Velquin at a week of late-handover cost: 7 x the daily rate", () => {
@@ -140,7 +140,7 @@ describe("the chart model", () => {
   });
 
   it("the screen-reader summary names the short week", () => {
-    expect(model.chart.summary).toMatch(/Week 43 is 2,000 m³ short/);
+    expect(model.chart.summary).toMatch(/Week 43: 2,000 m³ capacity shortfall/);
   });
 
   it("the table twin has a row per week and agrees with the bars", () => {

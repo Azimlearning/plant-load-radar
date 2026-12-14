@@ -157,10 +157,6 @@ export function Value({ model, counts }: { model: ValueModel; counts?: NavCounts
         </ul>
         <p className="muted">{model.doNotSay}</p>
       </section>
-
-      <footer className="footer">
-        <p>{model.footnote}</p>
-      </footer>
     </Shell>
   );
 }

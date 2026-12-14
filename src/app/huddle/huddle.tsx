@@ -13,7 +13,7 @@ function LineItem({ line }: { line: Line }) {
     <li className="line-item">
       <div className="line-main">
         <span className="line-who">{line.who}</span>
-        <span className="tag">{line.side === "internal" ? "Internal" : "Outside"}</span>
+        <span className="tag">{line.side === "internal" ? "Internal" : "External"}</span>
       </div>
       <div className="line-sub">
         {line.volume}
@@ -65,11 +65,11 @@ export function Huddle({ model, minutes, counts }: { model: HuddleModel; minutes
               </p>
               <div className="two-col">
                 <div>
-                  <h4 className="col-title">Serve this week</h4>
+                  <h4 className="col-title">Allocate this week</h4>
                   <ul className="lines">{d.served.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
                 </div>
                 <div>
-                  <h4 className="col-title">Move to the next free week</h4>
+                  <h4 className="col-title">Reschedule to the next available week</h4>
                   <ul className="lines">{d.moved.map((l) => <LineItem key={l.who + l.volume} line={l} />)}</ul>
                 </div>
               </div>
@@ -94,7 +94,7 @@ export function Huddle({ model, minutes, counts }: { model: HuddleModel; minutes
               <ul className="moves">{c.moves.map((m) => <li key={m}>{m}</li>)}</ul>
             </div>
           ))}
-          <p className="rule-note">No request has to wait if the plant builds ahead as above. It is a production plan for the huddle to confirm; this page changes nothing.</p>
+          <p className="rule-note">No request has to wait if the plant builds ahead as above. It is a production plan for the planning review to confirm; this page changes nothing.</p>
         </section>
       ) : null}
 
@@ -137,10 +137,6 @@ export function Huddle({ model, minutes, counts }: { model: HuddleModel; minutes
           <ul className="reasons">{model.credits.map((c) => <li key={c.line}>{c.line}</li>)}</ul>
         </section>
       ) : null}
-
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

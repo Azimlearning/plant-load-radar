@@ -7,6 +7,7 @@
 import { marginSensitivity, type Sensitivity } from "./sensitivity";
 import { dailyDelayRateRM } from "@/core/costs";
 import { formatDayShort } from "@/core/dates";
+import { pctOf, type BulletDatum } from "./chart";
 import { coveredByPrebuild, prebuildAlternative, recommend, weekBalances, type Recommendation, type WeekBalance } from "@/core/planner";
 import type { Week } from "@/core/types";
 import { weekNumberOf, weekStart, type WeekLabel } from "@/core/weeks";
@@ -165,6 +166,8 @@ export interface BoardModel {
   banner: string;
   kpis: Kpi[];
   chart: Chart;
+  /** The same weeks as bullet bars (L30). */
+  bullets: BulletDatum[];
   recommendations: RecommendationView[];
   /** Short weeks that building ahead covers completely (slide 9): no decision, a plan the huddle confirms. */
   covered: CoveredView[];
@@ -257,7 +260,7 @@ function whatIfView(s: SyntheticScenario, fig: Figures, week: Week | undefined):
   return {
     title: `What if ${card.name} had ${fig.n(floatDays)} days of float?`,
     intro: "Same week, same rule, same calculator. Only the project's float changes. Nothing here is recorded.",
-    headline: `${fig.week(rec.week)} is still ${fig.m3(rec.shortM3)} short`,
+    headline: `${fig.week(rec.week)}: ${fig.m3(rec.shortM3)} shortfall remaining`,
     served: fmt.servedLines(rec),
     moved: fmt.movedLines(rec),
     note: `A project with float can absorb a short wait, so its cost of delay is ${fig.rm(0)} and an outside order can go first. The rule protects outside margin too.`,
@@ -318,14 +321,31 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
   });
   const shortWeeks = allBalances.filter((b) => b.spareM3 < 0);
   const shownShort = balances.filter((b) => b.spareM3 < 0);
+  const bulletTop = Math.max(...balances.map((b) => Math.max(b.requestedM3, b.freeM3)), 1);
+  const bullets: BulletDatum[] = balances.map((b) => {
+    const short = b.spareM3 < 0;
+    const gap = short ? `${fig.m3(-b.spareM3)} shortfall` : `${fig.m3(b.spareM3)} available`;
+    return {
+      key: b.week,
+      label: fig.week(b.week),
+      sub: fig.text(formatDayShort(weekStart(b.week))),
+      freePct: pctOf(b.freeM3, bulletTop),
+      fitPct: pctOf(Math.min(b.requestedM3, b.freeM3), bulletTop),
+      overPct: pctOf(Math.max(0, b.requestedM3 - b.freeM3), bulletTop),
+      short,
+      value: gap,
+      asked: b.requestedM3 > 0 ? `${fig.m3(b.requestedM3)} requested of ${fig.m3(b.freeM3)} available` : `${fig.m3(b.freeM3)} available, no demand`,
+      tip: `${fig.week(b.week)}: ${fig.m3(b.requestedM3)} requested, ${fig.m3(b.freeM3)} available, ${gap}`,
+    };
+  });
   const chart: Chart = {
     extentM3: extent,
     ticks,
     bars,
     summary:
       shownShort.length === 0
-        ? "Spare capacity by week. No week is short."
-        : `Spare or short capacity by week. ${shownShort.map((b) => `${fig.week(b.week)} is ${fig.m3(b.spareM3)} short`).join("; ")}.`,
+        ? "Available capacity by week. No week carries a shortfall."
+        : `Capacity position by week. ${shownShort.map((b) => `${fig.week(b.week)}: ${fig.m3(b.spareM3)} capacity shortfall`).join("; ")}.`,
   };
 
   // Recommendations -------------------------------------------------------------------------------------
@@ -347,9 +367,9 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
       decided: decidedBy.has(r.week)
         ? { by: decidedBy.get(r.week)!.approvedBy, when: decidedBy.get(r.week)!.decidedAt.slice(0, 10), mode: decidedBy.get(r.week)!.mode === "changed-by-scheduler" ? "changed by the scheduler" : "approved as recommended" }
         : null,
-      headline: `${fig.week(r.week)} is ${fig.m3(r.shortM3)} short`,
-      freeText: `${fig.m3(r.freeM3)} free after confirmed orders`,
-      wantedText: `${fig.m3(r.demandM3)} wanted`,
+      headline: `${fig.week(r.week)}: ${fig.m3(r.shortM3)} capacity shortfall`,
+      freeText: `${fig.m3(r.freeM3)} available after confirmed orders`,
+      wantedText: `${fig.m3(r.demandM3)} requested`,
       served: servedLines(r),
       moved: movedLines(r),
       prebuild,
@@ -369,7 +389,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
         .filter((r) => r.week === firstRec.week)
         .map((r) => ({
           who: names.get(r.partyId) ?? r.partyId,
-          side: r.side === "internal" ? "Internal" : "Outside",
+          side: r.side === "internal" ? "Internal" : "External",
           volume: fig.m3(r.volumeM3),
           detail: `confirmed ${r.confirmedOn}`,
         })),
@@ -378,7 +398,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
 
   // KPIs, in the order slide 9 shows them: weeks short, orders to check, decisions waiting, delay cost avoided.
   const kpis: Kpi[] = [
-    { id: "weeks-short", label: "Weeks short", value: fig.n(shortWeeks.length), note: "weeks where demand exceeds free capacity" },
+    { id: "weeks-short", label: "Shortfall weeks", value: fig.n(shortWeeks.length), note: "demand exceeds available capacity" },
     ...(capture
       ? [
           {
@@ -389,7 +409,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
           },
         ]
       : []),
-    { id: "decisions", label: "Decisions waiting", value: fig.n(waiting.length), note: "weeks the rule has to settle that no person has decided yet" },
+    { id: "decisions", label: "Decisions waiting", value: fig.n(waiting.length), note: "no person has decided yet" },
     ...(history
       ? [
           {
@@ -406,7 +426,7 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
             id: "at-stake",
             label: "Ringgit at stake, decided",
             value: fig.rm(ledger.reduce((t, r) => t + r.servedValueRM, 0)),
-            note: `on the side served first across ${fig.n(ledger.length)} logged decision${ledger.length === 1 ? "" : "s"}; what waiting a week would have cost, not a saving`,
+            note: `on the side allocated first across ${fig.n(ledger.length)} logged decision${ledger.length === 1 ? "" : "s"}; what waiting a week would have cost, not a saving`,
           },
         ]
       : []),
@@ -432,12 +452,13 @@ export function buildBoard(s: SyntheticScenario, capture?: CaptureSummary, ledge
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     kpis,
     chart,
+    bullets,
     recommendations,
     covered: coveredWeeks.map((c) => ({
       weekName: fig.week(c.week),
-      headline: `${fig.week(c.week)} is ${fig.m3(c.shortM3)} short, covered by building ahead`,
+      headline: `${fig.week(c.week)}: ${fig.m3(c.shortM3)} shortfall, covered by build-ahead`,
       moves: c.moves.map((m) => `Build ${fig.m3(m.m3)} in ${fig.week(m.fromWeek)} to hold for ${fig.week(m.toWeek)}`),
-      note: `Stock limit ${fig.m3(s.plannerSettings.stockCapM3)}. No request has to wait. This is a proposed production plan for the huddle to confirm; this screen changes nothing.`,
+      note: `Stock limit ${fig.m3(s.plannerSettings.stockCapM3)}. No request has to wait. This is a proposed production plan for the planning review to confirm; this screen changes nothing.`,
     })),
     whatIf: whatIfView(s, fig, recs[0]?.week),
     sensitivity: marginSensitivity(s, fig),

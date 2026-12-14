@@ -1,6 +1,6 @@
 "use server";
 
-// One booking path for Ask the board ("Book it") and the Orders inbox ("Complete and add"); ADR D-34. A server action is
+// One booking path for Capacity enquiry ("Book it") and the Order inbox ("Complete and add"); ADR D-34. A server action is
 // reachable by a direct POST, so it trusts nothing: `checkBooking` re-validates every field, and the return address is
 // one of two known pages.
 
@@ -12,7 +12,7 @@ import { loadScenario } from "@/ledger/scenario-session";
 import { capturedStore } from "@/ledger/visitor";
 
 const PAGES = ["/", "/requests", "/board", "/decisions", "/huddle", "/ask", "/inbox", "/addons", "/levers"] as const;
-const BACK = ["/ask", "/inbox"] as const;
+const BACK = ["/ask", "/inbox", "/inbox/try"] as const;
 
 export async function bookRequest(formData: FormData): Promise<void> {
   const from = formData.get("from");

@@ -49,6 +49,8 @@ export interface AddLine {
   why: string;
   /** The customer name read from the message when it matches no known party: a person may add it as a new outside customer. */
   newCustomer?: string;
+  /** A line held back by a missing field: what was read, prefilled, so a person types the gap and adds it (L30). */
+  fix?: { party: string; date: string; volume: string; reference: string; missing: ("party" | "date" | "volume" | "reference")[] };
 }
 
 export interface TryResult {
@@ -56,6 +58,7 @@ export interface TryResult {
   trace: TraceStep[];
   /** The message text and channel the add form re-sends (the server re-reads it); null for a photo, which only the model can read. */
   add: { text: string; channel: "whatsapp" | "excel"; lines: AddLine[] } | null;
+  capacity: CapacityStatus[];
 }
 
 export interface PhotoOption {
@@ -95,6 +98,8 @@ export interface TryModel {
   addError: string | null;
   notes: string[];
   results: TryResult[];
+  /** Known customers and projects, for the fill-the-gap form (L30). */
+  parties: { value: string; label: string }[];
   readerName: string;
   note: string;
   allowedFigures: string[];
@@ -158,6 +163,32 @@ function matchingStep(p: ProcessedLine[], names: Map<string, string>, fig: Figur
   return { id: "matching", agent: "2 Matching", tool: "Project and customer list", lines: lines.length ? lines : ["Nothing to match."] };
 }
 
+/** The capacity outcome per line as short, coloured parts (L30): the same calculator answer as the planner step. */
+export interface CapacityStatus {
+  tone: "ok" | "wait" | "short" | "none";
+  parts: string[];
+}
+function capacityStatus(p: ProcessedLine[], s: SyntheticScenario, fig: Figures): CapacityStatus[] {
+  const weeks = toWeekCapacities(s);
+  const reqs = toPricedRequests(s);
+  return p.map((l) => {
+    const vol = l.line.volumeM3.value;
+    const by = l.line.neededBy.value;
+    if (vol === null || by === null) return { tone: "none", parts: ["Capacity not validated: volume and date required"] };
+    const week = weekOfDate(by);
+    try {
+      const a = canTake(weeks, reqs, week, vol);
+      const next = a.nextWeek ? `Next available: ${fig.week(a.nextWeek)}` : "No later week available";
+      if (a.verdict === "fits") return { tone: "ok", parts: [fig.week(week), `Within capacity: ${fig.m3(a.freeM3)} available`] };
+      if (a.verdict === "contests") return { tone: "wait", parts: [fig.week(week), `${fig.m3(a.freeM3)} available, ${fig.m3(a.requestedM3)} already requested`, "Prioritised by cost of delay", next] };
+      return { tone: "short", parts: [fig.week(week), "At capacity", next] };
+    } catch (e) {
+      if (e instanceof AskError) return { tone: "none", parts: ["Outside the board's horizon"] };
+      throw e;
+    }
+  });
+}
+
 function plannerStep(p: ProcessedLine[], s: SyntheticScenario, fig: Figures): TraceStep {
   const weeks = toWeekCapacities(s);
   const reqs = toPricedRequests(s);
@@ -169,7 +200,7 @@ function plannerStep(p: ProcessedLine[], s: SyntheticScenario, fig: Figures): Tr
     try {
       const a = canTake(weeks, reqs, week, vol);
       const monday = fig.text(formatDayShort(weekStart(week)));
-      const head = `${fig.m3(vol)} for ${fig.week(week)} (from ${monday}): ${fig.m3(a.freeM3)} free after confirmed orders, ${fig.m3(a.requestedM3)} already requested.`;
+      const head = `${fig.m3(vol)} for ${fig.week(week)} (from ${monday}): ${fig.m3(a.freeM3)} available after confirmed orders, ${fig.m3(a.requestedM3)} already requested.`;
       if (a.verdict === "fits") return `${head} It fits.`;
       const tail = a.nextWeek ? ` The next week with room is ${fig.week(a.nextWeek)}.` : " No later week has room outright.";
       return a.verdict === "contests" ? `${head} It fits only if requests already asking lose; the rule would decide by ringgit.${tail}` : `${head} It does not fit.${tail}`;
@@ -226,10 +257,11 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
   const names = new Map(known.map((k) => [k.id, k.name] as const));
   const sampleOptions = samples.map((m) => ({ id: m.id, label: `${m.sender}: ${fig.text(m.text.length > 70 ? `${m.text.slice(0, 67)}...` : m.text)}` }));
   const base = {
-    title: "Try it: one message becomes a priced decision",
+    title: "Order capture",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro: "Paste a WhatsApp message or a whole chat export, pick a sample, read the sample sales-order export, read a photo of a paper delivery order, or play a WhatsApp voice note. The reader turns it into order lines with a confidence on every field; the calculator checks capacity; a draft question goes to the project planner when anything is unsure. A confirmed order (one with a PO or call-off reference) can then be added to the board by a named person; nothing is sent.",
+    intro: "Submit a WhatsApp message, chat export, delivery-order photo or voice note for order capture.",
     samples: sampleOptions,
+    parties: known.map((k) => ({ value: k.id, label: k.name })),
     readerName,
     readerChoice: (params.reader === "model" ? "model" : "rules") as "rules" | "model",
     modelNote: ctx.modelNote ?? "",
@@ -278,13 +310,36 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
             const asNew = checkLine(s, l, demoReceivedAt(s).slice(0, 10), newCustomerFor(known, l.line.customer.value));
             if (asNew.ok) return { index, label, ready: false, newCustomer: l.line.customer.value, why: `${fig.text(l.line.customer.value)} is not a known customer. Add them as a new outside customer: ${fig.m3(asNew.request.volumeM3)} in ${fig.week(asNew.request.week)}, ${fig.text(asNew.request.reference)}. Priced at the dataset's average price per m³, an assumption.` };
           }
-          if (!out.ok) return { index, label, ready: false, why: CAPTURE_REFUSAL_TEXT[out.error] };
+          if (!out.ok) {
+            const fixable = out.error === "not-firm" || out.error === "no-date" || out.error === "no-volume" || out.error === "not-matched";
+            const fix = fixable
+              ? {
+                  party: l.party.chosen ?? "",
+                  date: typeof l.line.neededBy.value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(l.line.neededBy.value) ? l.line.neededBy.value : "",
+                  volume: typeof l.line.volumeM3.value === "number" ? fig.text(String(Math.round(l.line.volumeM3.value))) : "",
+                  reference: l.line.reference.value ? fig.text(String(l.line.reference.value)) : "",
+                }
+              : null;
+            return {
+              index,
+              label,
+              ready: false,
+              why: CAPTURE_REFUSAL_TEXT[out.error],
+              ...(fix ? { fix: { ...fix, missing: (Object.keys(fix) as (keyof typeof fix)[]).filter((k) => !fix[k]) } } : {}),
+            };
+          }
           const who = names.get(out.request.partyId) ?? out.request.partyId;
           return { index, label, ready: true, why: `${who}: ${fig.m3(out.request.volumeM3)} in ${fig.week(out.request.week)}, ${fig.text(out.request.reference)}. Adds it to the board as a confirmed request.` };
         }),
       };
     }
-    return { message: view, trace, add };
+    return { message: view, trace, add, capacity: capacityStatus(pm.lines, s, fig) };
   });
-  return { ...base, form, csvSample: params.csv === "sample", chatSample: params.chat === "sample", error: null, notes, results, allowedFigures: fig.all() };
+  const all = results.flatMap((r) => r.add?.lines ?? []);
+  const ready = all.filter((l) => l.ready || l.newCustomer).length;
+  const gaps = all.filter((l) => l.fix).length;
+  const intro = all.length
+    ? [`${fig.n(all.length)} order ${all.length === 1 ? "line" : "lines"} captured`, ready ? `${fig.n(ready)} ready to post` : "", gaps ? `${fig.n(gaps)} ${gaps === 1 ? "requires" : "require"} one more input` : ""].filter(Boolean).join(" · ") + "."
+    : `${fig.n(results.length)} ${results.length === 1 ? "message" : "messages"} processed: no new order detected.`;
+  return { ...base, intro, form, csvSample: params.csv === "sample", chatSample: params.chat === "sample", error: null, notes, results, allowedFigures: fig.all() };
 }

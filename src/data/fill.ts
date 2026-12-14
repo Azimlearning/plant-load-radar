@@ -1,4 +1,4 @@
-// View-model for "Fill the line" (ADR D-38): the new line's utilisation and payback, Supply Assurance contracts, and
+// View-model for "Line utilisation" (ADR D-38): the new line's utilisation and payback, Supply Assurance contracts, and
 // who to offer idle weeks to. Same honesty mechanism as every page: arithmetic in src/core, every figure on screen
 // goes through `Figures`, and a test fails on any number the model did not register.
 
@@ -10,6 +10,7 @@ import { weekOfDate } from "@/core/weeks";
 import { PROGRAMMES_FILE, RECORDS_FILE } from "./addons";
 import { ASSURANCE_REFUSAL_TEXT, contractWeeks } from "./assurance";
 import { Figures } from "./board";
+import { pctOf, type BarDatum, type ColumnDatum } from "./chart";
 import { earliestReservableWeek } from "./calloffs";
 import { sellableFor } from "./levers";
 import { loadJsonDataset } from "./loaders";
@@ -62,13 +63,16 @@ export interface CommitRow {
 export interface OfferView {
   customer: string;
   why: string;
+  /** The same record as two short chips (UI makeover). */
+  took: string;
+  pays: string;
   draft: string;
 }
 export interface FillModel {
   title: string;
   banner: string;
   intro: string;
-  line: { facts: FactView[]; steps: LineStep[]; startIndex: number; planPct: string; headline: string; compare: string; method: string };
+  line: { facts: FactView[]; steps: LineStep[]; startIndex: number; planPct: string; headline: string; compare: string; method: string; hero: { idle: string; today: string; times: string; todayPct: number; perPoint: string; ramp: string } };
   assure: {
     how: string[];
     customerOptions: { value: string; label: string }[];
@@ -79,9 +83,11 @@ export interface FillModel {
     rows: ContractRow[];
     deposits: string;
     commit: CommitRow[];
+    commitChart: ColumnDatum[];
+    terms: { title: string; text: string }[];
     note: string;
   };
-  offers: { summary: string; weeks: { week: string; sellable: string; worth: string }[]; rows: OfferView[]; cash: string | null; empty: string; note: string };
+  offers: { summary: string; weeks: { week: string; sellable: string; worth: string }[]; bars: BarDatum[]; rows: OfferView[]; cash: string | null; empty: string; note: string };
   allowedFigures: string[];
 }
 
@@ -148,7 +154,15 @@ export function buildFill(
     startIndex: Math.round((precedent * PERCENT) / step),
     planPct: pct(plan),
     headline: `Each utilisation point on the new line is worth about ${fig.rm(k(valuePerPointRM(cap, margin)))} a year. Running it at ${pct(precedent)}, as the last new line did, instead of the ${pct(plan)} planned for that line, leaves about ${fig.rm(k(gap))} a year on the table.`,
-    compare: `For scale: today's arrangement (cash tied up in excess stock, lost outside margin and project delay together) costs about ${fig.rm(k(inputs.todayCostRM))} a year in the worked example on "Cost of today's process". The idle line is the bigger number.`,
+    hero: {
+      idle: `≈ ${fig.rm(k(gap))}`,
+      today: `≈ ${fig.rm(k(inputs.todayCostRM))}`,
+      times: `${fig.n(Math.round(gap / Math.max(1, inputs.todayCostRM)))}×`,
+      todayPct: pctOf(inputs.todayCostRM, gap),
+      perPoint: `${fig.rm(k(valuePerPointRM(cap, margin)))} a year`,
+      ramp: `${pct(precedent)} used vs ${pct(plan)} planned`,
+    },
+    compare: `For scale: today's arrangement (cash tied up in excess stock, lost outside margin and project delay together) costs about ${fig.rm(k(inputs.todayCostRM))} a year in the worked example on "Cost of current process". The idle line is the bigger number.`,
     method: `Contribution = new-line capacity × utilisation × margin per m³ (about ${fig.rm(margin)}, the average of the demo's outside customers: illustrative: below public retail prices, and no ex-factory price is public). Payback = investment ÷ contribution, before fixed costs and tax, so it flatters every case equally. Capacity, investment and the Kota Tinggi ramp-up are public and cited; the Kota Tinggi figures are a precedent, not a forecast.`,
   };
 
@@ -188,6 +202,28 @@ export function buildFill(
       waiting: fig.m3(s.requests.filter((r) => r.week === w.week).reduce((t, r) => t + r.volumeM3, 0)),
       open: fig.m3(Math.max(0, w.capacityM3 - w.committedM3)),
     }));
+  const commitTop = Math.max(...weekCaps.filter((w) => w.week >= today).map((w) => w.capacityM3), 1);
+  const commitChart: ColumnDatum[] = weekCaps
+    .filter((w) => w.week >= today)
+    .sort((a, b) => a.week.localeCompare(b.week))
+    .map((w) => {
+      const assured = assuredIn(w.week);
+      const firm = w.committedM3 - assured;
+      const open = Math.max(0, w.capacityM3 - w.committedM3);
+      return {
+        key: w.week,
+        label: fig.week(w.week),
+        sub: `${fig.m3(open)} open`,
+        parts: [
+          { name: "Confirmed and reserved", pct: pctOf(firm, commitTop), tone: "s1" as const },
+          { name: "Under contract", pct: pctOf(assured, commitTop), tone: "good" as const },
+        ],
+        markerPct: pctOf(w.capacityM3, commitTop),
+        value: fig.n(w.capacityM3),
+        tip: `${fig.week(w.week)}: ${fig.m3(firm)} confirmed and reserved, ${fig.m3(assured)} under contract, ${fig.m3(open)} not yet committed, of ${fig.m3(w.capacityM3)}`,
+        strong: false,
+      };
+    });
   const maxWeeks = inputs.terms.maxWeeks.value;
   const assure = {
     how: [
@@ -197,17 +233,23 @@ export function buildFill(
       "Outside customers only. Internal projects are never charged, so there is no transfer price.",
     ],
     customerOptions: s.customers.map((c) => ({ value: c.customerId, label: c.name })),
-    weekOptions: earliest ? balances.filter((b) => b.week >= earliest).map((b) => ({ value: b.week, label: `${fig.week(b.week)} (${fig.m3(Math.max(0, b.spareM3))} spare)` })) : [],
+    weekOptions: earliest ? balances.filter((b) => b.week >= earliest).map((b) => ({ value: b.week, label: `${fig.week(b.week)} (${fig.m3(Math.max(0, b.spareM3))} available)` })) : [],
     weeksOptions: Array.from({ length: maxWeeks }, (_, i) => ({ value: String(i + 1), label: i === 0 ? "1 week" : `${fig.n(i + 1)} weeks` })),
     error: params.error ? ((ASSURANCE_REFUSAL_TEXT as Record<string, string>)[params.error] ?? ASSURANCE_REFUSAL_TEXT.unknown) : null,
     signed: params.ok === true,
     rows,
     deposits: fig.rm(deposits),
     commit,
+    commitChart,
+    terms: [
+      { title: "Commit", text: `m³ a week, for up to ${fig.n(maxWeeks)} weeks, booked ahead` },
+      { title: "Deposit", text: `${pct(depositShare)} up front, credited to deliveries: cash before production` },
+      { title: "Guarantee", text: `held like a reserved slot; ${fig.rm(creditPerM3)} per m³ credit if the plant misses` },
+    ],
     note: "A typed name is not a login. Nothing is sent: a signed contract is this browser's demo state, and every figure is recomputed from the dataset, never taken from the form.",
   };
 
-  // ---- 3. Who to offer the idle weeks to ---------------------------------------------------------------------
+  // ---- 3. Target customers for idle capacity ---------------------------------------------------------------------
   const sell = sellableFor(s, inputs.programmes).filter((w) => w.sellableM3 > 0);
   const offerable = earliest ? sell.filter((w) => w.week >= earliest) : [];
   const offerRun: typeof offerable = [];
@@ -232,7 +274,9 @@ export function buildFill(
           const runText = offerRun.length > 1 ? `${fig.n(offerRun.length)} weeks from ${fig.week(offerRun[0]!.week)}` : `${fig.week(offerRun[0]!.week)}`;
           return {
             customer: name,
-            why: `Took ${fig.n(r.waitOffers - r.waitOffersDeclined)} of ${fig.n(r.waitOffers)} wait offers; pays in ${fig.n(r.avgDaysToPay)} days on average.`,
+            why: `Took ${fig.n(r.waitOffers - r.waitOffersDeclined)} of ${fig.n(r.waitOffers)} deferral offers; pays in ${fig.n(r.avgDaysToPay)} days on average.`,
+            took: `took ${fig.n(r.waitOffers - r.waitOffersDeclined)} of ${fig.n(r.waitOffers)} deferral offers`,
+            pays: `pays in ${fig.n(r.avgDaysToPay)} days`,
             draft: `Hello, this is ${s.plant.name}. We can guarantee you ${fig.m3(perWeek)} a week for ${runText}. A deposit of ${pct(depositShare)} of the order, credited against your deliveries, holds it; if we miss a guaranteed week we credit you ${fig.rm(creditPerM3)} per m³. Reply to confirm and we will send the contract.`,
           };
         })
@@ -243,8 +287,9 @@ export function buildFill(
     : 0;
   const totalSell = sell.reduce((t, w) => t + w.sellableM3, 0);
   const offers = {
-    summary: `${fig.m3(totalSell)} over the plan is capacity nobody is going to ask for: free after confirmed orders, reservations, contracts, the rule's placements and programme demand.`,
+    summary: `${fig.m3(totalSell)} over the plan is capacity nobody is going to ask for: available after confirmed orders, reservations, contracts, the rule's placements and programme demand.`,
     weeks: sell.map((w) => ({ week: fig.week(w.week), sellable: fig.m3(w.sellableM3), worth: fig.rm(w.sellableM3 * margin) })),
+    bars: sell.map((w) => ({ key: w.week, label: fig.week(w.week), sub: `${fig.rm(w.sellableM3 * margin)} margin if sold`, pct: pctOf(w.sellableM3, Math.max(...sell.map((x) => x.sellableM3), 1)), tone: "s2" as const, value: fig.m3(w.sellableM3), tip: `${fig.week(w.week)}: ${fig.m3(w.sellableM3)} nobody is asking for, ${fig.rm(w.sellableM3 * margin)} margin if sold` })),
     rows: offerRows,
     cash: depositCash > 0 ? `If all ${fig.n(offerRows.length)} accept: ${fig.rm(depositCash)} of deposits in the bank before a single block is made, and ${fig.m3(perWeek * offerRun.length * offerRows.length)} of the new line's idle capacity sold. Illustrative terms.` : null,
     empty: "No run of idle weeks far enough ahead to offer a contract.",
@@ -252,9 +297,9 @@ export function buildFill(
   };
 
   return {
-    title: "Fill the line",
+    title: "Line utilisation",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every ringgit is illustrative unless a source is shown. This is not Chin Hin data.",
-    intro: "Empty weeks on the new line cost more than the short week does. Chin Hin is adding a new AAC line, and the last new line ran far below plan for over a year. This page prices that, and sells the empty weeks forward instead of forecasting them.",
+    intro: `An idle new line costs ${line.hero.idle} a year: ${line.hero.times} what current shortfall weeks cost.`,
     line,
     assure,
     offers,

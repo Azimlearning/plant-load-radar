@@ -136,14 +136,14 @@ describe("the model reader for orders", () => {
 });
 
 describe("the model writer: numbers come only from the calculator", () => {
-  const template = "Week 43 is 2,000 m³ short. Serve Velquin (1,500 m³): RM435,616.\nDraft only. Nothing has been sent.";
+  const template = "Week 43: 2,000 m³ capacity shortfall. Serve Velquin (1,500 m³): RM435,616.\nDraft only. Nothing has been sent.";
   it("finds numbers and the ones a candidate adds", () => {
     expect(numbersIn("RM435,616 in Week 43, 2.5 days")).toEqual(["435,616", "43", "2.5"]);
-    expect(newNumbers(template, "Week 43 is 2,000 m³ short; RM435,616 at stake. Draft only.")).toEqual([]);
+    expect(newNumbers(template, "Week 43: 2,000 m³ capacity shortfall; RM435,616 at stake. Draft only.")).toEqual([]);
     expect(newNumbers(template, "Week 43 will cost RM500,000")).toEqual(["500,000"]);
   });
   it("keeps the model's wording when it adds no figure", async () => {
-    const r = await refineWithModel(scripted({ text: "Week 43 is 2,000 m³ short. We should serve Velquin (1,500 m³), worth RM435,616.\nDraft only. Nothing has been sent." }), template, "brief");
+    const r = await refineWithModel(scripted({ text: "Week 43: 2,000 m³ capacity shortfall. We should serve Velquin (1,500 m³), worth RM435,616.\nDraft only. Nothing has been sent." }), template, "brief");
     expect(r.by).toBe("model");
   });
   it("falls back to the template when the model adds, changes or invents a number", async () => {
@@ -160,13 +160,13 @@ describe("the model writer: numbers come only from the calculator", () => {
   });
   it("falls back when the model drops a figure the calculator gave", async () => {
     // Every number it keeps is allowed, but the ringgit at stake is gone: as bad as inventing one.
-    const r = await refineWithModel(scripted({ text: "Week 43 is 2,000 m³ short. Serve Velquin (1,500 m³).\nDraft only. Nothing has been sent." }), template, "brief");
+    const r = await refineWithModel(scripted({ text: "Week 43: 2,000 m³ capacity shortfall. Serve Velquin (1,500 m³).\nDraft only. Nothing has been sent." }), template, "brief");
     expect(r.by).toBe("template");
     expect(r.why).toMatch(/left out a figure.*435,616/);
     expect(droppedNumbers(template, "Week 43, 2,000, 1,500, 435,616")).toEqual([]);
   });
   it("puts the not-sent line back if the model drops it, keeping the rewording", async () => {
-    const real = `Week 43 is 2,000 m³ short. Serve Velquin (1,500 m³): RM435,616.\n${NOT_SENT}`;
+    const real = `Week 43: 2,000 m³ capacity shortfall. Serve Velquin (1,500 m³): RM435,616.\n${NOT_SENT}`;
     const r = await refineWithModel(scripted({ text: "Week 43 is short by 2,000 m³. We should serve Velquin (1,500 m³), worth RM435,616." }), real, "brief");
     expect(r.by).toBe("model");
     expect(r.text.endsWith(`\n${NOT_SENT}`)).toBe(true);
@@ -175,8 +175,8 @@ describe("the model writer: numbers come only from the calculator", () => {
 });
 
 describe("red-team: a hijacked model cannot slip a figure, a link or a lost order past the guards", () => {
-  const template = `Week 43 is 2,000 m³ short. Serve Velquin (1,500 m³): RM435,616.\n${NOT_SENT}`;
-  const keep = "Week 43 is 2,000 m³ short. Serve Velquin (1,500 m³): RM435,616.";
+  const template = `Week 43: 2,000 m³ capacity shortfall. Serve Velquin (1,500 m³): RM435,616.\n${NOT_SENT}`;
+  const keep = "Week 43: 2,000 m³ capacity shortfall. Serve Velquin (1,500 m³): RM435,616.";
   it("refuses digits from another script, amounts in words, and links or e-mail addresses the draft did not have", async () => {
     for (const extra of [" Pay RM５００,０００ now.", " That is about five hundred thousand.", " Itu lima ratus ribu.", " Confirm at https://example.invalid/pay", " Reply to boss@example.invalid"]) {
       const r = await refineWithModel(scripted({ text: keep + extra }), template, "reply");

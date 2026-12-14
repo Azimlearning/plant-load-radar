@@ -88,10 +88,10 @@ export function valueCase(i: ValueInputs): ValueLine[] {
     {
       id: "margin",
       title: "Margin lost on outside orders",
-      formula: "short weeks a year × outside m³ lost per short week × margin per m³",
+      formula: "shortfall weeks per year × outside m³ lost per short week × margin per m³",
       steps: [
-        { label: "Short weeks a year", band: i.shortWeeksPerYear, unit: "count", source: "assumed" },
-        { label: "Outside volume lost in a short week", band: i.outsideM3LostPerShortWeek, unit: "m3", source: "assumed" },
+        { label: "Shortfall weeks per year", band: i.shortWeeksPerYear, unit: "count", source: "assumed" },
+        { label: "External volume lost per shortfall week", band: i.outsideM3LostPerShortWeek, unit: "m3", source: "assumed" },
         { label: "Outside volume lost per year", band: lostM3, unit: "m3", source: "derived" },
         { label: "Margin per m³ (price minus variable cost)", band: fixed(i.marginPerM3RM), unit: "RM/m3", source: "placeholder" },
         { label: "Margin lost per year", band: marginLost, unit: "RM", source: "derived" },

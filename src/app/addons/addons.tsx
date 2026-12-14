@@ -101,7 +101,7 @@ export function Addons({ model, counts }: { model: AddonsModel; counts?: NavCoun
               <tr>
                 <th scope="col">Customer</th>
                 <th scope="col">Record, last 12 months</th>
-                <th scope="col">Chance it walks if asked to wait</th>
+                <th scope="col">Probability of loss if deferred</th>
                 <th scope="col">Open request</th>
                 <th scope="col">Cost of a week&apos;s wait, from record</th>
                 <th scope="col">Same, on the assumed range</th>

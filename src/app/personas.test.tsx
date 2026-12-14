@@ -60,7 +60,7 @@ describe("the weekly huddle (slide 6, slide 11)", () => {
   const open = buildHuddle(deck, [], { needsPerson: 18, lines: 21 });
 
   it("builds the agenda from what is open: one decision, one covered week, two slots, 30 minutes in four blocks", () => {
-    expect(open.decisions.map((d) => d.headline)).toEqual(["Week 43 is 2,000 m³ short"]);
+    expect(open.decisions.map((d) => d.headline)).toEqual(["Week 43: 2,000 m³ capacity shortfall"]);
     expect(open.covered).toHaveLength(1);
     expect(open.slots).toHaveLength(2);
     expect(open.frame.minutes).toBe("30");
@@ -87,7 +87,7 @@ describe("call-offs and reserved slots (slide 6, slide 7)", () => {
     const html = renderToStaticMarkup(<CallOffs model={m} action={async () => {}} />);
     expect(stray(html, m.allowedFigures)).toEqual([]);
     expect(m.weekOptions.map((o) => o.label.split(" (")[0])).toEqual(["Week 46", "Week 47", "Week 48", "Week 49", "Week 50", "Week 51", "Week 52"]);
-    expect(m.weekOptions[0]!.label).toBe("Week 46 (1,000 m³ spare)");
+    expect(m.weekOptions[0]!.label).toBe("Week 46 (1,000 m³ available)");
     expect(m.slots.map((s) => s.status)).toEqual(["Held until the call-off is confirmed", "Held until the call-off is confirmed"]);
     expect(m.policy).toContain("4 or more weeks ahead");
   });
@@ -97,7 +97,7 @@ describe("call-offs and reserved slots (slide 6, slide 7)", () => {
     const merged = applyCallOffs(deck, [ok.callOff]);
     const m = buildCallOffs(merged, [ok.callOff], { ok: true });
     expect(m.slots.map((s) => s.source)).toContain("Your call-off");
-    expect(m.weekOptions[0]!.label).toBe("Week 46 (800 m³ spare)");
+    expect(m.weekOptions[0]!.label).toBe("Week 46 (800 m³ available)");
     expect(m.confirmed).toBe(true);
   });
   it("a refusal prints fixed text, never text from the address", () => {
@@ -113,7 +113,7 @@ describe("the simulated outbox (slide 8, slide 10)", () => {
     const m = buildOutbox(rows);
     const html = renderToStaticMarkup(<Outbox model={m} />);
     expect(m.messages.map((x) => x.to)).toEqual(["Plant manager (weekly huddle)", "Pelvoro Builders"]);
-    expect(html).toContain("Nothing was sent");
+    expect(html).toContain("ready to send by hand");
     expect(html).toContain("Mon 21 Dec");
     expect(html).toContain("approved by Siti (scheduler)");
   });

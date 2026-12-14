@@ -69,7 +69,7 @@ export interface PatienceOffer {
   movedTo: Week | null;
   atRiskRM: number;
   walk: Band & { fromRecord: boolean };
-  /** How far the rule's choice beats serving this customer first; infinite when it cannot be served first. */
+  /** How far the rule's choice beats serving this customer first; infinite when it cannot be allocated first. */
   advantageRM: number;
   offer: Band;
 }
@@ -93,7 +93,7 @@ export function patienceFor(s: SyntheticScenario, records: CustomerRecordsFile, 
     try {
       advantageRM = Math.max(0, costOf(recommendationWithChoice(weeks, requests, rec.week, d.requestId)) - costOf(rec));
     } catch {
-      // It cannot be served first (it does not fit the week), so only the expected loss bounds the offer.
+      // It cannot be allocated first (it does not fit the week), so only the expected loss bounds the offer.
     }
     out.push({ requestId: d.requestId, customerId: c.customerId, volumeM3: d.volumeM3, movedTo: d.movedTo ?? null, atRiskRM, walk, advantageRM, offer: patienceOffer(walk, atRiskRM, advantageRM) });
   }
@@ -135,7 +135,7 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
   const unitMargins = s.customers.map((c) => c.pricePerM3RM - c.variableCostPerM3RM);
   const unitMargin = { low: Math.min(...unitMargins), high: Math.max(...unitMargins) };
 
-  // ---- 1. Spare capacity to sell -------------------------------------------------------------------------------
+  // ---- 1. Saleable spare capacity -------------------------------------------------------------------------------
   const sell = sellableFor(s, programmes);
   const sellRows: SellRow[] = sell.map((w) => ({
     week: wk(w.week),
@@ -164,7 +164,7 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
   const openWeeks = sell.filter((w) => w.sellableM3 > 0);
   const totalSellable = openWeeks.reduce((sum, w) => sum + w.sellableM3, 0);
 
-  // ---- 2. Price of patience ------------------------------------------------------------------------------------
+  // ---- 2. Rescheduling incentive ------------------------------------------------------------------------------------
   const patienceRows: PatienceRow[] = recommend(weeks, requests).flatMap((rec) =>
     patienceFor(s, records, rec).map((p) => ({
       customer: name(p.customerId),
@@ -175,7 +175,7 @@ export function buildLevers(s: SyntheticScenario, programmes: ProgrammesFile, re
       fromRecord: p.walk.fromRecord,
       offer: rmBand(p.offer),
       perM3: `RM${per(p.offer.low / p.volumeM3)}–${per(p.offer.high / p.volumeM3)}`,
-      advantage: Number.isFinite(p.advantageRM) ? fig.rm(p.advantageRM) : "Cannot be served first",
+      advantage: Number.isFinite(p.advantageRM) ? fig.rm(p.advantageRM) : "Cannot be allocated first",
     })),
   );
   const lead = patienceRows[0];

@@ -30,7 +30,7 @@ describe("flagging a waiting decision for the huddle", () => {
   it.each([
     [{ week: "2026-W51", flaggedBy: "  " }, [], "huddle-name-required"],
     [{ week: "2026-W51", flaggedBy: undefined }, [], "huddle-name-required"],
-    [{ week: "2026-W50", flaggedBy: "Siti" }, [], "huddle-unknown-week"], // covered by building ahead: no decision to flag
+    [{ week: "2026-W50", flaggedBy: "Siti" }, [], "huddle-unknown-week"], // covered by build-ahead: no decision to flag
     [{ week: "nonsense", flaggedBy: "Siti" }, [], "huddle-unknown-week"],
     [{ week: "2026-W51", flaggedBy: "Siti" }, [flagOf()], "already-flagged"],
   ] as const)("refuses %j with %s", (input, existing, code) => {
@@ -92,15 +92,15 @@ describe("the screens", () => {
 
   it("the decisions page offers a real button when flagging is wired, and a link when it is not", () => {
     const wired = renderToStaticMarkup(<Decisions model={buildDecisions(deck, [], null)} action={noop} huddleAction={noop} />);
-    expect(wired).toMatch(/<button[^>]*formAction[^>]*>\s*Send to the huddle/);
+    expect(wired).toMatch(/<button[^>]*formAction[^>]*>\s*Refer to planning review/);
     const unwired = renderToStaticMarkup(<Decisions model={buildDecisions(deck, [], null)} action={noop} />);
     expect(unwired).toContain('href="/huddle#week-2026-W51"');
   });
 
   it("once flagged, the decisions page says who and when, and points at the huddle instead of offering the button again", () => {
     const html = renderToStaticMarkup(<Decisions model={buildDecisions(deck, [], null, undefined, flags)} action={noop} huddleAction={noop} />);
-    expect(html).toContain("Sent to the huddle by Siti on Mon 7 Dec");
-    expect(html).toContain("Open it in the huddle");
+    expect(html).toContain("Referred to planning review by Siti on Mon 7 Dec");
+    expect(html).toContain("Open in planning review");
     expect(html).not.toMatch(/<button[^>]*formAction/);
   });
 

@@ -104,10 +104,6 @@ export function CallOffs({ model, action, counts }: { model: CallOffsModel; acti
         </h2>
         <SlotTable slots={model.slots} />
       </section>
-
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

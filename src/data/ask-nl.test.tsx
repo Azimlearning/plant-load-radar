@@ -17,7 +17,7 @@ describe("slide 10's plain-words question", () => {
   const model = buildAsk(deck, { q: "Can we take 800 m³ for Johor next week?" });
 
   it("answers as the slide does: yes in week 44 with 4,100 m3 free, and week 43 would go 2,800 m3 short", () => {
-    expect(model.answer?.headline).toBe("Yes in Week 44 (4,100 m³ free). Week 43 would go 2,800 m³ short.");
+    expect(model.answer?.headline).toBe("Yes in Week 44 (4,100 m³ free). Week 43 would carry a 2,800 m³ shortfall.");
     expect(model.error).toBeNull();
   });
 

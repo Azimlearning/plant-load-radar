@@ -182,10 +182,6 @@ export function Pilot({ model, counts }: { model: PilotModel; counts?: NavCounts
         </ol>
         <p className="rm">Next step: {model.nextStep}</p>
       </section>
-
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

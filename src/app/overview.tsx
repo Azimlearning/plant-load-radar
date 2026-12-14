@@ -5,10 +5,8 @@
 import Link from "next/link";
 import type { ColumnDatum } from "@/data/chart";
 import type { OverviewModel } from "@/data/overview";
-import { GettingStarted } from "./getting-started";
 import { Icon } from "./icons";
-import { Bars, Columns } from "./charts";
-import { FocusStrip } from "./load-strip";
+import { Bars, Bullets, Columns } from "./charts";
 import { Shell, type NavCounts } from "./shell";
 
 const ICON = { critical: "alert", warning: "clock", ok: "check" } as const;
@@ -36,7 +34,7 @@ function Hero({ model }: { model: OverviewModel }) {
         </div>
         <div className="hero-actions">
           <Link className="button" href={r ? "/decisions" : "/board"}>
-            {r ? "Review & decide" : "Open allocation"} <Icon name="arrow" size={16} />
+            {r ? "Allocation approval" : "Open allocation"} <Icon name="arrow" size={16} />
           </Link>
           <Link className="button on-dark" href="/requests">
             View requests
@@ -47,7 +45,7 @@ function Hero({ model }: { model: OverviewModel }) {
         <div className="hero-gauge">
           <p className="gauge-head label">
             <span>{r.weekName} load</span>
-            <span>Free capacity after confirmed orders</span>
+            <span>Available capacity after confirmed orders</span>
           </p>
           <div className="gauge">
             <svg viewBox="0 0 60 60" aria-hidden="true">
@@ -57,7 +55,7 @@ function Hero({ model }: { model: OverviewModel }) {
             </svg>
             <div className="gauge-center">
               <span className="gauge-pct">{g.pct}</span>
-              <span className="gauge-cap">of free capacity requested</span>
+              <span className="gauge-cap">of available capacity requested</span>
               <span className="gauge-over">{g.over}</span>
             </div>
           </div>
@@ -79,7 +77,7 @@ function Hero({ model }: { model: OverviewModel }) {
               <dd>{r.strip.wanted}</dd>
             </div>
             <div className="hero-readout-short">
-              <dt>Short by</dt>
+              <dt>Shortfall</dt>
               <dd>{r.strip.short}</dd>
             </div>
           </dl>
@@ -101,30 +99,10 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
               {k.unit ? <span className="readout-unit">{k.unit}</span> : null}
             </p>
             <p className="readout-note">{k.note}</p>
-            <details className="more">
-              <summary>What is this?</summary>
-              <p className="muted">{k.help}</p>
-            </details>
           </div>
         ))}
       </section>
 
-      {model.ranking ? (
-        <section className="panel" aria-labelledby="ov-strip">
-          <div className="panel-head">
-            <div>
-              <p className="label">The load strip · {model.ranking.weekName}</p>
-              <h2 id="ov-strip" className="panel-title">
-                How the rule fills {model.ranking.weekName}
-              </h2>
-            </div>
-            <p className="label">To scale · point at a request</p>
-          </div>
-          <FocusStrip strip={model.ranking.strip} caption="Free capacity after confirmed orders; the dashed line is capacity, red is what moves" />
-        </section>
-      ) : null}
-
-      <GettingStarted />
 
       <div className="editorial">
         <section className="panel panel-wide" aria-labelledby="ov-load">
@@ -139,7 +117,7 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
               Full allocation view <Icon name="arrow" size={16} />
             </Link>
           </div>
-          <Columns label="Requested volume by week, internal and outside, against free capacity" data={model.demand} legend={[{ name: "Internal projects", tone: "s1" }, { name: "Outside customers", tone: "s2" }, { name: "Free capacity", tone: "line" }]} />
+          <Bullets label="Demand vs. available capacity, by week" data={model.demand} />
         </section>
 
         <section className="panel panel-rail" aria-labelledby="ov-attention">
@@ -177,7 +155,7 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
       </div>
 
       <details className="more-detail">
-        <summary>More detail: priority queue, recent decisions, spare capacity, the dataset</summary>
+        <summary>More detail: priority queue, recent decisions, available capacity</summary>
       <div className="editorial editorial-flip">
         <section className="panel panel-wide" aria-labelledby="ov-ranking">
           <p className="label">{model.ranking ? `Priority queue · ${model.ranking.weekName}` : "Priority queue"}</p>
@@ -187,12 +165,12 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
           {model.ranking ? (
             <>
               <p className="panel-sub">
-                {model.ranking.free} free · {model.ranking.wanted} requested · ranked by ringgit at stake if it waits a week
+                {model.ranking.free} free · {model.ranking.wanted} requested · ranked by ringgit cost of a one-week delay
               </p>
               <Bars label="Ringgit at stake by request" data={model.queue} legend={[{ name: "Served", tone: "s1" }, { name: "Moved", tone: "muted" }]} />
               <div className="actions">
                 <Link className="button" href="/decisions">
-                  Review & decide
+                  Allocation approval
                 </Link>
                 <span className="actions-note">A named person approves or overrides it.</span>
               </div>
@@ -255,7 +233,7 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
             <div>
               <p className="label">Commercial levers</p>
               <h2 id="ov-spare" className="panel-title">
-                Spare capacity to sell
+                Saleable spare capacity
               </h2>
               <p className="panel-sub">{spare.summary}</p>
             </div>
@@ -267,26 +245,6 @@ export function Overview({ model, counts, spare }: { model: OverviewModel; count
         </section>
       ) : null}
 
-      <section className="spec" aria-labelledby="ov-data">
-        <div className="spec-head">
-          <p className="label">Dataset</p>
-          <h2 id="ov-data" className="panel-title">
-            About this data
-          </h2>
-          <p className="panel-sub">Not Chin Hin operational data, and no ERP is connected.</p>
-          <Link className="button secondary small" href="/scenarios">
-            Dataset & what-if
-          </Link>
-        </div>
-        <dl className="spec-grid">
-          {model.dataset.map((d) => (
-            <div key={d.label}>
-              <dt>{d.label}</dt>
-              <dd>{d.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
       </details>
     </Shell>
   );

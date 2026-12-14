@@ -18,7 +18,7 @@ const unexplained = (html: string) => {
 
 describe("every figure on the commercial levers page comes from the model", () => {
   it("shows no number the model did not register", () => expect(unexplained(markup)).toEqual([]));
-  it("the check can fail", () => expect(unexplained(markup.replace("Spare capacity to sell", "Spare capacity to sell 98,765"))).toEqual(["98,765"]));
+  it("the check can fail", () => expect(unexplained(markup.replace("Saleable spare capacity", "Saleable spare capacity 98,765"))).toEqual(["98,765"]));
 });
 
 describe("the three levers on the demo story", () => {

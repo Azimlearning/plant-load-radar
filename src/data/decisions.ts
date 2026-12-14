@@ -59,9 +59,9 @@ export interface PendingView {
   /** Before a request is pushed back: could the sister plant make it, or could it be bought in, for less (ADR D-37, D-39)? */
   sister: SisterView | null;
   /** Walls-stage billing internal deliveries unlock for the developer (ADR D-39). Shown only. */
-  walls: { rows: { who: string; text: string }[]; note: string } | null;
+  walls: { rows: { who: string; text: string; volume: string; billing: string }[]; note: string } | null;
   /** Drafted off-peak offers for outside customers moved to a later week, capped by the price of patience (ADR D-39). */
-  offPeak: { rows: { who: string; text: string; draft: string }[]; note: string } | null;
+  offPeak: { rows: { who: string; text: string; draft: string; movedTo: string; offer: string }[]; note: string } | null;
 }
 
 /** Inputs for the decision card's walls, buy-in and off-peak lines (ADR D-39). Absent: those lines are not shown. */
@@ -81,7 +81,18 @@ export function loadDecisionExtras(): DecisionExtras {
 }
 export interface SisterView {
   plant: string;
-  rows: { who: string; worthIt: boolean; text: string }[];
+  rows: SisterRow[];
+}
+/** One row of "make, move or buy" as table cells (UI makeover); `text` keeps the full sentence. */
+export interface SisterRow {
+  who: string;
+  worthIt: boolean;
+  text: string;
+  option: string;
+  waitCost: string;
+  optionCost: string;
+  verdict: string;
+  tone: "go" | "wait" | "move";
 }
 export interface InputCheck {
   who: string;
@@ -134,9 +145,9 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
       const view: RecommendationView = {
         week: r.week,
         weekName: fig.week(r.week),
-        headline: `${fig.week(r.week)} is ${fig.m3(r.shortM3)} short`,
-        freeText: `${fig.m3(r.freeM3)} free after confirmed orders`,
-        wantedText: `${fig.m3(r.demandM3)} wanted`,
+        headline: `${fig.week(r.week)}: ${fig.m3(r.shortM3)} capacity shortfall`,
+        freeText: `${fig.m3(r.freeM3)} available after confirmed orders`,
+        wantedText: `${fig.m3(r.demandM3)} requested`,
         served: fmt.servedLines(r),
         moved: fmt.movedLines(r),
         decided: null,
@@ -188,7 +199,13 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
                     : c.atStakeRM <= 0
                       ? `${room}, but waiting costs it nothing, so hauling (${fig.rm(c.haulCostRM)}) is not worth it: let it wait.`
                       : `${room}, but waiting costs ${fig.rm(c.atStakeRM)} and hauling costs ${fig.rm(c.haulCostRM)}: let it wait.`;
-                return { who, worthIt: c.worthIt || c.buyWorthIt, text };
+                const plant = fig.text(s.sisterPlant!.name);
+                const cells: Pick<SisterRow, "option" | "optionCost" | "verdict" | "tone"> = !c.fits
+                  ? c.buyInCostRM === null || c.atStakeRM <= 0
+                    ? { option: `${plant} too small (${fig.m3(c.spareM3)} spare)`, optionCost: c.buyInCostRM === null ? "—" : `buy in ${fig.rm(c.buyInCostRM)}`, verdict: "Move later", tone: "move" }
+                    : { option: `Buy in (${plant} too small)`, optionCost: fig.rm(c.buyInCostRM), verdict: c.buyWorthIt ? "Buy it in" : "Move later", tone: c.buyWorthIt ? "go" : "move" }
+                  : { option: `Haul from ${plant}`, optionCost: fig.rm(c.haulCostRM), verdict: c.worthIt ? "Haul it" : "Let it wait", tone: c.worthIt ? "go" : "wait" };
+                return { who, worthIt: c.worthIt || c.buyWorthIt, text, waitCost: fig.rm(c.atStakeRM), ...cells };
               }),
             }
           : null,
@@ -198,9 +215,9 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
                 .filter((e) => e.side === "internal")
                 .map((e) => {
                   const b = wallsBillingRM(e.volumeM3, avgPrice, extras.wallsStageShare, extras.terms.aacShareOfPrice);
-                  return { who: fmt.who(e.requestId), text: `${fig.m3(e.volumeM3)} of blocks unlocks about ${fig.rm(k(b.low))}–${fig.n(k(b.high))} of walls-stage billing for the developer.` };
+                  return { who: fmt.who(e.requestId), text: `${fig.m3(e.volumeM3)} of blocks unlocks about ${fig.rm(k(b.low))}–${fig.n(k(b.high))} of walls-stage billing for the developer.`, volume: fig.m3(e.volumeM3), billing: `${fig.rm(k(b.low))}–${fig.n(k(b.high))}` };
                 }),
-              note: `Under the Housing Development Act a developer bills ${fig.n(extras.wallsStageShare * PERCENT)}% of the price once the walls are up, and these blocks are the walls. Not added to the ringgit at stake: a week's delay of that billing costs the developer interest, not a penalty. It is why a developer would pay for a guaranteed week (Fill the line). Illustrative: blocks assumed ${fig.dec(extras.terms.aacShareOfPrice.low * PERCENT, 1)}–${fig.dec(extras.terms.aacShareOfPrice.high * PERCENT, 1)}% of a home's price at the dataset's average price per m³.`,
+              note: `Under the Housing Development Act a developer bills ${fig.n(extras.wallsStageShare * PERCENT)}% of the price once the walls are up, and these blocks are the walls. Not added to the ringgit at stake: a week's delay of that billing costs the developer interest, not a penalty. It is why a developer would pay for a guaranteed week (Line utilisation). Illustrative: blocks assumed ${fig.dec(extras.terms.aacShareOfPrice.low * PERCENT, 1)}–${fig.dec(extras.terms.aacShareOfPrice.high * PERCENT, 1)}% of a home's price at the dataset's average price per m³.`,
             }
           : null,
         offPeak: extras
@@ -213,6 +230,8 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
                   return {
                     who,
                     text: `${sisterIds.has(p.requestId) ? `If ${fig.text(s.sisterPlant!.name)} cannot ship it: ` : ""}moved to ${fig.week(p.movedTo!)}, the plant can offer between ${fig.rm(p.offer.low)} and ${fig.rm(p.offer.high)} off to take the later week and still come out ahead.`,
+                    movedTo: fig.week(p.movedTo!),
+                    offer: `${fig.rm(p.offer.low)}–${fig.rm(p.offer.high)} off`,
                     draft: `Hello, this is ${fig.text(s.plant.name)}. ${fig.week(r.week)} is full, so we cannot make your ${fig.m3(p.volumeM3)} that week. If you can take it in ${fig.week(p.movedTo!)}, we will take ${fig.rm(off)} off the order. Reply to confirm.`,
                   };
                 }),
@@ -223,10 +242,9 @@ export function buildDecisions(s: SyntheticScenario, ledger: readonly LedgerRow[
     });
 
   return {
-    title: "Decisions",
+    title: "Allocation approval",
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro:
-      "The rule recommends; a person decides. Approve records the recommendation, Change serves a different request first and the calculator recomputes both sides. Either way a named person is required, and the server works out the ringgit itself. Recording a decision adds it to the decision log with your name; nothing is sent outside this demo.",
+    intro: pending.length === 0 ? "No approvals pending: every shortfall week has a recorded decision." : pending.length === 1 ? `${pending[0]!.weekName} requires allocation approval.` : `${fig.n(pending.length)} shortfall weeks require allocation approval.`,
     error,
     pending,
     emptyNote: "No week is waiting for a decision.",
@@ -273,7 +291,7 @@ const MODE_LABEL: Record<LedgerRow["mode"], string> = {
   "changed-by-scheduler": "Changed by the scheduler",
 };
 
-/** What the ledger shows for the board's tiles: weeks decided and the ringgit at stake on the side served first. */
+/** What the ledger shows for the board's tiles: weeks decided and the ringgit at stake on the side allocated first. */
 export function ledgerSummary(rows: readonly LedgerRow[]): { weeks: string[]; count: number; atStakeRM: number } {
   return { weeks: rows.map((r) => r.week), count: rows.length, atStakeRM: rows.reduce((t, r) => t + r.servedValueRM, 0) };
 }
@@ -292,15 +310,14 @@ export function buildLedger(s: SyntheticScenario, rows: readonly LedgerRow[], hi
     title: "Decision log",
     plant: s.plant.name,
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
-    intro:
-      "Every decision a person has taken, with the ringgit on each side as the calculator worked it out at the time. Rows are only ever added; none can be edited or removed here.",
+    intro: rows.length ? `${fig.n(rows.length)} ${rows.length === 1 ? "decision" : "decisions"} recorded; the latest by ${rows.at(-1)!.approvedBy}.` : "No decision recorded in this browser yet.",
     summary:
       rows.length === 0
         ? null
         : {
             count: fig.n(sum.count),
             atStake: fig.rm(sum.atStakeRM),
-            note: "Ringgit at stake on the side served first: what waiting one more week would have cost. It is not a saving. Nothing has been measured yet; a pilot would measure it.",
+            note: "Ringgit at stake on the side allocated first: what waiting one more week would have cost. It is not a saving. Nothing has been measured yet; a pilot would measure it.",
           },
     rows: [...rows].reverse().map((r) => ({
       id: r.id,

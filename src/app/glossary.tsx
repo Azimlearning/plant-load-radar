@@ -1,6 +1,6 @@
 // "Terms used here" (usability review #9): the plant's words explained where they are first used. Words only; no figures.
 
-const TERMS = {
+export const TERMS = {
   free: ["Free capacity", "What the plant can still make in a week after confirmed orders and reserved call-off slots."],
   stake: ["Ringgit at stake", "What waiting one more week would cost the requester: late-handover exposure for a project, margin at risk for an outside order. Not a saving."],
   float: ["Float", "Days a project can slip before its handover date is at risk."],
@@ -12,18 +12,8 @@ const TERMS = {
 
 export type Term = keyof typeof TERMS;
 
-export function Glossary({ terms }: { terms: readonly Term[] }) {
-  return (
-    <details className="method glossary">
-      <summary>Terms used here</summary>
-      <dl>
-        {terms.map((t) => (
-          <div key={t}>
-            <dt>{TERMS[t][0]}</dt>
-            <dd>{TERMS[t][1]}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
-  );
+// "Terms used here" was removed (L30, audit S3): kept as a no-op so call sites compile.
+export function Glossary(props: { terms: readonly Term[] }) {
+  void props;
+  return null;
 }

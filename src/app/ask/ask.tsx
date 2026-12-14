@@ -1,4 +1,4 @@
-// "Ask the board". A synchronous, hook-free component. The form is a plain GET: the page reads the question from
+// "Capacity enquiry". A synchronous, hook-free component. The form is a plain GET: the page reads the question from
 // the address and answers it server-side with the calculator. No client code, no free-text understanding.
 
 import { bookRequest } from "../book-actions";
@@ -122,10 +122,6 @@ export function Ask({ model, counts }: { model: AskModel; counts?: NavCounts }) 
           ) : null}
         </section>
       ) : null}
-
-      <footer className="footer">
-        <p>{model.note}</p>
-      </footer>
     </Shell>
   );
 }

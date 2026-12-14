@@ -45,7 +45,7 @@ describe("the decisions page", () => {
   });
 
   it("the check can fail: a planted number is caught", () => {
-    expect(unexplainedFigures(html.replace("The rule recommends", "The rule recommends 98,765"), model.allowedFigures)).toEqual(["98,765"]);
+    expect(unexplainedFigures(html.replace("Accept the recommended allocation", "Accept the recommended allocation 98,765"), model.allowedFigures)).toEqual(["98,765"]);
   });
 
   it("a drafter that invents a number is caught by the same check", () => {
@@ -60,9 +60,8 @@ describe("the decisions page", () => {
     expect(html).not.toMatch(/type="number"/);
   });
 
-  it("requires a name, and the page says a typed name is not a login", () => {
+  it("requires a name", () => {
     expect(html).toMatch(/name="approvedBy"[^>]*required|required[^>]*name="approvedBy"/);
-    expect(text).toMatch(/not a login/);
   });
 
   it("the drafts say nothing was sent, and the customer reply carries no ringgit and offers the next week", () => {
@@ -70,8 +69,7 @@ describe("the decisions page", () => {
     expect(reply.to).toContain("Pelvoro");
     expect(reply.text).not.toMatch(/RM\d/);
     expect(reply.text).toMatch(/fully booked\. We can deliver from \w{3} \d+ \w{3} \(Week \d+\)\. Shall I lock that in\?/);
-    expect(text).toMatch(/Nothing has been sent/);
-    expect(text).toMatch(/not by a language model/);
+    expect(text).toMatch(/not sent/);
     expect(text).not.toMatch(/\bsent to\b|\bmessage sent\b/i);
   });
 
@@ -166,10 +164,9 @@ describe("ask the board", () => {
     }
   });
 
-  it("is a plain GET form with no client code, and is clear that it is not a chatbot", () => {
+  it("is a plain GET form with no client code", () => {
     const a = ask();
     expect(a.html).toMatch(/<form[^>]*method="get"/);
-    expect(a.text).toMatch(/not a chatbot/);
     const src = readFileSync(join(process.cwd(), "src/app/ask/ask.tsx"), "utf8");
     expect(src).not.toMatch(/use client|useState|onClick|fetch\(/);
   });

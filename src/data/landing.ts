@@ -87,8 +87,8 @@ export function buildLanding(s: SyntheticScenario, facts: readonly PublicFact[])
 
   const people: PersonCard[] = [
     { id: "scheduler", role: "Plant scheduler", where: "Starken plant", wants: "One view with orders already typed in", doesNotWant: "Retyping WhatsApp into Excel", href: "/board", cta: "Board, daily" },
-    { id: "manager", role: "Plant manager", where: "Building materials", wants: "Margin protected, credit for serving group jobs", doesNotWant: "Being overruled from head office", href: "/huddle", cta: "Huddle brief, weekly" },
-    { id: "sales", role: "Sales executive", where: "Outside contractors", wants: "A delivery date to promise today", doesNotWant: "Losing a customer silently", href: "/ask", cta: "Ask the board, drafted replies" },
+    { id: "manager", role: "Plant manager", where: "Building materials", wants: "Margin protected, credit for serving group jobs", doesNotWant: "Being overruled from head office", href: "/huddle", cta: "Planning review brief, weekly" },
+    { id: "sales", role: "Sales executive", where: "Outside contractors", wants: "A delivery date to promise today", doesNotWant: "Losing a customer silently", href: "/ask", cta: "Capacity enquiry, drafted replies" },
     { id: "director", role: "Project director", where: "Construction", wants: "Blocks guaranteed when call-offs are early", doesNotWant: "Chasing the plant every week", href: "/calloffs", cta: "Call-off form, reserved slots" },
     { id: "finance", role: "Group finance", where: "Head office", wants: "Every decision priced and traceable", doesNotWant: "Numbers made up by AI", href: "/finance", cta: "Decision ledger, monthly" },
   ];
@@ -106,7 +106,7 @@ export function buildLanding(s: SyntheticScenario, facts: readonly PublicFact[])
       { id: "intake", label: "Intake", text: "Reads text, photos and rows into order lines, with a confidence on every field." },
       { id: "matching", label: "Matching", text: "Links each line to a project or customer, removes duplicates, tags firm or likely." },
       { id: "planner", label: "Planner", text: "Finds short weeks and tests serve, move or build ahead, with the capacity and rule calculator." },
-      { id: "writer", label: "Writer", text: "Drafts the huddle brief and replies. Words only." },
+      { id: "writer", label: "Writer", text: "Drafts the planning review brief and replies. Words only." },
       { id: "person", label: "A person decides", text: "The scheduler approves, changes or sends it to the huddle. Nothing is sent or recorded before that." },
     ],
     guardrails: [

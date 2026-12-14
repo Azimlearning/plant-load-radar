@@ -21,17 +21,16 @@ describe("the group view", () => {
   it("puts group projects beside outside customers, and the pipeline, for every week from today", () => {
     expect(model.rows.length).toBeGreaterThan(4);
     expect(model.tiles.map((t) => t.label)).toEqual(["Group projects", "Outside customers", "In programmes, not yet ordered"]);
-    expect(visible).toMatch(/Sister plant spare/);
+    expect(visible).toMatch(/Sister plant available capacity/);
   });
 
   it("finds week 43 short here and covered by the sister plant only if its spare is enough", () => {
     const w43 = model.rows.find((r) => r.week === "Week 43")!;
     expect(w43.status).not.toBe("fits");
-    expect(model.headline).toMatch(/weeks are short at/);
+    expect(model.headline).toMatch(/weeks carry a capacity shortfall at/);
   });
 
   it("decides nothing: no form or button", () => {
     expect(html).not.toMatch(/<form|<button type="submit"/);
-    expect(model.intro).toMatch(/Read only/);
   });
 });

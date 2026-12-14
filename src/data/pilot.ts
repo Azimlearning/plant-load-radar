@@ -134,7 +134,7 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
       baseline: "Counted in month 1 from sales records",
       target: "Set against the baseline, not promised up front",
       demo: `${fig.n(rows.filter((r) => r.servedSide === "internal").length)} of ${fig.n(rows.length)} decisions offered an outside order a later week`,
-      demoNote: "The demo counts the wait offers only. Whether a customer cancels is not simulated, so no order is shown as lost.",
+      demoNote: "The demo counts the deferral offers only. Whether a customer cancels is not simulated, so no order is shown as lost.",
     },
     {
       id: "stock",
@@ -198,7 +198,7 @@ export function buildPilot(s: SyntheticScenario, history: DemoHistory, ledger: r
     risks: [
       { risk: "The AI misreads an order", how: "Confidence on every field; anything unsure goes to a person first.", where: "Try it", href: "/inbox/try" },
       { risk: "Teams inflate their cost of delay", how: "Late-handover cost comes from the sale-and-purchase dates and programmes; finance audits the ledger monthly.", where: "Finance", href: "/finance" },
-      { risk: "The plant feels overruled", how: "The plant manager owns decisions; served group orders are credited with the delay avoided.", where: "Weekly huddle", href: "/huddle" },
+      { risk: "The plant feels overruled", how: "The plant manager owns decisions; served group orders are credited with the delay avoided.", where: "Weekly planning review", href: "/huddle" },
       { risk: "Messy data at the start", how: "No forecasting models until three months of clean, logged orders exist.", where: "Cost of today", href: "/value" },
     ],
     needs: [

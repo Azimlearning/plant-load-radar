@@ -3,7 +3,7 @@
 // text equivalent: each mark carries its figures as hover text and as screen-reader text, and the page keeps its table.
 
 import type { CSSProperties } from "react";
-import type { BarDatum, ColumnDatum, LegendItem, SegmentDatum } from "@/data/chart";
+import type { BarDatum, BulletDatum, ColumnDatum, LegendItem, SegmentDatum } from "@/data/chart";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -99,5 +99,38 @@ export function Method({ text }: { text: string }) {
       <summary>How this is worked out</summary>
       <p className="muted">{text}</p>
     </details>
+  );
+}
+
+/** Weeks as bullet bars (L30): free capacity is the track, what is asked fills it, anything over runs on in red. */
+export function Bullets({ label, data }: { label: string; data: readonly BulletDatum[] }) {
+  return (
+    <figure className="chart bullets">
+      <div className="legend" aria-hidden="true">
+        <span><i className="lg bl-track" /> Available capacity</span>
+        <span><i className="lg bl-fit" /> Requested demand</span>
+        <span><i className="lg bl-over" /> Shortfall</span>
+      </div>
+      <ol className="bullet-rows" aria-label={label}>
+        {data.map((d) => (
+          <li key={d.key} className={`bullet-row${d.short ? " is-short" : ""}`} title={d.tip}>
+            <span className="bullet-label">
+              <strong>{d.label}</strong>
+              {d.sub ? <span>{d.sub}</span> : null}
+            </span>
+            <span className="bullet-plot" aria-hidden="true">
+              <span className="bullet-track" style={{ "--w": `${d.freePct}%` } as Vars} />
+              <span className="bullet-fit" style={{ "--w": `${d.fitPct}%` } as Vars} />
+              {d.overPct > 0 ? <span className="bullet-over" style={{ "--from": `${d.freePct}%`, "--w": `${d.overPct}%` } as Vars} /> : null}
+            </span>
+            <span className="bullet-value">
+              <strong>{d.value}</strong>
+              <span>{d.asked}</span>
+            </span>
+            <span className="sr-only">{d.tip}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
   );
 }

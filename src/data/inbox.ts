@@ -160,7 +160,7 @@ export function buildInbox(result: InboxResult, known: KnownParty[], bookError?:
   const messages = [...all.filter((m) => m.needsPerson), ...all.filter((m) => !m.needsPerson)];
   const c = result.counts;
   return {
-    title: "Orders inbox",
+    title: "Order inbox",
     banner: "Synthetic demo data. These messages were invented for the demo; every party is fictional. This is not Chin Hin data.",
     readerNote:
       "Read by a rules-based reader, not an AI model. It marks a value Confirmed only when the words are in the message; anything else is Inferred, Missing or Conflicting, and a person checks it. A person can complete a line and add it to the board; nothing is sent.",

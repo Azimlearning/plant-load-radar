@@ -31,7 +31,7 @@ export interface RequestRow {
   orderValue: string;
   confirmedOn: string;
   status: RequestStatus;
-  /** Rank within its contested week (1 = served first), or "" outside contested weeks. */
+  /** Rank within its contested week (1 = allocated first), or "" outside contested weeks. */
   priority: string;
   recommendation: string;
   href: string;
@@ -96,7 +96,7 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
       confirmedOn: fig.text(formatDayShort(r.confirmedOn)),
       status,
       priority: o ? fig.n(o.rank) : "",
-      recommendation: o ? o.text : status === "Covered by build-ahead" ? "Serve from stock built ahead" : "Serve: the week has room",
+      recommendation: o ? o.text : status === "Covered by build-ahead" ? "Fulfil from build-ahead stock" : "Fulfil: within capacity",
       href: status === "Decision needed" ? "/decisions" : status === "Decided" ? "/ledger" : "/board",
     };
   });
@@ -132,7 +132,7 @@ export function buildRequests(s: SyntheticScenario, ledger: readonly LedgerRow[]
   return {
     banner: "Synthetic demo data. Plant names are real; every other party is fictional and every figure is illustrative. This is not Chin Hin data.",
     title: "Capacity requests",
-    intro: "Every request for plant capacity. Where a week is short, the rule ranks them; select one to see why.",
+    intro: (() => { const contested = requestRows.filter((r) => r.status === "Decision needed").length; return `${fig.n(requestRows.length)} open ${requestRows.length === 1 ? "request" : "requests"}${contested ? ` · ${fig.n(contested)} in a shortfall week require approval` : " · all fit"}.`; })(),
     rows: [...requestRows, ...confirmedRows],
     weeks,
     counts: {

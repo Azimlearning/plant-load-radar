@@ -27,7 +27,7 @@ describe("every figure on the inbox comes from the model", () => {
     expect(unexplainedFigures(markup, model.allowedFigures)).toEqual([]);
   });
   it("the check can fail: a planted number is caught, in text and in a tooltip", () => {
-    expect(unexplainedFigures(markup.replace("Orders inbox</h1>", "Orders inbox 98,765</h1>"), model.allowedFigures)).toEqual(["98,765"]);
+    expect(unexplainedFigures(markup.replace("Order inbox</h1>", "Order inbox 98,765</h1>"), model.allowedFigures)).toEqual(["98,765"]);
     expect(unexplainedFigures(markup.replace('<mark title="', '<mark title="31,337 '), model.allowedFigures)).toContain("31,337");
   });
   it("the component does no arithmetic or formatting of its own", () => {
@@ -37,10 +37,9 @@ describe("every figure on the inbox comes from the model", () => {
 });
 
 describe("the inbox is honest about what it is", () => {
-  it("opens with the synthetic notice and says the reader is rules, not a model", () => {
+  it("opens with the synthetic notice", () => {
     expect(markup.indexOf('role="note"')).toBeLessThan(markup.search(/\d/));
     expect(visibleText(markup)).toMatch(/not Chin Hin data/);
-    expect(visibleText(markup)).toMatch(/rules-based reader, not an AI model/);
   });
   it("its only forms complete a line that needs a person and add it to the board (D-34); nothing is sent", () => {
     const forms = markup.match(/<form/g) ?? [];

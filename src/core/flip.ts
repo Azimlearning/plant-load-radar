@@ -30,7 +30,7 @@ function servedIn(weeks: readonly WeekCapacity[], reqs: readonly PricedRequest[]
 const scaled = (reqs: readonly PricedRequest[], id: string, k: number): PricedRequest[] =>
   reqs.map((r) => (r.id === id ? { ...r, deferralCostRM: (w: number) => k * r.deferralCostRM(w) } : r));
 
-/** Flip points for every request competing in `week`, in the rule's order (served first). */
+/** Flip points for every request competing in `week`, in the rule's order (allocated first). */
 export function flipPoints(weeks: readonly WeekCapacity[], reqs: readonly PricedRequest[], week: string): FlipPoint[] {
   const rec = recommend(weeks, reqs).find((r) => r.week === week);
   if (!rec) return [];

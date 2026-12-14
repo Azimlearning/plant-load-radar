@@ -39,7 +39,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.bg, padding: 64, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", fontSize: 28, color: C.muted }}>Decision receipt</div>
         <div style={{ display: "flex", fontSize: 52, color: C.ink, marginTop: 8 }}>{r.title}</div>
-        <Block label="Served first" value={r.servedValue} items={r.served} color={C.green} />
+        <Block label="Allocated first" value={r.servedValue} items={r.served} color={C.green} />
         <Block label="Waits" value={r.waitValue} items={r.waits.length ? r.waits : ["nobody"]} color={C.red} />
         <div style={{ display: "flex", fontSize: 28, color: C.muted, marginTop: 32 }}>Approved: {r.approval}</div>
         {r.reason ? <div style={{ display: "flex", fontSize: 28, color: C.muted, marginTop: 8 }}>Reason: {r.reason}</div> : null}

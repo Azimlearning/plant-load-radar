@@ -8,7 +8,7 @@ const drafts = { brief: "Brief text", replies: [{ to: "Pelvoro Builders", text: 
 const now = new Date("2026-10-12T02:00:00Z");
 
 describe("the simulated outbox", () => {
-  it("queues the huddle brief to the plant manager and each reply to its customer, in the order drafted", () => {
+  it("queues the planning review brief to the plant manager and each reply to its customer, in the order drafted", () => {
     const rows = buildOutboxRows({ week: "2026-W43", approvedBy: "Siti", now, drafts, edited: {} });
     expect(rows.map((r) => [r.channel, r.to, r.text])).toEqual([
       ["teams", "Plant manager (weekly huddle)", "Brief text"],

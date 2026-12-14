@@ -1,4 +1,4 @@
-// The model reader for "Ask the board" (slide 10). It READS a capacity question; it never answers it. The calculator
+// The model reader for "Capacity enquiry" (slide 10). It READS a capacity question; it never answers it. The calculator
 // answers (src/core/ask.ts) exactly as it does for the rules reader (ADR D-25). Hard constraint 1, mechanically:
 //  - the volume is kept only if its digits are written in the question, so the number on screen is the asker's, not
 //    the model's; and not if the quoted words name another unit (pallets, lorries, tonnes...);

@@ -38,7 +38,6 @@ describe("the pilot scorecard (slides 11, 12)", () => {
   it("has a measurement plan with empty baselines: nothing has been measured, and it says so", () => {
     expect(model.measures).toHaveLength(4);
     for (const m of model.measures) expect(m.baseline).toMatch(/month 1/i);
-    expect(html).toMatch(/nothing has been measured at Chin Hin/);
     expect(html).not.toMatch(/\bsaved\b|\bsavings\b/i);
   });
   it("the demo column is labelled seeded or illustrative and comes from the data", () => {
@@ -46,7 +45,7 @@ describe("the pilot scorecard (slides 11, 12)", () => {
     expect(model.measures[1]!.demo).toBe("0 of 5 decisions moved a confirmed order");
     // The brief counts business outcomes only, not process or time spent (ADR D-41)
     expect(model.measures.map((m) => m.id)).toEqual(["delay", "bumped", "lost", "stock"]);
-    // The deck's fourth measure (slide A9): wait offers counted from the history, cancellations never invented
+    // The deck's fourth measure (slide A9): deferral offers counted from the history, cancellations never invented
     const lost = model.measures.find((m) => m.id === "lost")!;
     expect(lost.demo).toMatch(/^\d+ of 5 decisions offered an outside order a later week$/);
     expect(lost.demoNote).toMatch(/not simulated/);

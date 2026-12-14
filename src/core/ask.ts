@@ -1,4 +1,4 @@
-// "Ask the board": can we take N m3 in a given week? Answered by the calculator from the same week balances the
+// "Capacity enquiry": can we take N m3 in a given week? Answered by the calculator from the same week balances the
 // board uses. It never guesses and it never decides: where the answer depends on the rule, it says so.
 
 import { weekBalances } from "./planner";
@@ -9,7 +9,7 @@ export type AskVerdict =
   | "fits"
   /** It fits the free capacity only if requests already asking for that week lose. The rule would decide by ringgit. */
   | "contests"
-  /** More than the week has free after confirmed orders. */
+  /** More than the week has available after confirmed orders. */
   | "no-room";
 
 export interface AskAnswer {

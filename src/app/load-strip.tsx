@@ -57,7 +57,7 @@ export function LoadRows({ rows, label }: { rows: readonly LoadRow[]; label: str
           <span className="load-figs">
             <span className="load-delta">{r.delta}</span>
             <span className="load-sub">
-              {r.wanted} asked · {r.free} free
+              {r.wanted} requested · {r.free} available
             </span>
             <span className={`load-status status-${r.status}`}>{r.statusText}</span>
           </span>
