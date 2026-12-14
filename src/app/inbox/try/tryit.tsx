@@ -10,7 +10,7 @@ import { Shell, type NavCounts } from "../../shell";
 import { Message } from "../inbox";
 import { addToBoard } from "./actions";
 
-export function TryIt({ model, counts, uploadAction }: { model: TryModel; counts?: NavCounts; uploadAction?: (formData: FormData) => void | Promise<void> }) {
+export function TryIt({ model, counts, uploadAction, photoUploadAction }: { model: TryModel; counts?: NavCounts; uploadAction?: (formData: FormData) => void | Promise<void>; photoUploadAction?: (formData: FormData) => void | Promise<void> }) {
   return (
     <Shell counts={counts} current="/inbox/try" banner={model.banner} title={model.title} kicker="Scheduler" lede={<Intro text={model.intro} />}>
       <section className="card" aria-labelledby="try-form">
@@ -81,6 +81,15 @@ export function TryIt({ model, counts, uploadAction }: { model: TryModel; counts
             </figure>
           ))}
         </div>
+        {photoUploadAction ? (
+          <form action={photoUploadAction} className="voice-upload">
+            <label>
+              Or upload your own photo of a paper order (PNG, JPG or WebP, up to 3 MB; it is read, then dropped, never stored)
+              <input type="file" name="photo" accept="image/png,image/jpeg,image/webp" />
+            </label>
+            <button type="submit">Read my photo</button>
+          </form>
+        ) : null}
         {model.photoNote ? <p className="flag">{model.photoNote}</p> : null}
       </section>
 
@@ -162,11 +171,28 @@ export function TryIt({ model, counts, uploadAction }: { model: TryModel; counts
                         <input type="hidden" name="text" value={r.add!.text} />
                         <input type="hidden" name="channel" value={r.add!.channel} />
                         <input type="hidden" name="line" value={l.index} />
+                        <input type="hidden" name="reader" value={model.readerChoice} />
                         <label>
                           Your name
                           <NameInput name="name" maxLength={MAX_NAME} />
                         </label>
                         <button type="submit">Add to the board</button>
+                      </form>
+                    ) : l.newCustomer ? (
+                      <form action={addToBoard} className="form inline-form">
+                        <input type="hidden" name="text" value={r.add!.text} />
+                        <input type="hidden" name="channel" value={r.add!.channel} />
+                        <input type="hidden" name="line" value={l.index} />
+                        <input type="hidden" name="reader" value={model.readerChoice} />
+                        <label>
+                          New customer&apos;s name
+                          <input name="newCustomer" defaultValue={l.newCustomer} maxLength={60} required />
+                        </label>
+                        <label>
+                          Your name
+                          <NameInput name="name" maxLength={MAX_NAME} />
+                        </label>
+                        <button type="submit">Add as a new customer</button>
                       </form>
                     ) : null}
                   </li>

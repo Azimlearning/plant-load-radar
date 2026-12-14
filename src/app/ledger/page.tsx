@@ -1,8 +1,7 @@
 import { connection } from "next/server";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { buildLedger } from "@/data/decisions";
-import { loadHistory } from "@/data/history";
-import { loadScenario } from "@/ledger/scenario-session";
+import { loadScenario, loadVisitorHistory } from "@/ledger/scenario-session";
 import { ledgerMode, loadRows } from "@/ledger/session";
 import { startAgain } from "../decisions/actions";
 import { Ledger } from "./ledger";
@@ -13,5 +12,5 @@ export const metadata = { title: "Decision log" };
 export default async function LedgerPage() {
   await connection();
   const scenario = await loadScenario();
-  return <Ledger counts={await loadNavCounts()} model={buildLedger(scenario, await loadRows(scenario), loadHistory())} resetAction={ledgerMode() === "cookie" ? startAgain : undefined} />;
+  return <Ledger counts={await loadNavCounts()} model={buildLedger(scenario, await loadRows(scenario), await loadVisitorHistory())} resetAction={ledgerMode() === "cookie" ? startAgain : undefined} />;
 }

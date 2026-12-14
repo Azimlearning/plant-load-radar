@@ -126,3 +126,14 @@ describe("a pasted chat export with an impossible year", () => {
     expect(m.results[0]!.trace.map((t) => t.id)).toContain("planner");
   });
 });
+
+describe("Try it says what a non-order message is about (ADR D-48)", () => {
+  it("labels a cancellation and adds nothing", () => {
+    const m = buildTry(deck, known, samples, { text: "cancel the Pelvoro order pls" }, "");
+    expect(m.results[0]!.trace[0]!.lines[0]).toMatch(/reads as a cancellation, so nothing is added/);
+  });
+  it("uses the model's label when there is one", () => {
+    const m = buildTry(deck, known, samples, { text: "hello" }, "", { kinds: new Map([["try-1", "enquiry"]]) });
+    expect(m.results[0]!.trace[0]!.lines[0]).toMatch(/reads as an enquiry/);
+  });
+});

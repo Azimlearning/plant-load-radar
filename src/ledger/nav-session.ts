@@ -2,11 +2,11 @@
 // the same `Figures` as everything else and computed from the same sources as the pages they point to.
 
 import { Figures } from "@/data/board";
-import { loadCapture } from "@/data/inbox";
+
 import { recommend } from "@/core/planner";
 import { toPlannedWeekCapacities, toPricedRequests } from "@/data/scenario";
 import type { NavCounts } from "@/data/routes";
-import { loadScenario } from "./scenario-session";
+import { loadScenario, loadVisitorCapture } from "./scenario-session";
 import { loadRows } from "./session";
 import { outboxStore } from "./visitor";
 
@@ -15,7 +15,7 @@ export async function loadNavCounts(): Promise<NavCounts> {
   const fig = new Figures();
   const decided = new Set((await loadRows(scenario)).map((r) => r.week));
   const waiting = recommend(toPlannedWeekCapacities(scenario), toPricedRequests(scenario)).filter((r) => !decided.has(r.week)).length;
-  const { result } = loadCapture();
+  const { result } = await loadVisitorCapture();
   const sent = (await outboxStore.read()).length;
   return {
     plant: scenario.plant.name,

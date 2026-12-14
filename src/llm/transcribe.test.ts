@@ -36,6 +36,7 @@ describe("voice-note transcription (ADR D-43)", () => {
 
   it("a transcript can never make a field Confirmed", () => {
     const out: IntakeOutput = {
+      kind: "order",
       lines: [
         {
           customer: { value: "Velquin", evidence: "Velquin", status: "stated", reason: "" },
@@ -61,7 +62,7 @@ describe("names heard in a voice note", () => {
   });
 
   it("shows what was heard, and the field stays Inferred", () => {
-    const out: IntakeOutput = { lines: [{ customer: { value: "Tolvelli Heights", evidence: "Tolvelli Heights", status: "stated", reason: "" }, product: { value: null, evidence: null, status: "missing", reason: "" }, volumeM3: { value: null, evidence: null, status: "missing", reason: "" }, neededBy: { value: null, evidence: null, status: "missing", reason: "" }, reference: { value: null, evidence: null, status: "missing", reason: "" } }] };
+    const out: IntakeOutput = { kind: "order", lines: [{ customer: { value: "Tolvelli Heights", evidence: "Tolvelli Heights", status: "stated", reason: "" }, product: { value: null, evidence: null, status: "missing", reason: "" }, volumeM3: { value: null, evidence: null, status: "missing", reason: "" }, neededBy: { value: null, evidence: null, status: "missing", reason: "" }, reference: { value: null, evidence: null, status: "missing", reason: "" } }] };
     const [line] = linesFromModel(out, "Tolvelli Heights, 800 kubik", "inferred", { names, capReason: VOICE_CAP, soundsLike: true });
     expect(line!.customer).toMatchObject({ value: "Torvelle Heights", confidence: "inferred" });
     expect(line!.customer.reason).toMatch(/heard as "Tolvelli Heights"/);

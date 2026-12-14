@@ -1,6 +1,7 @@
 import { connection } from "next/server";
+import { loadVisitorCapture } from "@/ledger/scenario-session";
 import { loadNavCounts } from "@/ledger/nav-session";
-import { buildInbox, loadCapture } from "@/data/inbox";
+import { buildInbox } from "@/data/inbox";
 import { Inbox } from "./inbox";
 
 export const metadata = { title: "Orders inbox" };
@@ -10,6 +11,6 @@ export const metadata = { title: "Orders inbox" };
 export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
   await connection();
   const q = await searchParams;
-  const { result, known } = loadCapture();
+  const { result, known } = await loadVisitorCapture();
   return <Inbox counts={await loadNavCounts()} model={buildInbox(result, known, typeof q.bookError === "string" ? q.bookError : undefined)} />;
 }

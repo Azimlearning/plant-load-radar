@@ -5,6 +5,7 @@
 import { csvToMessages } from "@/capture/csv";
 import { processInbox, type Extractor, type ProcessedLine, type ProcessedMessage } from "@/capture/pipeline";
 import { extractWithRules } from "@/capture/rules";
+import { KIND_NOTE, NOT_A_NEW_ORDER, readKind, type MessageKind } from "@/capture/kind";
 import { looksLikeWhatsAppExport, MAX_EXPORT_CHARS, parseWhatsAppExport } from "@/capture/whatsapp";
 import type { InboxMessage } from "@/capture/types";
 import { AskError, canTake } from "@/core/ask";
@@ -15,7 +16,7 @@ import { messageView, type MessageView } from "./inbox";
 import { toPricedRequests, toWeekCapacities } from "./scenario";
 import type { SyntheticScenario } from "./schema";
 import type { KnownParty } from "@/capture/matching";
-import { CAPTURE_REFUSAL_TEXT, checkLine, readLines } from "./captured";
+import { CAPTURE_REFUSAL_TEXT, checkLine, readLines, newCustomerFor } from "./captured";
 
 export const TRY_MAX_CHARS = MAX_EXPORT_CHARS;
 
@@ -46,6 +47,8 @@ export interface AddLine {
   ready: boolean;
   /** Why not, in words; or what will be added. */
   why: string;
+  /** The customer name read from the message when it matches no known party: a person may add it as a new outside customer. */
+  newCustomer?: string;
 }
 
 export interface TryResult {
@@ -124,18 +127,25 @@ export interface TryContext {
   voiceNote?: string | null;
   /** Messages made from a photo (the model's transcription), already read. */
   extraMessages?: InboxMessage[];
+  /** What the model says each message is about, by message id (ADR D-48). Missing: the rules reader's guess is used. */
+  kinds?: Map<string, MessageKind>;
 }
 
 const CONF_LABEL = { customer: "customer", product: "product", volumeM3: "volume", neededBy: "needed-by date", reference: "reference" } as const;
 
-function intakeStep(p: ProcessedLine[], reader: string, fig: Figures): TraceStep {
-  if (p.length === 0) return { id: "intake", agent: "1 Intake", tool: reader, lines: ["No order in this message, so nothing is added to the board."] };
+function intakeStep(p: ProcessedLine[], reader: string, fig: Figures, kind: MessageKind): TraceStep {
+  const notNew = NOT_A_NEW_ORDER.includes(kind);
+  if (p.length === 0) {
+    const lines = notNew ? [`This reads as ${KIND_NOTE[kind]}, so nothing is added to the board. A person replies.`] : ["No order in this message, so nothing is added to the board."];
+    return { id: "intake", agent: "1 Intake", tool: reader, lines };
+  }
   const lines = p.map((l, i) => {
     const bad = (Object.keys(CONF_LABEL) as (keyof typeof CONF_LABEL)[]).filter((k) => k !== "reference" && l.line[k].confidence !== "confirmed");
     const detail = bad.length === 0 ? "every field confirmed from the words" : bad.map((k) => `${CONF_LABEL[k]} ${l.line[k].confidence}`).join(", ");
     return `Line ${fig.n(i + 1)}: ${detail}.`;
   });
-  return { id: "intake", agent: "1 Intake", tool: reader, lines: [`Read ${fig.n(p.length)} order line${p.length === 1 ? "" : "s"}.`, ...lines] };
+  const head = notNew ? [`This reads as ${KIND_NOTE[kind]}, not a new order: a person checks these lines before anything is added.`] : [];
+  return { id: "intake", agent: "1 Intake", tool: reader, lines: [...head, `Read ${fig.n(p.length)} order line${p.length === 1 ? "" : "s"}.`, ...lines] };
 }
 
 function matchingStep(p: ProcessedLine[], names: Map<string, string>, fig: Figures): TraceStep {
@@ -246,7 +256,7 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
     const view = messageView(pm, fig, names);
     const draft = clarificationDraft(pm, view, names);
     const trace: TraceStep[] = ([
-      intakeStep(pm.lines, readerName, fig),
+      intakeStep(pm.lines, readerName, fig, ctx.kinds?.get(pm.message.id) ?? readKind(pm.message.text, pm.lines.length)),
       matchingStep(pm.lines, names, fig),
       plannerStep(pm.lines, s, fig),
       { id: "writer", agent: "4 Writer", tool: "Template (words only)", lines: draft ? [fig.text(draft)] : ["Nothing is unsure, so there is nothing to ask the project planner."] },
@@ -255,13 +265,19 @@ export function buildTry(s: SyntheticScenario, known: KnownParty[], samples: Inb
     const m = pm.message;
     let add: TryResult["add"] = null;
     if (m.channel !== "photo" && m.channel !== "voice") {
-      const reread = readLines({ ...m, id: "captured", receivedAt: demoReceivedAt(s) }, known);
+      // The same reading the page shows (the model's when it ran), so the preview matches what the server action will add.
+      const reread = readLines({ ...m, id: "captured", receivedAt: demoReceivedAt(s) }, known, (x) => extract({ ...x, id: m.id }));
       add = {
         text: m.text,
         channel: m.channel === "excel" ? "excel" : "whatsapp",
         lines: reread.map((l, index) => {
           const out = checkLine(s, l, demoReceivedAt(s).slice(0, 10));
           const label = `Line ${fig.n(index + 1)}`;
+          if (!out.ok && out.error === "not-matched" && l.line.customer.value) {
+            // Would it go on the board as a new outside customer? Check with the read name, so the person sees the week now.
+            const asNew = checkLine(s, l, demoReceivedAt(s).slice(0, 10), newCustomerFor(known, l.line.customer.value));
+            if (asNew.ok) return { index, label, ready: false, newCustomer: l.line.customer.value, why: `${fig.text(l.line.customer.value)} is not a known customer. Add them as a new outside customer: ${fig.m3(asNew.request.volumeM3)} in ${fig.week(asNew.request.week)}, ${fig.text(asNew.request.reference)}. Priced at the dataset's average price per m³, an assumption.` };
+          }
           if (!out.ok) return { index, label, ready: false, why: CAPTURE_REFUSAL_TEXT[out.error] };
           const who = names.get(out.request.partyId) ?? out.request.partyId;
           return { index, label, ready: true, why: `${who}: ${fig.m3(out.request.volumeM3)} in ${fig.week(out.request.week)}, ${fig.text(out.request.reference)}. Adds it to the board as a confirmed request.` };

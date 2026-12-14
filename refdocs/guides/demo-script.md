@@ -41,3 +41,15 @@ invented; this is not Chin Hin data."
 The model reader ran live on 2026-12-11 (OpenAI `gpt-4o-mini`) on the 22 invented sample messages: every order line found,
 customer, volume, date and reference all right, product 20 of 21, nothing marked Confirmed that the gold says is unsure; about
 US$0.004 for the run. Numbers on screen never come from the model. Source: `refdocs/evals/model-reader.md`.
+
+## Blank canvas: when a judge asks to start from nothing (about 3 minutes)
+
+Inputs are in `~/Downloads/Plant_Load_Radar_Demo_Inputs` (texts, photos, voice notes, with what each should read as).
+
+1. Settings → **Start from an empty board**. The overview reads "The board is empty"; capacity and confirmed orders stay.
+2. Read a new message: Velquin 1,500 m³ by Fri 18 Dec, PO 4417 → **Add to the board**.
+3. Pelvoro 600 m³ Wed 16 Dec, PO B-2231 → add. Week 43 is 300 m³ over, but stock built ahead covers it.
+4. Torvelle 2,400 m³ Thu 17 Dec, PO T-900 → add. Week 43 is 2,700 m³ short: a decision appears.
+5. A customer not on the list (Quorvane, PO QV-221) → **Add as a new customer** (priced at the dataset average, said on screen).
+6. Review & decide → approve → decision log → receipt. Then let the judge type, upload a photo or a voice note.
+7. Settings → **Back to the full story**.

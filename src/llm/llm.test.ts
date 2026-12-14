@@ -22,6 +22,7 @@ const known = [{ id: "project-a", name: "Velquin Residences" }];
 
 const f = <T,>(value: T | null, evidence: string | null, status: "stated" | "inferred" | "missing" | "conflicting" = "stated", reason = "") => ({ value, evidence, status, reason });
 const honest: IntakeOutput = {
+  kind: "order",
   lines: [{ customer: f("Velquin", "Velquin"), product: f("AAC block 100 mm", "AAC 100mm"), volumeM3: f(1500, "1,500 m3"), neededBy: f("2026-10-20", "Tue 20 Oct"), reference: f<string>(null, null, "missing", "no PO") }],
 };
 
@@ -75,12 +76,12 @@ describe("the model reader for orders", () => {
   });
 
   it("quoted words that are not in the message cannot make a field confirmed", () => {
-    const lying: IntakeOutput = { lines: [{ ...honest.lines[0]!, volumeM3: f(9000, "9,000 m3") }] };
+    const lying: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, volumeM3: f(9000, "9,000 m3") }] };
     expect(linesFromModel(lying, MSG.text)[0]!.volumeM3).toMatchObject({ value: 9000, confidence: "inferred", source: null });
   });
 
   it("a value that is not in the text is demoted by the pipeline's grounding step, and the line needs a person", () => {
-    const lying: IntakeOutput = { lines: [{ ...honest.lines[0]!, volumeM3: f(9000, "1,500 m3") }] }; // evidence is real, value is invented
+    const lying: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, volumeM3: f(9000, "1,500 m3") }] }; // evidence is real, value is invented
     const result = processInbox([MSG], known, () => linesFromModel(lying, MSG.text));
     const line = result.messages[0]!.lines[0]!;
     expect(line.line.volumeM3.confidence).not.toBe("confirmed");
@@ -89,7 +90,7 @@ describe("the model reader for orders", () => {
   });
 
   it("missing and conflicting stay null: a model value on a missing field is dropped", () => {
-    const out: IntakeOutput = { lines: [{ ...honest.lines[0]!, volumeM3: f(800, null, "missing", "no quantity"), neededBy: f(null, null, "conflicting", "two dates") }] };
+    const out: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, volumeM3: f(800, null, "missing", "no quantity"), neededBy: f(null, null, "conflicting", "two dates") }] };
     const [line] = linesFromModel(out, MSG.text);
     expect(line!.volumeM3).toMatchObject({ value: null, confidence: "missing" });
     expect(line!.neededBy).toMatchObject({ value: null, confidence: "conflicting" });
@@ -355,5 +356,26 @@ describe("model answers in the app's own names (L24)", () => {
     const out = { lines: [{ customer: f("Siti", "Siti"), product: f("AAC 150mm", "AAC 150mm"), volumeM3: f(60, "60 kubik"), neededBy: { value: null, evidence: null, status: "missing" as const, reason: "" }, reference: { value: null, evidence: null, status: "missing" as const, reason: "" } }] } as unknown as IntakeOutput;
     expect(linesFromModel(out, text, "confirmed", { names: ["Trevondi Builders", "Trevondi"] })[0]!.customer).toMatchObject({ value: "Trevondi", confidence: "confirmed" });
     expect(linesFromModel(out, text, "confirmed", { names: [] })[0]!.customer.value).toBe("Siti");
+  });
+});
+
+describe("product thickness the model dropped", () => {
+  it("takes a one-line message's thickness from the message when the model quoted only AAC", () => {
+    const out: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, product: f("AAC block", "AAC") }] };
+    const [line] = linesFromModel(out, "Torvelle: 12000 m3 AAC 100mm by 22 Dec PO 7777");
+    expect(line!.product.value).toBe("AAC block 100 mm");
+  });
+});
+
+describe("dates the model under-rates", () => {
+  it("a date written in full is Confirmed even if the model said inferred", () => {
+    const out: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, neededBy: f("2026-12-22", "22 Dec", "inferred", "relative date") }] };
+    const [line] = linesFromModel(out, "Velquin need 1,500 m3 AAC 100mm by 22 Dec, PO 4417", "confirmed", { receivedAt: "2026-12-07T08:00:00+08:00" });
+    expect(line!.neededBy).toMatchObject({ value: "2026-12-22", confidence: "confirmed" });
+  });
+  it("a relative date stays Inferred", () => {
+    const out: IntakeOutput = { kind: "order", lines: [{ ...honest.lines[0]!, neededBy: f("2026-12-11", "Friday", "inferred", "relative") }] };
+    const [line] = linesFromModel(out, "Velquin need 1,500 m3 AAC 100mm Friday", "confirmed", { receivedAt: "2026-12-07T08:00:00+08:00" });
+    expect(line!.neededBy.confidence).toBe("inferred");
   });
 });

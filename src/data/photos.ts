@@ -14,3 +14,8 @@ export function loadDoImage(id: DoImageId): { bytes: Buffer; mediaType: "image/p
 }
 
 export const doImageLabel = (id: DoImageId): string => `Paper delivery order sample ${Number(id.slice(3))}`;
+
+/** A visitor's own photo (ADR D-48): read once by the model, then dropped. Only the model's small reading is kept, in a cookie. */
+export const PHOTO_COOKIE = "plr.photo";
+export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
+export const MAX_IMAGE_BYTES = 3_000_000;

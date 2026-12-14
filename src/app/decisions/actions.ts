@@ -14,6 +14,7 @@ import { buildDecisions } from "@/data/decisions";
 import { checkHuddleFlag } from "@/data/huddle-flags";
 import { buildOutboxRows } from "@/ledger/outbox";
 import { loadScenario } from "@/ledger/scenario-session";
+import { setBlank } from "@/ledger/blank";
 import { loadRows, resetDemo, saveDecision } from "@/ledger/session";
 import { huddleFlagStore, outboxStore } from "@/ledger/visitor";
 
@@ -71,4 +72,20 @@ export async function startAgain(): Promise<void> {
   await resetDemo();
   for (const path of PAGES) revalidatePath(path);
   redirect("/decisions");
+}
+
+/** Empty the board for a tour that starts from nothing (ADR D-48): clears this browser's demo data, then hides the story's open requests and history. */
+export async function startBlank(): Promise<void> {
+  await resetDemo();
+  await setBlank(true);
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/** Back to the full week-43 story, with this browser's demo data cleared. */
+export async function startStory(): Promise<void> {
+  await resetDemo();
+  await setBlank(false);
+  revalidatePath("/", "layout");
+  redirect("/");
 }

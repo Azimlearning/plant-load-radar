@@ -28,6 +28,7 @@ describe("the reader evaluation", () => {
     const liar = (m: { text: string }) =>
       linesFromModel(
         IntakeOutputSchema.parse({
+          kind: "order",
           lines: [
             {
               customer: { value: "Quvana Park", evidence: "Quvana Park", status: "stated", reason: "" },

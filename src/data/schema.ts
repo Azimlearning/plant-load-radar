@@ -477,6 +477,8 @@ export const CapturedRequestSchema = z.object({
   addedBy: z.string().trim().min(1).max(80),
   /** The order reference read from the message (PO or call-off number). */
   reference: z.string().trim().min(1).max(60),
+  /** Set when a person added a new outside customer by name (ADR D-48). */
+  customerName: z.string().trim().min(2).max(60).optional(),
 });
 export type CapturedRequest = z.output<typeof CapturedRequestSchema>;
 

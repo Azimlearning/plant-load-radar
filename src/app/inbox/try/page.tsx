@@ -3,20 +3,28 @@ import { extractWithRules, partyNames } from "@/capture/rules";
 import type { ExtractedLine, InboxMessage } from "@/capture/types";
 import { loadCaptureInputs, loadMixedSamples } from "@/data/inbox";
 import { loadTextDataset } from "@/data/loaders";
-import { DO_IMAGE_IDS, doImageLabel, isDoImageId, loadDoImage } from "@/data/photos";
+import { PHOTO_COOKIE, DO_IMAGE_IDS, doImageLabel, isDoImageId, loadDoImage } from "@/data/photos";
 import { buildTry, demoReceivedAt, resolveMessages } from "@/data/try";
 import { getProvider } from "@/llm";
 import { describeConfig, llmConfig } from "@/llm/config";
-import { modelOrRules, readMessageWithModel, readPhotoWithModel, readVoiceWithModel, type IntakeOutput } from "@/llm/intake";
+import type { MessageKind } from "@/capture/kind";
+import { IntakeOutputSchema, modelOrRules, photoLines, photoTranscript, readMessageWithModel, readPhotoWithModel, readVoiceWithModel } from "@/llm/intake";
 import { transcribeAudio, transcribeAvailable } from "@/llm/transcribe";
 import { loadVoiceClip, loadVoiceNotes, VOICE_COOKIE } from "@/data/voice";
 import { cookies } from "next/headers";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { loadScenario } from "@/ledger/scenario-session";
 import { TryIt } from "./tryit";
-import { readVoiceUpload } from "./actions";
+import { readPhotoUpload, readVoiceUpload } from "./actions";
 
 export const metadata = { title: "Try it" };
+
+const PHOTO_ERRORS: Record<string, string> = {
+  file: "That file is not a PNG, JPG or WebP picture of 3 MB or less. Nothing was read. (iPhone HEIC photos: share them as JPG.)",
+  model: "Reading a photo needs the live model, which is not switched on here. Nothing was read.",
+  read: "The photo could not be read by the model. Try a clearer picture.",
+  big: "The photo holds more order lines than this demo keeps. Try a picture of one order.",
+};
 
 const CSV_FILE = "synthetic/kingdee-export.csv";
 const CHAT_FILE = "synthetic/whatsapp-export-sample.txt";
@@ -25,8 +33,7 @@ const MAX_MODEL_MESSAGES = 10;
 /** Typed or pasted text is anyone's, so it gets fewer model calls than the built-in samples. */
 const MAX_TYPED_MODEL_MESSAGES = 3;
 
-const transcribe = (out: IntakeOutput): string =>
-  out.lines.map((l) => [l.customer.value ?? "", l.product.value ?? "", l.volumeM3.value === null ? "" : `${l.volumeM3.value} m3`, l.neededBy.value ?? "", l.reference.value ?? ""].join(" | ")).join("\n");
+const transcribe = photoTranscript;
 
 // Rendered per request: the answer depends on the text in the address. Nothing is stored.
 export default async function TryPage({ searchParams }: PageProps<"/inbox/try">) {
@@ -46,7 +53,10 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
   const voiceReady = Boolean(provider) && transcribeAvailable(config);
   const voices = loadVoiceNotes().map((n) => ({ id: n.id, label: `${n.sender.replace(" (voice note)", "")} (invented)`, src: `/voice-note/${n.id}` }));
   const ctx: Parameters<typeof buildTry>[5] = { photos, voices, voiceReady, modelNote: describeConfig(config) };
+  // Typed text goes to the model reader when there is one: judges type their own cases, and a rules reader only knows the patterns it was written for.
+  if (!params.reader && provider && params.text) params.reader = "model";
   const read = new Map<string, ExtractedLine[]>();
+  const kinds = new Map<string, MessageKind>();
   const failures: string[] = [];
 
   if (params.reader === "model" && provider) {
@@ -62,6 +72,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
       const chosen = modelOrRules(r.lines, extractWithRules(m, known));
       if (chosen.overridden) overridden += 1;
       read.set(m.id, chosen.lines);
+      kinds.set(m.id, r.kind);
     }
     if (overridden > 0) ctx.modelNote = `${ctx.modelNote} For ${overridden} message(s) the model found no order where the rules reader found one, so the rules reader's reading is shown.`;
     ctx.readerName = provider.name;
@@ -71,7 +82,30 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     ctx.modelNote = `${ctx.modelNote} The rules reader was used.`;
   }
 
-  if (params.photo && isDoImageId(params.photo)) {
+  if (params.photo === "upload") {
+    // A visitor's own photo, read by the upload action; only the model's reading was kept (ADR D-48).
+    const err = one(q.photoError);
+    const kept = (await cookies()).get(PHOTO_COOKIE)?.value;
+    let parsed: unknown = null;
+    try {
+      parsed = kept ? JSON.parse(kept) : null;
+    } catch {
+      parsed = null;
+    }
+    const out = IntakeOutputSchema.safeParse(parsed);
+    if (err) ctx.photoNote = PHOTO_ERRORS[err] ?? PHOTO_ERRORS.read!;
+    else if (!out.success) ctx.photoNote = "No photo was received. Choose a picture and try again.";
+    else {
+      const receivedAt = demoReceivedAt(scenario);
+      const { text, lines } = photoLines(out.data, receivedAt, partyNames(known));
+      const message: InboxMessage = { id: "photo-upload", channel: "photo", receivedAt, sender: "Your photo", text };
+      read.set(message.id, lines);
+      kinds.set(message.id, out.data.kind);
+      ctx.extraMessages = [message];
+      ctx.readerName = provider?.name ?? "Model reader";
+      ctx.photoNote = "Read by the model from your picture, then the picture was dropped. Every field is at most Inferred: a person checks it against the paper.";
+    }
+  } else if (params.photo && isDoImageId(params.photo)) {
     if (!provider) {
       ctx.photoNote = "Reading a photo needs the model reader, which is not switched on here. Nothing was read. (A rules reader cannot read pictures.)";
     } else {
@@ -111,6 +145,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
       const r = await readVoiceWithModel(provider, message, partyNames(known));
       if (r.ok) {
         read.set(message.id, r.lines);
+        kinds.set(message.id, r.kind);
         ctx.extraMessages = [...(ctx.extraMessages ?? []), message];
         ctx.readerName = provider.name;
         ctx.voiceNote = "Transcribed, then read by the model. The message below is the transcript, not the sender's own words, so every field is at most Inferred: a person listens and checks.";
@@ -118,6 +153,7 @@ export default async function TryPage({ searchParams }: PageProps<"/inbox/try">)
     } else if (heard && "error" in heard) ctx.voiceNote = heard.error;
   }
 
+  ctx.kinds = kinds;
   if (read.size > 0) ctx.extract = (m: InboxMessage) => read.get(m.id) ?? extractWithRules(m, known);
-  return <TryIt counts={await loadNavCounts()} uploadAction={readVoiceUpload} model={buildTry(scenario, known, samples, params, csv, ctx, chat)} />;
+  return <TryIt counts={await loadNavCounts()} uploadAction={readVoiceUpload} photoUploadAction={provider ? readPhotoUpload : undefined} model={buildTry(scenario, known, samples, params, csv, ctx, chat)} />;
 }

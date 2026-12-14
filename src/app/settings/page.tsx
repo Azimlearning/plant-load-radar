@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { loadNavCounts } from "@/ledger/nav-session";
 import { ledgerMode } from "@/ledger/session";
-import { startAgain } from "../decisions/actions";
+import { isBlank } from "@/ledger/blank";
+import { startAgain, startBlank, startStory } from "../decisions/actions";
 import { Shell } from "../shell";
 import { BrowserSettings } from "./browser-settings";
 
@@ -12,9 +13,32 @@ const BANNER = "Synthetic demo data. Plant names are real; every other party is 
 export default async function SettingsPage() {
   await connection();
   const cookie = ledgerMode() === "cookie";
+  const blank = await isBlank();
   return (
     <Shell counts={await loadNavCounts()} current="/settings" banner={BANNER} title="Settings" lede={<p>Preferences for this browser and the demo&apos;s own data. There are no user accounts in this demo.</p>}>
       <BrowserSettings />
+      <section className="card" aria-labelledby="start-title">
+        <h2 id="start-title" className="card-title">
+          Start point
+        </h2>
+        <p className="muted">
+          {blank
+            ? "This browser is on an empty board: no open requests and no decision history. Add orders from Read a new message or the booking form, and the board, decisions and log fill up as you go."
+            : "This browser shows the full week-43 story. An empty board starts with no open requests and no decision history, so you can fill it from your own messages. Capacity and already-confirmed orders stay the same."}
+        </p>
+        <div className="actions">
+          {blank ? (
+            <form action={startStory}>
+              <button type="submit" className="secondary">Back to the full story</button>
+            </form>
+          ) : (
+            <form action={startBlank}>
+              <button type="submit" className="secondary">Start from an empty board</button>
+            </form>
+          )}
+        </div>
+        {cookie ? null : <p className="muted">On this server your own decisions are kept in an append-only file, so only the story&apos;s requests and history are hidden.</p>}
+      </section>
       <section className="card" aria-labelledby="reset-title">
         <h2 id="reset-title" className="card-title">
           Demo decisions

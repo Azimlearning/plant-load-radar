@@ -115,7 +115,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
       label: "Requested capacity",
       value: fig.n(wanted),
       unit: "m³",
-      note: `${fig.n(openRequests)} new requests competing for those weeks`,
+      note: `${fig.n(openRequests)} new ${openRequests === 1 ? "request" : "requests"} competing for those weeks`,
       tone: "neutral",
       help: "New, not yet allocated requests that ask for a week in this horizon.",
     },
@@ -124,7 +124,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
       label: "Capacity shortfall",
       value: fig.n(shortfall),
       unit: "m³",
-      note: `${fig.n(shortWeeks.length)} weeks short · ${fig.n(coveredShown.length)} covered by building ahead`,
+      note: `${fig.n(shortWeeks.length)} ${shortWeeks.length === 1 ? "week" : "weeks"} short · ${fig.n(coveredShown.length)} covered by building ahead`,
       tone: shortfall > 0 ? "alert" : "neutral",
       help: "How far requests exceed free capacity, added up over the short weeks. A week that stock built earlier can cover is still counted here.",
     },
@@ -166,7 +166,7 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
         ]
       : []),
     ...(capture && capture.needsPerson > 0
-      ? [{ tone: "warning" as const, title: `${fig.n(capture.needsPerson)} order lines need a person`, detail: "Messages the reader could not fully confirm: missing volume, date or customer.", href: "/inbox", cta: "Check orders" }]
+      ? [{ tone: "warning" as const, title: `${fig.n(capture.needsPerson)} order ${capture.needsPerson === 1 ? "line needs" : "lines need"} a person`, detail: "Messages the reader could not fully confirm: missing volume, date or customer.", href: "/inbox", cta: "Check orders" }]
       : []),
     ...[...decided.values()].map((r) => ({ tone: "ok" as const, title: `${fig.week(r.week)} decided by ${r.approvedBy}`, detail: "Recorded in the decision log with its rationale.", href: "/ledger", cta: "View record" })),
   ];
@@ -247,11 +247,21 @@ export function buildOverview(s: SyntheticScenario, ledger: readonly LedgerRow[]
         context: `Planning date ${planningDate} · data through ${historyTo}`,
         gauge: gaugeOf(first.freeM3, first.demandM3, fig),
       }
+    : s.requests.length === 0
+      ? {
+          // An empty board (ADR D-48): say what to do next, not that everything is decided.
+          status: "No requests yet",
+          tone: "ok",
+          headline: "The board is empty",
+          line: "Add an order from Read a new message (type, paste, a photo or a voice note) or book one directly, and the board, the ranking and the decisions fill up as you go.",
+          context: `Planning date ${planningDate} · data through ${historyTo}`,
+          gauge: null,
+        }
     : {
         status: "No decision waiting",
         tone: "ok",
         headline: "Every short week is decided",
-        line: `${fig.n(shortWeeks.length)} short weeks in the horizon; each has a recorded decision or is covered by building ahead.`,
+        line: `${fig.n(shortWeeks.length)} short ${shortWeeks.length === 1 ? "week" : "weeks"} in the horizon; each has a recorded decision or is covered by building ahead.`,
         context: `Planning date ${planningDate} · data through ${historyTo}`,
         gauge: null,
       };

@@ -64,3 +64,11 @@ The demo opens on a four-step path (Overview → Capacity & ranking → Review &
 ## 16. "Who owns this after you leave?"
 **Say:** "The scheduler runs it daily, the plant manager owns the rule, finance owns the cost rates. In the pilot it sits on the plant's Microsoft 365 and reads the exports it already makes: there is no new system to maintain."
 **Backed by:** slide 4 (owner), A4, A9 (pilot owners).
+
+## 17. "Can I type my own order, with my own company?"
+
+Yes. Type anything into Read a new message. The model reads it and labels what it is (an order, a change, a cancellation,
+an enquiry, a chase, a complaint); only a firm order with a PO and a date inside the plan can be added. A customer not on
+the list can be added as a new outside customer by a named person, priced at the dataset's average price per m³: an
+assumption the screen states. A photo or voice note of your own works too; whatever is read from it is at most Inferred,
+and a person checks it (ADR D-48).

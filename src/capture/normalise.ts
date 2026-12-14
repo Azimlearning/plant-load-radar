@@ -56,7 +56,7 @@ export function findParties(text: string, names: readonly string[]): { name: str
 // "blok 100mm" or "300 kubik 100mm": a thickness with no "AAC". The plant makes only AAC, so it is read as AAC, but only
 // as inferred, with the reason shown, for a person to check (seen in the mixed Malay-English samples, L20).
 // "mm", or the unit spelled out as a voice-note transcript writes it ("200 milimeter", ADR D-43).
-const MM = "(?:mm|mil+imet(?:er|re)s?)";
+const MM = "(?:mm|mil+imet(?:er|re)s?|mil\\b)";
 
 function bareThickness(text: string, offset: number): Found<string | null> {
   const m = new RegExp(`\\b(?:(block|blok|panel)\\s+)?(\\d{2,3})\\s?${MM}\\b`, "i").exec(text);
@@ -68,7 +68,8 @@ function bareThickness(text: string, offset: number): Found<string | null> {
 
 export function findProduct(text: string, offset = 0): Found<string | null> {
   // "AAC panel" and "panel AAC" both say panel.
-  const aac = /\b(?:(panel|block|blok)\s+)?AAC\b(?:\s+(block|blok|panel))?/i.exec(text);
+  // "bata ringan" is Malay for lightweight (AAC) block.
+  const aac = /\b(?:(panel|block|blok)\s+)?(?:AAC|bata\s+ringan)\b(?:\s+(block|blok|panel))?/i.exec(text);
   if (!aac) return bareThickness(text, offset);
   const kind = /panel/i.test(`${aac[1] ?? ""} ${aac[2] ?? ""}`) ? "panel" : "block";
   const thickness = new RegExp(`\\b(\\d{2,3})\\s?${MM}\\b`, "i").exec(text);
@@ -153,7 +154,8 @@ export function findDate(text: string, receivedIso: string, offset = 0): Found<s
   if (iso) return found(iso[0], "confirmed", iso);
 
   // "Tue 20 Oct", "20 Oct", "by 22 Oct": explicit day and month; the year is the next one that makes it a future date.
-  const dm = new RegExp(`\\b(?:(${WD_RE})\\s+)?(\\d{1,2})\\s*(${MONTH_RE})[a-z]*\\b`).exec(text);
+  // Also "Tuesday, 22nd December" and "22nd of dec", as a voice-note transcript or a chat writes them.
+  const dm = new RegExp(`\\b(?:(${WD_RE})\\.?,?\\s+(?:the\\s+)?)?(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(${MONTH_RE})[a-z]*\\b`, "i").exec(text);
   if (dm) {
     const day = Number(dm[2]);
     const month = MONTHS[dm[3]!.toLowerCase()]!;
@@ -164,6 +166,20 @@ export function findDate(text: string, receivedIso: string, offset = 0): Found<s
       return { value: null, confidence: "conflicting", source: span(dm), reason: `"${dm[1]} ${day} ${dm[3]}" does not match the calendar` };
     }
     return found(date, "confirmed", dm);
+  }
+
+  // "23/12/2026", "Wed 23/12", "21/12": day then month, as Malaysia writes it.
+  const dmy = new RegExp(`\\b(?:(${WD_RE})\\.?,?\\s+)?(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{2}|\\d{4}))?\\b`, "i").exec(text);
+  if (dmy && Number(dmy[3]) >= 1 && Number(dmy[3]) <= 12 && Number(dmy[2]) >= 1 && Number(dmy[2]) <= 31) {
+    const day = Number(dmy[2]);
+    const month = Number(dmy[3]);
+    const y0 = Number(receivedIso.slice(0, 4));
+    let date = dmy[4] ? `${dmy[4].length === 2 ? 2000 + Number(dmy[4]) : Number(dmy[4])}-${pad(month)}-${pad(day)}` : `${y0}-${pad(month)}-${pad(day)}`;
+    if (!dmy[4] && date < receivedIso) date = `${y0 + 1}-${pad(month)}-${pad(day)}`;
+    if (dmy[1] && dayOfWeek(date) !== wdIndex(dmy[1])) {
+      return { value: null, confidence: "conflicting", source: span(dmy), reason: `"${dmy[0]}" does not match the calendar` };
+    }
+    return found(date, "confirmed", dmy);
   }
 
   // "20hb": hari bulan, the 20th of the month; the month is assumed.
@@ -191,6 +207,14 @@ export function findDate(text: string, receivedIso: string, offset = 0): Found<s
     const w = rel[1]!.toLowerCase();
     const plus = w === "lusa" ? 2 : /today|hari/.test(w) ? 0 : 1;
     return found(addDays(receivedIso, plus), "inferred", rel, `"${rel[0]}" resolved from the day the message arrived`);
+  }
+
+  // "end of this week", "this week", "hujung minggu ni": read as the Friday of the week the message arrived in
+  // (never earlier than the day it arrived).
+  const thisWeek = /\b(?:end\s+of\s+(?:this\s+)?week|this\s+week|hujung\s+minggu(?:\s+(?:ni|ini))?|minggu\s+(?:ni|ini))\b/i.exec(text);
+  if (thisWeek) {
+    const friday = addDays(weekStart(weekOfDate(receivedIso)), 4);
+    return found(friday < receivedIso ? receivedIso : friday, "inferred", thisWeek, `"${thisWeek[0]}" read as the Friday of the week the message arrived`);
   }
 
   // "next week", "minggu depan": read as the Monday the following week starts.

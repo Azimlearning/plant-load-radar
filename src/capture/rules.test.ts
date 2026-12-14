@@ -4,7 +4,7 @@ import { loadJsonDataset } from "@/data/loaders";
 import { InboxFileSchema } from "@/data/schema";
 import { loadCaptureInputs } from "@/data/inbox";
 import { extractWithRules, detectFlags } from "./rules";
-import { findProduct } from "./normalise";
+import { findDate, findProduct } from "./normalise";
 
 const { known } = loadCaptureInputs();
 import type { ExtractedLine } from "./types";
@@ -158,5 +158,54 @@ describe("a thickness with no \"AAC\" written", () => {
     expect(findProduct("need 300 m3 by Friday")).toMatchObject({ value: null, confidence: "missing" });
     // "AAC" written still wins, confirmed
     expect(findProduct("AAC 100mm")).toMatchObject({ value: "AAC block 100 mm", confidence: "confirmed" });
+  });
+});
+
+describe("this-week deadlines and unknown project names", () => {
+  const msg = (text: string, receivedAt = "2026-12-07T08:00:00+08:00") => ({ id: "t", channel: "whatsapp", sender: "You", receivedAt, text }) as never;
+  const one = (text: string) => extractWithRules(msg(text), known)[0]!;
+
+  it("reads 'by end of this week' as that week's Friday, inferred with its reason", () => {
+    const l = one("KK project need 50 m^3 AAC boss, by end of this week");
+    expect(l.neededBy.value).toBe("2026-12-11");
+    expect(l.neededBy.confidence).toBe("inferred");
+    expect(l.neededBy.reason).toMatch(/Friday/);
+  });
+
+  it("reads the Malay form too, and never gives a date before the message arrived", () => {
+    expect(one("Velquin perlukan 50 kubik AAC hujung minggu ni").neededBy.value).toBe("2026-12-11");
+    const sunday = extractWithRules(msg("Velquin need 50 m3 AAC this week", "2026-12-13T08:00:00+08:00"), known)[0]!;
+    expect(sunday.neededBy.value! >= "2026-12-13").toBe(true);
+  });
+
+  it("does not match 'next week' as this week", () => {
+    expect(one("Velquin need 50 m3 AAC next week").neededBy.value).toBe("2026-12-14");
+  });
+
+  it("says an unknown 'KK project' is not a known customer, and still guesses no customer", () => {
+    const l = one("KK project need 50 m^3 AAC boss, by end of this week");
+    expect(l.customer.value).toBeNull();
+    expect(l.customer.confidence).toBe("missing");
+    expect(l.customer.reason).toBe('"KK project" is not a known customer');
+    expect(one("need 50 m3 AAC boss").customer.reason).toBe("no customer named");
+  });
+});
+
+describe("dates as transcripts and paper write them", () => {
+  const at = "2026-12-14";
+  it.each([
+    ["by Tuesday, 22nd December", "2026-12-22"],
+    ["22nd of dec", "2026-12-22"],
+    ["Wed 23/12/2026", "2026-12-23"],
+    ["hantar 21/12 ya boss", "2026-12-21"],
+    ["on 3/1", "2027-01-03"],
+  ])("%s → %s", (text, iso) => {
+    expect(findDate(text, at)).toMatchObject({ value: iso, confidence: "confirmed" });
+  });
+  it("a weekday that does not match a numeric date is a conflict", () => {
+    expect(findDate("Tue 23/12/2026", at).confidence).toBe("conflicting");
+  });
+  it("reads 100 mil as a thickness", () => {
+    expect(findProduct("AAC block 100 mil").value).toBe("AAC block 100 mm");
   });
 });

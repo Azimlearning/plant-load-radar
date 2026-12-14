@@ -40,6 +40,12 @@ function segments(text: string, names: readonly string[]): { start: number; end:
   });
 }
 
+/** "KK project" names something, but nothing we know: say so, and never guess a customer. */
+function unknownProject(slice: string): string | null {
+  const m = /\b([A-Z][A-Za-z0-9]+(?:\s[A-Z][A-Za-z0-9]+)?)\s+(?:project|projek)\b/.exec(slice);
+  return m ? `"${m[0]}" is not a known customer` : null;
+}
+
 export function tierFor(line: Pick<ExtractedLine, "reference" | "customer" | "product" | "volumeM3" | "neededBy">, text: string): { tier: Tier; reason: string } {
   if (line.reference.value) return { tier: "firm", reason: "PO or call-off number given" };
   const core = [line.customer, line.product, line.volumeM3, line.neededBy];
@@ -67,7 +73,7 @@ export function extractWithRules(message: InboxMessage, known: readonly KnownPar
     const reference = findReference(slice, seg.start);
     const customer: Found<string | null> = seg.party
       ? { value: seg.party.name, confidence: "confirmed", source: seg.party.span, reason: "" }
-      : { value: null, confidence: "missing", source: null, reason: "no customer named" };
+      : { value: null, confidence: "missing", source: null, reason: unknownProject(slice) ?? "no customer named" };
     const body = {
       customer: field<string>(customer),
       product: field<string>(product),

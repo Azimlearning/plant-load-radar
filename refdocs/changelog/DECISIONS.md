@@ -659,3 +659,22 @@ RM18,073 wait: let it wait.
 and moves load when a nearby plant has room (break-even about RM30/m³ here). **Rejected:** keeping RM25/m³ (false at
 390 km); treating the new Serendah line as the sister plant (its start-up is not confirmed).
 
+
+## D-48 — Any input a judge brings: message kinds, new customers, own photos, an empty board (2026-12-14)
+
+**Decision:** (1) the model reader labels every message with a kind (order, change, cancel, enquiry, chase, complaint,
+other); a message that is not a new order adds nothing and goes to a person, with a rules fallback when the model is off.
+(2) Typed text is read by the model by default when it is on, and "Add to the board" re-reads with the same reader.
+(3) A firm line whose customer is not on the list can be added as a new outside customer, named by a person, priced at the
+dataset's average price and variable cost per m³, with no key-account flag and no loss risk. (4) A visitor may upload a
+photo of an order; it is read once and dropped. (5) Settings can start this browser from an empty board: capacity and
+confirmed orders stay; open requests, the seeded history and the sample inbox are hidden.
+
+**Why:** user, 2026-12-14: judges may type their own case and ask for a blank-canvas tour; nothing may be hard-coded to the
+samples. Before this, an unknown customer was refused, a cancellation could read as nothing at all, and photos were
+limited to two samples.
+
+**Trade-off:** the average price is an assumption, not the customer's price; the screen says so. A new internal project is
+not supported (its late-handover penalty and float cannot come from a message). The empty board works in cookie mode only
+(the hosted site); in file mode the button is explained, not hidden. **Rejected:** letting the model set a new customer's
+price (numbers come from the calculator); auto-adding unknown names without a person (hard constraint 2).

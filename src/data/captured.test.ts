@@ -63,3 +63,31 @@ describe("a booking a person makes or completes (D-34)", () => {
     expect(checkBooking(s, known, { ...ok, week: "2030-W01" }, NOW)).toEqual({ ok: false, error: "outside-horizon" });
   });
 });
+
+describe("a new outside customer a person names (ADR D-48)", () => {
+  const text = "Zephyr Builders: 120 m3 AAC 100mm on Thu 24 Dec, PO 5521";
+  it("is refused without a name, and added with one", () => {
+    expect(checkCaptured(s, known, msg(text), "0", "Aina", NOW)).toEqual({ ok: false, error: "not-matched" });
+    const out = checkCaptured(s, known, msg(text), "0", "Aina", NOW, undefined, "Zephyr Builders");
+    expect(out).toMatchObject({ ok: true, request: { partyId: "new-zephyr-builders", side: "external", customerName: "Zephyr Builders", volumeM3: 120 } });
+  });
+  it("a typed name that is a known party is that party, not a new one", () => {
+    const out = checkCaptured(s, known, msg("Someone: 120 m3 AAC 100mm on Thu 24 Dec, PO 5521"), "0", "Aina", NOW, undefined, "Pelvoro Builders");
+    expect(out).toMatchObject({ ok: true, request: { partyId: "contractor-b" } });
+    expect(out.ok && out.request.customerName).toBeFalsy();
+  });
+  it("joins the scenario priced at the dataset's average, and the planner ranks it", () => {
+    const out = checkCaptured(s, known, msg(text), "0", "Aina", NOW, undefined, "Zephyr Builders");
+    if (!out.ok) throw new Error(out.error);
+    const next = applyCaptured(s, [out.request]);
+    const card = next.customers.find((c) => c.customerId === "new-zephyr-builders")!;
+    const avg = s.customers.reduce((a, c) => a + c.pricePerM3RM, 0) / s.customers.length;
+    expect(card.pricePerM3RM).toBeCloseTo(avg);
+    expect(SyntheticScenarioSchema.safeParse(next).success).toBe(true);
+    expect(toPricedRequests(next).find((r) => r.id === out.request.id)?.deferralCostRM(0)).toBeGreaterThan(0);
+  });
+  it("a request for a party nobody named is dropped, not crashed on", () => {
+    const next = applyCaptured(s, [{ id: "x", createdAt: NOW, week: s.capacity[0]!.week, side: "external", partyId: "new-ghost", volumeM3: 10, confirmedOn: "2026-12-07", addedBy: "A", reference: "PO 1" }]);
+    expect(next.requests.some((r) => r.partyId === "new-ghost")).toBe(false);
+  });
+});
